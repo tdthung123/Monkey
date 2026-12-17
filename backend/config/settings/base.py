@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "apps.progress",
     "apps.notifications",
     "apps.classrooms",
+    "apps.admin_api",
 ]
 
 MIDDLEWARE = [
@@ -212,6 +213,10 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "SCHEMA_PATH_PREFIX": r"/api/v1",
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "ContentStatusEnum": "apps.learning.models.ContentStatus.choices",
+        "EmotionCodeEnum": "apps.emotions.models.EmotionCode.choices",
+    },
 }
 # Swagger UI / schema are public only when this flag is on (dev/staging).
 API_DOCS_PUBLIC = env.bool("API_DOCS_PUBLIC", default=False)

@@ -114,9 +114,47 @@ curl -b jar -c jar -X POST $API/auth/refresh -H 'X-Requested-With: XMLHttpReques
 | `GET /public/categories`, `/public/stats` | Công khai | Số liệu không tính dữ liệu demo |
 | `GET /public/curriculum` | Công khai | Văn bản chương trình làm căn cứ, các mục nội dung và kỹ năng gắn với từng mục (không gồm kỹ năng demo) |
 
+### Sprint 3 – Tiến độ, lớp học, thông báo, Admin API
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `POST /child/game-sessions`, `PATCH /child/game-sessions/{id}` | Child token | Bắt đầu phiên chơi một cấp độ; đánh dấu bỏ dở. Phiên mở quá 2 giờ tự chuyển "bỏ dở" (Celery, 15 phút/lần) |
+| `POST /child/attempts` | Child token | Gửi một lượt học/chơi. **Máy chủ tự chấm lại** từng câu theo đáp án trong DB, không tin số liệu client. Gửi lại cùng `client_attempt_id` trả `200` với kết quả cũ. Trả sticker và bước kế tiếp |
+| `GET /child/achievements`, `/child/assignments` | Child token | Bộ sưu tập sticker, số ngày đã học; bài được giao chưa làm |
+| `GET /children/{id}/progress/summary`, `/skills`, `/timeseries` | Phụ huynh; giáo viên có quyền "xem tiến độ" | Tổng quan, mức độ từng kỹ năng kèm số liệu gốc, số liệu theo ngày/tuần/tháng |
+| `GET /children/{id}/results`, `/results/{id}` | Phụ huynh; giáo viên có quyền "xem chi tiết" | Lịch sử lượt học, chi tiết từng câu |
+| `/teacher/classrooms…` | Giáo viên **đã xác minh** | Lớp, mã lớp (8 ký tự, không có 0/O/1/I/L), mời phụ huynh qua email (tối đa 50/ngày, hết hạn 14 ngày), danh sách trẻ, giao bài, kết quả bài giao, báo cáo lớp (chỉ số tổng hợp, không xếp hạng) |
+| `/parent/invitations…`, `/parent/classrooms/join…`, `/parent/teacher-permissions…` | Phụ huynh | Chấp nhận/từ chối lời mời, vào lớp bằng mã (giới hạn 10 lần/giờ). Phụ huynh chọn trẻ và phạm vi; đổi phạm vi; thu hồi ngay |
+| `GET /notifications`, `POST /notifications/{id}/read`, `/notifications/read-all` | Đăng nhập | Thông báo trong ứng dụng; tin đã đọc tự xóa sau 90 ngày |
+| `/admin-api/…` | Admin + nhóm | Xem bảng nhóm quyền bên dưới |
+
+**Mức độ kỹ năng** (doc 09, mục 9.6): tính trên cửa sổ 30 ngày, trọng số giảm dần theo thời gian (nửa đời 14 ngày).
+- "Chưa đủ dữ liệu": dưới 3 lượt hoặc dưới 10 câu.
+- "Đang làm quen": tỷ lệ đúng dưới 0,6.
+- "Đang tiến bộ": các trường hợp còn lại.
+- "Đã thành thạo": tỷ lệ đúng từ 0,85, đúng ngay lần đầu từ 0,75, và luyện ít nhất 2 ngày khác nhau.
+
+Hoạt động cảm xúc chỉ ghi nhận việc tham gia, không tính đúng/sai (BR-07). Lệnh `python manage.py recompute_skill_progress [--child <id>]` tính lại toàn bộ từ `learning_results`; việc này cũng chạy hằng đêm.
+
+**Quyền của giáo viên** được kiểm tra lại ở mỗi request, không lưu cache. Các trường hợp làm mất quyền ngay, trong cùng một giao dịch:
+- Phụ huynh thu hồi quyền.
+- Hồ sơ trẻ bị xóa.
+- Phụ huynh rút đồng ý chia sẻ.
+
+Khi đó trẻ cũng rời các lớp của giáo viên đó. Hồ sơ trẻ đang tạm ẩn thì giáo viên không xem được. Mỗi lần giáo viên xem dữ liệu trẻ đều được ghi `teacher.view_child` vào nhật ký. Ngoài kiểm tra ở tầng service, một trigger PostgreSQL bảo đảm mỗi thành viên lớp trỏ đúng quyền còn hiệu lực của cùng giáo viên và cùng trẻ.
+
+**Nhóm quản trị** (Django groups, gán bằng `python manage.py set_admin_groups <email> <nhóm…>`):
+
+| Nhóm | Được làm |
+|---|---|
+| `super_admin` | Mọi việc. Riêng nhóm này được: xem chi tiết hồ sơ trẻ (bắt buộc ghi lý do, có ghi nhật ký), xử lý yêu cầu dữ liệu, xem nhật ký hệ thống, xem báo cáo sử dụng |
+| `support` | Dashboard, tìm và khóa/mở tài khoản (khóa sẽ thu hồi mọi phiên), xác minh giáo viên, danh sách trẻ ở mức tối thiểu |
+| `content_editor` | Soạn lĩnh vực, kỹ năng, bài học, hoạt động, trò chơi, cấp độ, cảm xúc, hoạt động tại nhà, media; gửi duyệt; lưu trữ |
+| `content_reviewer` | Đọc nội dung; duyệt và xuất bản hoặc trả lại (người duyệt phải khác người soạn); lưu trữ |
+
 Child token chỉ dùng được ở `/child/*` (API khác trả 403); token người lớn không vào được `/child/*`. Child token mất hiệu lực ngay khi phụ huynh đăng xuất, hồ sơ bị tạm ẩn/xóa, hoặc rút đồng ý xử lý dữ liệu trẻ.
 
-**Nội dung học:** 8 kiểu tương tác (`choose_correct`, `listen_choose`, `drag_match`, `counting`, `sorting`, `memory_flip`, `spot_difference`, `jigsaw`), cấu hình kiểm tra bằng JSON Schema + quy tắc chéo (`apps/learning/interactions.py`). 10 loại trò chơi dùng lại các kiểu này. Quy trình duyệt: nháp → chờ duyệt → xuất bản → lưu trữ, người duyệt phải khác người soạn; trước Sprint 3 (Admin API) thao tác trong Django admin bằng các action "Gửi duyệt", "Duyệt và xuất bản".
+**Nội dung học:** 8 kiểu tương tác (`choose_correct`, `listen_choose`, `drag_match`, `counting`, `sorting`, `memory_flip`, `spot_difference`, `jigsaw`), cấu hình kiểm tra bằng JSON Schema + quy tắc chéo (`apps/learning/interactions.py`). 10 loại trò chơi dùng lại các kiểu này. Quy trình duyệt: nháp → chờ duyệt → xuất bản → lưu trữ, người duyệt phải khác người soạn; thao tác qua Admin API (`POST /admin-api/{lessons|games|home-activities}/{id}/submit-review|approve|reject|archive`) hoặc Django admin.
 
 **Nguồn kiến thức:** mỗi kỹ năng phải gắn ít nhất một mục của Chương trình giáo dục mầm non đang có hiệu lực (01/VBHN-BGDĐT, 13/4/2021). Bài học, trò chơi, hoạt động tại nhà của kỹ năng chưa có nguồn không gửi duyệt và không xuất bản được. Danh mục 26 mục chương trình và 21 kỹ năng được nạp bằng migration (không phải dữ liệu demo). Bảng ánh xạ và mức độ kiểm chứng: `docs/13-curriculum-mapping.md`.
 
@@ -157,6 +195,14 @@ Business logic nằm trong `services/`; view chỉ kiểm tra đầu vào và g�
 | Rút đồng ý `child_data_processing` ⇒ mọi hồ sơ trẻ chuyển "tạm ẩn" | Không còn cơ sở xử lý dữ liệu trẻ; mở lại hồ sơ cần đồng ý lại |
 | Thêm bảng `curriculum_sources`, `curriculum_items` và bảng nối `skill_curriculum_items` | Yêu cầu của chủ sản phẩm (17/12/2026): kiến thức phải có thật và có nguồn rõ ràng. Lưu văn bản nguồn (số hiệu, ngày, tình trạng hiệu lực, đường dẫn, ngày truy cập) và từng mục nội dung; quy trình duyệt chặn nội dung của kỹ năng chưa có nguồn |
 | Bỏ cảm xúc `worried` (Lo lắng), còn 5 cảm xúc | Chương trình GDMN không nêu "lo lắng"; chủ sản phẩm chọn bỏ (17/12/2026). Migration từ chối chạy nếu còn hoạt động gắn với cảm xúc này |
+| `skill_progress` thêm `first_try_correct`, `days_practiced`; các số đếm tính trên cửa sổ 30 ngày | Quy tắc "Đã thành thạo" (doc 09, 9.6) cần tỷ lệ đúng ngay lần đầu và số ngày luyện; lưu lại để dashboard và AI đọc nhanh |
+| `game_sessions` thêm index một phần trên phiên đang mở | Job dọn phiên quá 2 giờ chạy 15 phút/lần, không quét toàn bảng |
+| `learning_results.item_details` lưu thêm `assessable` cho từng câu | Biết câu nào chỉ ghi nhận tham gia (cảm xúc) mà không cần nối bảng khi tính tiến độ |
+| Sticker không có bảng riêng | Mỗi lượt hoàn thành nhận một sticker suy ra từ id kết quả. Đủ cho FR-PROG-04 mà không thêm bảng; sẽ thêm bảng nếu cần sticker theo sự kiện |
+| Media tải lên trực tiếp `POST /admin-api/media` (multipart) thay cho presigned URL (#92–93) | File nhỏ (ảnh ≤ 5 MB, âm thanh ≤ 2 MB), và máy chủ vẫn phải đọc byte để kiểm tra định dạng thật và làm sạch SVG. Dùng presigned URL thì phải tải lại file để kiểm tra, nên phức tạp hơn mà không an toàn hơn |
+| Sửa nội dung đã xuất bản: chuyển về "nháp", `version + 1`, ẩn khỏi khu vực trẻ đến khi duyệt lại | ERD chỉ có cột `version`, không có bảng phiên bản. BR-08 (bản cũ vẫn hiển thị trong lúc chờ duyệt) cần bảng phiên bản riêng, sẽ đề xuất ở sprint sau nếu cần |
+| Nhóm quyền admin dùng Django `auth_group` | Đã có sẵn trong Django; không thêm bảng |
+| Mục 95–97 (mẫu câu AI, cài đặt AI, chạy thử) chưa làm | Các bảng `ai_*` thuộc Sprint 7 (AI engine) theo kế hoạch MVP |
 | Thêm `jsonschema` vào requirements | Thiết kế yêu cầu validate cấu hình theo JSON Schema |
 
 ## 8. Lưu ý triển khai
