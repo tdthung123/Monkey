@@ -43,8 +43,25 @@ def validate_activity(interaction_type: str, config: dict, *, where: str = "conf
     check_media_references(config, where=where)
 
 
+def curriculum_errors(skill) -> list[str]:
+    """Content may only be reviewed or published for a skill that cites at least one
+    item of an in-force official curriculum (sourced knowledge only)."""
+    from .models import CITABLE_SOURCE_STATUSES
+
+    if skill.curriculum_items.filter(source__status__in=CITABLE_SOURCE_STATUSES).exists():
+        return []
+    return [
+        f"Kỹ năng “{skill.name}” chưa gắn mục nào của Chương trình giáo dục mầm non "
+        "đang có hiệu lực."
+    ]
+
+
 def _readiness_errors(obj) -> list[str]:
     """Content-type specific checks before an item can be reviewed or published."""
+    return curriculum_errors(obj.skill) + _content_errors(obj)
+
+
+def _content_errors(obj) -> list[str]:
     from apps.games.models import Game
     from apps.games.services import game_readiness_errors
 

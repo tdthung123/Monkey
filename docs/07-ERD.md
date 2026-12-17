@@ -237,7 +237,7 @@ erDiagram
     }
     emotions {
         uuid id PK
-        varchar code UK "happy|sad|angry|scared|surprised|worried"
+        varchar code UK "happy|sad|angry|scared|surprised"
         varchar name
         text description
         uuid image_id FK

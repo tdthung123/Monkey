@@ -20,4 +20,5 @@ urlpatterns = [
     ),
     path("public/categories", views.PublicCategoriesView.as_view(), name="public-categories"),
     path("public/stats", views.PublicStatsView.as_view(), name="public-stats"),
+    path("public/curriculum", views.PublicCurriculumView.as_view(), name="public-curriculum"),
 ]

@@ -12,7 +12,6 @@ class EmotionCode(models.TextChoices):
     ANGRY = "angry", "Tức giận"
     SCARED = "scared", "Sợ hãi"
     SURPRISED = "surprised", "Ngạc nhiên"
-    WORRIED = "worried", "Lo lắng"
 
 
 EMOTIONS_CATEGORY_CODE = "emotions"
