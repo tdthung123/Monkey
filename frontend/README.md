@@ -18,7 +18,7 @@ Vite chuyển tiếp `/api` sang Django, nên cookie refresh (`HttpOnly`, `SameS
 `path=/api/v1/auth`) luôn cùng nguồn. Hoặc chạy cả hệ thống: `docker compose -f infra/docker-compose.yml up`.
 
 Biến môi trường (đều công khai, nằm trong bundle): `VITE_API_BASE_URL` (mặc định `/api/v1`),
-`VITE_DEV_API_PROXY` (chỉ dev), `VITE_SUPPORT_EMAIL` (để trống đến khi chủ dự án cung cấp email thật).
+`VITE_DEV_API_PROXY` (chỉ dev), `VITE_SUPPORT_EMAIL` (để trống thì dùng email hỗ trợ chủ dự án cung cấp, khai báo trong `src/lib/config.ts`).
 
 ## Kiểm tra
 
@@ -83,4 +83,3 @@ email và cấu hình, không được đổi.
 - Liên kết lời mời lớp học trong email (`/phu-huynh/loi-moi`) sẽ có màn hình ở Sprint 6 (S-28/S-29).
 - Avatar tạm hiển thị bằng emoji cho tới khi có bộ hình minh họa (Sprint 5).
 - Trang Chính sách/Điều khoản là bản tóm tắt cam kết thiết kế; văn bản pháp lý đầy đủ cần luật sư rà soát trước khi ra mắt.
-- Email hỗ trợ chưa có: đặt `VITE_SUPPORT_EMAIL` khi có địa chỉ thật.

@@ -97,6 +97,13 @@ describe('public pages', () => {
     expect(document.documentElement.lang).toBe('en');
   });
 
+  it('FAQ shows the support mailbox', async () => {
+    mockSession(null);
+    renderApp('/hoi-dap');
+    const link = await screen.findByRole('link', { name: /tranhung230904@gmail\.com/ });
+    expect(link).toHaveAttribute('href', 'mailto:tranhung230904@gmail.com');
+  });
+
   it('unknown URLs get the 404 page', async () => {
     mockSession(null);
     renderApp('/khong-co-trang-nay');
