@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "apps.games",
     "apps.emotions",
     "apps.children",
+    "apps.progress",
 ]
 
 MIDDLEWARE = [
@@ -317,6 +318,14 @@ CELERY_BEAT_SCHEDULE = {
         "task": "children.purge_deleted_children",
         "schedule": crontab(hour=2, minute=30),
     },
+    "abandon-stale-game-sessions": {
+        "task": "progress.abandon_stale_sessions",
+        "schedule": crontab(minute="*/15"),
+    },
+    "recompute-skill-progress": {
+        "task": "progress.recompute_skill_progress",
+        "schedule": crontab(hour=1, minute=30),
+    },
     "cleanup-auth-sessions": {
         "task": "accounts.cleanup_auth_sessions",
         "schedule": crontab(hour=3, minute=0),
@@ -367,6 +376,19 @@ MEDIA_PUBLIC_BASE_URL = env("MEDIA_PUBLIC_BASE_URL", default="")
 
 # Children
 CHILD_TOKEN_HOURS = 4
+
+# Progress (doc 09, 9.6). Defaults; the AI settings table (Sprint 7) will version them.
+GAME_SESSION_STALE_HOURS = 2
+PROGRESS_RULES = {
+    "window_days": 30,
+    "half_life_days": 14,
+    "min_attempts": 3,
+    "min_items": 10,
+    "exploring_below": 0.6,
+    "mastery_threshold": 0.85,
+    "mastery_first_try_rate": 0.75,
+    "mastery_min_days": 2,
+}
 MAX_CHILDREN_PER_PARENT = env.int("MAX_CHILDREN_PER_PARENT", default=6)
 CHILD_DELETE_GRACE_DAYS = 30
 PARENT_PIN_MAX_FAILURES = 5

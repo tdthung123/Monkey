@@ -313,6 +313,49 @@ paths:
               schema:
                 $ref: '#/components/schemas/ChildSession'
           description: ''
+  /api/v1/child/achievements:
+    get:
+      operationId: child_achievements_retrieve
+      summary: Bộ sưu tập sticker và số ngày đã học
+      tags:
+      - child-area
+      security:
+      - childJwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/child/attempts:
+    post:
+      operationId: child_attempts_create
+      summary: Gửi kết quả một lượt học/chơi (idempotent theo client_attempt_id)
+      tags:
+      - child-area
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttemptRequest'
+        required: true
+      security:
+      - childJwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptResponse'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptResponse'
+          description: ''
   /api/v1/child/categories:
     get:
       operationId: child_categories_retrieve
@@ -367,6 +410,54 @@ paths:
               schema:
                 type: object
                 additionalProperties: {}
+          description: ''
+  /api/v1/child/game-sessions:
+    post:
+      operationId: child_game_sessions_create
+      summary: Bắt đầu phiên chơi một cấp độ
+      tags:
+      - child-area
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameSessionCreateRequest'
+        required: true
+      security:
+      - childJwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameSession'
+          description: ''
+  /api/v1/child/game-sessions/{session_id}:
+    patch:
+      operationId: child_game_sessions_partial_update
+      summary: Đánh dấu bỏ dở phiên chơi
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - child-area
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGameSessionUpdateRequest'
+      security:
+      - childJwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameSession'
           description: ''
   /api/v1/child/games/{game_id}:
     get:
@@ -570,6 +661,116 @@ paths:
               schema:
                 $ref: '#/components/schemas/ChildProfile'
           description: ''
+  /api/v1/children/{child_id}/progress/skills:
+    get:
+      operationId: children_progress_skills_retrieve
+      summary: Mức độ từng kỹ năng kèm số liệu gốc
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - progress
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/children/{child_id}/progress/summary:
+    get:
+      operationId: children_progress_summary_retrieve
+      summary: 'Tổng quan: số lượt, thời gian, số ngày học, theo lĩnh vực'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+        description: 'Mặc định: 30 ngày trước'
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+        description: 'Mặc định: hôm nay'
+      tags:
+      - progress
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/children/{child_id}/progress/timeseries:
+    get:
+      operationId: children_progress_timeseries_retrieve
+      summary: Số liệu theo ngày/tuần/tháng cho biểu đồ
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+        description: 'Mặc định: 30 ngày trước'
+      - in: query
+        name: period
+        schema:
+          type: string
+          enum:
+          - day
+          - month
+          - week
+      - in: query
+        name: skill
+        schema:
+          type: string
+        description: Mã kỹ năng
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+        description: 'Mặc định: hôm nay'
+      tags:
+      - progress
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/children/{child_id}/restore:
     post:
       operationId: children_restore_create
@@ -591,6 +792,80 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ChildProfile'
+          description: ''
+  /api/v1/children/{child_id}/results:
+    get:
+      operationId: children_results_list
+      summary: Lịch sử lượt học (mới nhất trước)
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+        description: 'Mặc định: 30 ngày trước'
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+        description: 'Mặc định: hôm nay'
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - game
+          - lesson
+      tags:
+      - progress
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/children/{child_id}/results/{result_id}:
+    get:
+      operationId: children_results_retrieve
+      summary: Chi tiết một lượt
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: result_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - progress
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/v1/home-activities:
     get:
@@ -1028,6 +1303,104 @@ components:
         * `3-4` - 3–4 tuổi
         * `4-5` - 4–5 tuổi
         * `5-6` - 5–6 tuổi
+    AttemptItemRequest:
+      type: object
+      properties:
+        content_ref:
+          type: string
+          minLength: 1
+          maxLength: 64
+        answer: {}
+        tries:
+          type: integer
+          maximum: 20
+          minimum: 1
+        hint_used:
+          type: boolean
+          default: false
+        ms:
+          type: integer
+          maximum: 600000
+          minimum: 0
+      required:
+      - answer
+      - content_ref
+      - ms
+      - tries
+    AttemptRequest:
+      type: object
+      properties:
+        client_attempt_id:
+          type: string
+          format: uuid
+        lesson_id:
+          type: string
+          format: uuid
+          nullable: true
+        game_id:
+          type: string
+          format: uuid
+          nullable: true
+        game_session_id:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          $ref: '#/components/schemas/AttemptStatusEnum'
+        started_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttemptItemRequest'
+      required:
+      - client_attempt_id
+      - completed_at
+      - items
+      - started_at
+      - status
+    AttemptResponse:
+      type: object
+      properties:
+        result_id:
+          type: integer
+        status:
+          type: string
+        participation_only:
+          type: boolean
+        total_items:
+          type: integer
+        correct_items:
+          type: integer
+          nullable: true
+        sticker:
+          type: object
+          additionalProperties: {}
+          nullable: true
+        next:
+          type: object
+          additionalProperties: {}
+          nullable: true
+      required:
+      - correct_items
+      - next
+      - participation_only
+      - result_id
+      - status
+      - sticker
+      - total_items
+    AttemptStatusEnum:
+      enum:
+      - completed
+      - abandoned
+      type: string
+      description: |-
+        * `completed` - Hoàn thành
+        * `abandoned` - Bỏ dở
     AuthSession:
       type: object
       properties:
@@ -1415,6 +1788,54 @@ components:
           maxLength: 254
       required:
       - email
+    GameSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        game_id:
+          type: string
+          format: uuid
+        level_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - ended_at
+      - game_id
+      - id
+      - level_id
+      - started_at
+      - status
+    GameSessionCreateRequest:
+      type: object
+      properties:
+        game_id:
+          type: string
+          format: uuid
+        level_id:
+          type: string
+          format: uuid
+        client_meta:
+          type: object
+          additionalProperties: {}
+      required:
+      - game_id
+      - level_id
+    GameSessionUpdateStatusEnum:
+      enum:
+      - abandoned
+      type: string
+      description: '* `abandoned` - abandoned'
     GoalsRequest:
       type: object
       properties:
@@ -1650,6 +2071,11 @@ components:
           type: boolean
         status:
           $ref: '#/components/schemas/ChildUpdateStatusEnum'
+    PatchedGameSessionUpdateRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/GameSessionUpdateStatusEnum'
     PatchedMeUpdateRequest:
       type: object
       description: Email changes are not self-service in the MVP (they need re-verification).
