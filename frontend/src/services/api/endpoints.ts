@@ -1,3 +1,13 @@
+import type {
+  Achievements,
+  Assignment,
+  CategoryItems,
+  ChildMe,
+  EmotionsResponse,
+  GameDetail,
+  LessonDetail,
+} from '@/features/learning/types';
+
 import { api } from './client';
 import type {
   AdminDashboard,
@@ -80,5 +90,24 @@ export const adminApi = {
 };
 
 export const childApi = {
+  me: () => data(api.get<ChildMe>('/child/me')),
   categories: () => data(api.get<Category[]>('/child/categories')),
+  categoryItems: (code: string) =>
+    data(api.get<CategoryItems>(`/child/categories/${encodeURIComponent(code)}/items`)),
+  lesson: (id: string) => data(api.get<LessonDetail>(`/child/lessons/${encodeURIComponent(id)}`)),
+  game: (id: string) => data(api.get<GameDetail>(`/child/games/${encodeURIComponent(id)}`)),
+  startGameSession: (gameId: string, levelId: string) =>
+    data(
+      api.post<{ id: string; status: string }>('/child/game-sessions', {
+        game_id: gameId,
+        level_id: levelId,
+      }),
+    ),
+  abandonGameSession: (sessionId: string) =>
+    data(
+      api.patch(`/child/game-sessions/${encodeURIComponent(sessionId)}`, { status: 'abandoned' }),
+    ),
+  emotions: () => data(api.get<EmotionsResponse>('/child/emotions')),
+  achievements: () => data(api.get<Achievements>('/child/achievements')),
+  assignments: () => data(api.get<Assignment[]>('/child/assignments')),
 };
