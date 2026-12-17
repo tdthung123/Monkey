@@ -1,0 +1,6 @@
+Xin chào {{ user.full_name }},
+
+Cảm ơn bạn đã đăng ký AI Kids. Vui lòng mở liên kết sau để xác minh email (hiệu lực 48 giờ):
+{{ link }}
+
+Nếu bạn không đăng ký, hãy bỏ qua email này.

@@ -1,0 +1,46 @@
+name: backend-ci
+
+on:
+  push:
+    paths: ["backend/**", ".github/workflows/backend-ci.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend-ci.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: aikids
+          POSTGRES_USER: aikids
+          POSTGRES_PASSWORD: aikids
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aikids" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://aikids:aikids@localhost:5432/aikids
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements/*.txt
+      - run: pip install -r requirements/dev.txt
+      - run: ruff check . && ruff format --check .
+      - run: python manage.py makemigrations --check --dry-run
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+      - run: python manage.py spectacular --validate --fail-on-warn --file openapi.yaml
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+      - run: pytest --cov --cov-fail-under=80
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openapi
+          path: backend/openapi.yaml

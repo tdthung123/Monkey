@@ -1,0 +1,15 @@
+# Runtime dependencies (pinned to tested versions)
+Django==5.2.20
+djangorestframework==3.18.3
+djangorestframework-simplejwt==5.5.1
+drf-spectacular==0.30.0
+django-filter==26.2
+django-environ==0.14.0
+django-cors-headers==4.9.0
+django-redis==7.0.0
+django-storages==1.14.6
+boto3==1.45.2
+psycopg[binary]==3.3.10
+argon2-cffi==25.1.0
+celery[redis]==5.7.0
+redis==8.2.1

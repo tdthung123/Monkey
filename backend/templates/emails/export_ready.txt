@@ -1,0 +1,4 @@
+Xin chào {{ user.full_name }},
+
+Bản sao dữ liệu bạn yêu cầu đã sẵn sàng. Hãy đăng nhập AI Kids, vào mục Quyền riêng tư để tải xuống.
+Tệp có thể tải đến {{ available_until|date:"d/m/Y H:i" }}.

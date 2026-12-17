@@ -1,0 +1,6 @@
+{% extends "emails/_base.html" %}
+{% block content %}
+<p>Xin chào {{ user.full_name }},</p>
+<p>Chúng tôi đã nhận yêu cầu xóa tài khoản AI Kids của bạn. Tài khoản và toàn bộ dữ liệu liên quan sẽ bị xóa vĩnh viễn vào <strong>{{ due_at|date:"d/m/Y H:i" }}</strong>.</p>
+<p>Trong {{ grace_days }} ngày tới, bạn có thể đăng nhập và hủy yêu cầu trong mục Quyền riêng tư.</p>
+{% endblock %}
