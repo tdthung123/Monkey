@@ -47,3 +47,44 @@ export function Avatar({ avatarKey, className }: { avatarKey: string; className?
     </span>
   );
 }
+
+/** Sticker keys given by the backend (progress.services.STICKERS). */
+const STICKER_EMOJI: Record<string, string> = {
+  star_blue: '⭐',
+  star_pink: '🌟',
+  sun_smile: '🌞',
+  rainbow: '🌈',
+  balloon: '🎈',
+  flower: '🌸',
+  rocket: '🚀',
+  whale: '🐳',
+  butterfly: '🦋',
+  kite: '🪁',
+  cloud_happy: '☁️',
+  apple: '🍎',
+};
+
+export function Sticker({ stickerKey, className }: { stickerKey: string; className?: string }) {
+  return (
+    <span aria-hidden className={className}>
+      {STICKER_EMOJI[stickerKey] ?? '⭐'}
+    </span>
+  );
+}
+
+/** The 5 emotion codes (emotions.models.EmotionCode); used when no picture is uploaded. */
+const EMOTION_EMOJI: Record<string, string> = {
+  happy: '😊',
+  sad: '😢',
+  angry: '😠',
+  scared: '😨',
+  surprised: '😮',
+};
+
+export function EmotionFace({ code, className }: { code: string; className?: string }) {
+  return (
+    <span aria-hidden className={className}>
+      {EMOTION_EMOJI[code] ?? '🙂'}
+    </span>
+  );
+}

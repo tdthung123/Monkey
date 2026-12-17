@@ -209,6 +209,8 @@ class ChildMeView(APIView):
 
     @extend_schema(tags=["child-area"], responses=s.ChildMeSerializer, summary="Thông tin của bé")
     def get(self, request):
+        from apps.progress.reports import minutes_today
+
         child = request.user.child
         return Response(
             {
@@ -217,5 +219,6 @@ class ChildMeView(APIView):
                 "avatar_key": child.avatar_key,
                 "age_group": child.effective_age_group,
                 "daily_minutes_limit": child.daily_minutes_limit,
+                "minutes_today": minutes_today(child),
             }
         )

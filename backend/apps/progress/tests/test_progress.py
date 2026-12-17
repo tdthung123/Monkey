@@ -418,3 +418,57 @@ class TestDashboard:
 
     def test_category_lookup_exists(self):
         assert LearningCategory.objects.filter(code="math").exists()
+
+
+class TestChildAreaProgress:
+    """Stars on cards (S-43), finished levels (S-45) and today's minutes (S-49)."""
+
+    def test_completed_flags_and_minutes_today(self, child_client, content):
+        _, client, _ = child_client()
+        me = client.get("/api/v1/child/me")
+        assert me.data["minutes_today"] == 0
+        items = client.get("/api/v1/child/categories/math/items").data
+        assert all(not x["completed"] for x in [*items["lessons"], *items["games"]])
+
+        assert (
+            client.post(
+                "/api/v1/child/attempts", lesson_payload(content), format="json"
+            ).status_code
+            == 201
+        )
+        level1, level2 = content["levels"]
+        start = client.post(
+            "/api/v1/child/game-sessions",
+            {"game_id": str(content["game"].pk), "level_id": str(level1.pk)},
+            format="json",
+        )
+        now = timezone.now()
+        done = client.post(
+            "/api/v1/child/attempts",
+            {
+                "client_attempt_id": str(uuid.uuid4()),
+                "game_id": str(content["game"].pk),
+                "game_session_id": start.data["id"],
+                "status": "completed",
+                "started_at": (now - timedelta(minutes=2)).isoformat(),
+                "completed_at": now.isoformat(),
+                "items": [
+                    {"content_ref": "q1", "answer": [2], "tries": 1, "ms": 2000},
+                    {"content_ref": "q2", "answer": [3], "tries": 1, "ms": 2000},
+                ],
+            },
+            format="json",
+        )
+        assert done.status_code == 201, done.content
+
+        items = client.get("/api/v1/child/categories/math/items").data
+        lessons = {x["id"]: x["completed"] for x in items["lessons"]}
+        assert lessons[str(content["lesson"].pk)] is True
+        assert lessons[str(content["lesson2"].pk)] is False
+        assert items["games"][0]["completed"] is True
+
+        game = client.get(f"/api/v1/child/games/{content['game'].pk}").data
+        levels = {x["id"]: x["completed"] for x in game["levels"]}
+        assert levels == {str(level1.pk): True, str(level2.pk): False}
+
+        assert client.get("/api/v1/child/me").data["minutes_today"] == 5

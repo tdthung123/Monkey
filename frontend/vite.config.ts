@@ -17,6 +17,8 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: {
         '/api': { target: apiTarget, changeOrigin: false },
+        // Uploaded media when the backend stores files locally (no S3/MinIO).
+        '/media': { target: apiTarget, changeOrigin: false },
       },
     },
     preview: { port: 4173 },

@@ -204,6 +204,9 @@ Business logic nằm trong `services/`; view chỉ kiểm tra đầu vào và g�
 | Nhóm quyền admin dùng Django `auth_group` | Đã có sẵn trong Django; không thêm bảng |
 | Mục 95–97 (mẫu câu AI, cài đặt AI, chạy thử) chưa làm | Các bảng `ai_*` thuộc Sprint 7 (AI engine) theo kế hoạch MVP |
 | `POST /auth/refresh` trả 409 (`reason=child_mode_active`) khi phiên đăng nhập đang mở chế độ trẻ (Sprint 4) | Không đổi CSDL (đánh dấu trong Redis, hết hạn cùng child token). Nếu không có, bé tải lại trang hoặc mở tab mới là lấy lại được token phụ huynh mà không cần PIN. Chỉ cổng PIN (`/auth/parent-gate`) mới trả lại token phụ huynh |
+| Câu hỏi trong màn chơi có thể có `prompt_text` (≤120 ký tự) và `prompt_audio_id` (Sprint 5) | Không đổi CSDL (nằm trong JSON `config` của màn chơi, được kiểm tra khi lưu, không ảnh hưởng chấm điểm). Cần để mỗi câu trong trò chơi được đọc to riêng, ví dụ "Hình tròn ở đâu?" |
+| Thẻ bài/trò chơi trong khu vực trẻ có `completed`, màn chơi có `completed`, `/child/me` có `minutes_today` (Sprint 5) | Không đổi CSDL (tính từ `LearningResult`). Cần cho ngôi sao "đã xong" (S-43/S-45) và màn nghỉ khi đủ giới hạn phút mỗi ngày (S-49) |
+| `seed_demo_content` thêm bài "[Demo] Hình và màu" và trò chơi "[Demo] Lật thẻ ghi nhớ" (Sprint 5) | Chỉ dữ liệu demo (`is_demo=true`), để mọi kiểu tương tác có bài chạy thử; lệnh vẫn chạy lại an toàn |
 | Thêm `jsonschema` vào requirements | Thiết kế yêu cầu validate cấu hình theo JSON Schema |
 
 ## 8. Lưu ý triển khai

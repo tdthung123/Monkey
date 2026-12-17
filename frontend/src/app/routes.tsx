@@ -198,6 +198,55 @@ export const routes: RouteObject[] = [
                   (m) => m.ChildHomePage,
                 ),
               },
+              {
+                path: 'chu-de',
+                lazy: page(
+                  () => import('@/pages/child/TopicsPage'),
+                  (m) => m.TopicsPage,
+                ),
+              },
+              {
+                path: 'chu-de/:code',
+                lazy: page(
+                  () => import('@/pages/child/TopicItemsPage'),
+                  (m) => m.TopicItemsPage,
+                ),
+              },
+              {
+                path: 'bai-hoc/:id',
+                lazy: page(
+                  () => import('@/pages/child/LessonPage'),
+                  (m) => m.LessonPage,
+                ),
+              },
+              {
+                path: 'tro-choi/:id',
+                lazy: page(
+                  () => import('@/pages/child/GamePage'),
+                  (m) => m.GamePage,
+                ),
+              },
+              {
+                path: 'cam-xuc',
+                lazy: page(
+                  () => import('@/pages/child/EmotionsPage'),
+                  (m) => m.EmotionsPage,
+                ),
+              },
+              {
+                path: 'bo-suu-tap',
+                lazy: page(
+                  () => import('@/pages/child/CollectionPage'),
+                  (m) => m.CollectionPage,
+                ),
+              },
+              {
+                path: 'bai-duoc-giao',
+                lazy: page(
+                  () => import('@/pages/child/AssignmentsPage'),
+                  (m) => m.AssignmentsPage,
+                ),
+              },
             ],
           },
         ],

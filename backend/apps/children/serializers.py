@@ -108,3 +108,4 @@ class ChildMeSerializer(serializers.Serializer):
     avatar_key = serializers.CharField()
     age_group = serializers.CharField()
     daily_minutes_limit = serializers.IntegerField(allow_null=True)
+    minutes_today = serializers.IntegerField(help_text="Số phút đã học hôm nay (giờ địa phương)")

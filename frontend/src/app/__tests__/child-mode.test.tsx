@@ -24,11 +24,6 @@ const CHILD = {
   deleted_at: null,
 };
 
-const CATEGORIES = [
-  { code: 'letters', name: 'Chữ cái', description: '', icon_key: 'letters', color_token: 'sky' },
-  { code: 'math', name: 'Toán học cơ bản', description: '', icon_key: 'math', color_token: 'mint' },
-];
-
 async function enterPin(digits: string) {
   const user = userEvent.setup();
   for (const digit of digits) await user.click(screen.getByRole('button', { name: digit }));
@@ -46,16 +41,18 @@ describe('child mode', () => {
           { status: 201 },
         ),
       ),
-      http.get(`${API}/child/categories`, ({ request }) =>
+      http.get(`${API}/child/assignments`, ({ request }) =>
         request.headers.get('authorization') === 'Bearer child-jwt'
-          ? HttpResponse.json(CATEGORIES)
+          ? HttpResponse.json([
+              { id: 'a1', type: 'lesson', target_id: 'l1', title: 'Bài 1', due_date: null },
+            ])
           : HttpResponse.json(errorBody('not_authenticated', 'x'), { status: 401 }),
       ),
     );
     const { router } = renderApp('/phu-huynh/cho-be-hoc');
     await userEvent.setup().click(await screen.findByRole('button', { name: /Bin/ }));
     expect(await screen.findByText('Chào Bin!')).toBeInTheDocument();
-    expect(await screen.findByText('Toán học cơ bản')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Bài cô giao/ })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/be');
     expect(session.getAccess()).toBeNull();
     expect(session.getChild()?.token).toBe('child-jwt');
@@ -87,7 +84,7 @@ describe('child mode', () => {
     });
     server.use(
       http.post(`${API}/auth/refresh`, refresh),
-      http.get(`${API}/child/categories`, () => HttpResponse.json(CATEGORIES)),
+      http.get(`${API}/child/assignments`, () => HttpResponse.json([])),
     );
     const { router } = renderApp('/phu-huynh');
     expect(await screen.findByText('Chào Bin!')).toBeInTheDocument();
@@ -115,7 +112,7 @@ describe('child mode', () => {
       child: { id: CHILD.id, display_name: 'Bin', avatar_key: 'bear', effective_age_group: '4-5' },
     });
     server.use(
-      http.get(`${API}/child/categories`, () => HttpResponse.json(CATEGORIES)),
+      http.get(`${API}/child/assignments`, () => HttpResponse.json([])),
       http.get(`${API}/children`, () => HttpResponse.json([CHILD])),
       http.post(`${API}/auth/parent-gate`, async ({ request }) => {
         const { pin } = (await request.json()) as { pin: string };

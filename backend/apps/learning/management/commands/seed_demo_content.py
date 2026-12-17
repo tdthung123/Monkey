@@ -53,7 +53,10 @@ class Command(BaseCommand):
         if settings.ENVIRONMENT == "production":
             raise CommandError("Không được nạp dữ liệu demo ở môi trường production.")
         if Skill.objects.filter(code="demo_colors").exists():
-            self.stdout.write("Dữ liệu demo đã tồn tại, bỏ qua.")
+            if self._seed_runner_samples():
+                self.stdout.write(self.style.SUCCESS("Đã bổ sung bài demo cho 8 kiểu tương tác."))
+            else:
+                self.stdout.write("Dữ liệu demo đã tồn tại, bỏ qua.")
             return
 
         images = {
@@ -174,6 +177,7 @@ class Command(BaseCommand):
             items = [
                 {
                     "id": f"l{level}-{target}",
+                    "prompt_text": f"{SHAPE_NAMES[target].capitalize()} ở đâu?",
                     "options": [{"id": s, "image_id": img(s, "yellow")} for s in shape_list],
                     "correct": [target],
                 }
@@ -221,4 +225,170 @@ class Command(BaseCommand):
             duration_minutes=10,
             **published,
         )
+        self._seed_runner_samples()
         self.stdout.write(self.style.SUCCESS("Đã nạp dữ liệu demo (is_demo=true)."))
+
+    def _seed_runner_samples(self) -> bool:
+        """One demo lesson using the remaining runners (drag_match, sorting, memory_flip,
+        spot_difference, jigsaw) and a memory game, so every child-mode runner can be tried.
+        Returns False when they already exist."""
+        if Lesson.objects.filter(slug="demo-hinh-va-mau").exists():
+            return False
+
+        def image(svg_body: str, alt: str):
+            data = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{svg_body}</svg>'
+            return str(
+                store_media(
+                    data.encode(), kind="image", license_note=LICENSE, alt_text=alt, is_demo=True
+                ).pk
+            )
+
+        shape = {
+            (name, color): image(SHAPES[name].format(c=hex_), f"{SHAPE_NAMES[name]} màu {vi}")
+            for name in SHAPES
+            for color, (hex_, vi) in COLORS.items()
+        }
+        # Two scenes for spot-the-difference: 3 changes at known places (0..1 coordinates).
+        scene = (
+            '<rect width="100" height="100" fill="#E0F2FE"/>'
+            '<rect y="70" width="100" height="30" fill="#BBF7D0"/>'
+            '<circle cx="20" cy="20" r="10" fill="{sun}"/>'
+            "{square}"
+            '<polygon points="30,62 40,80 20,80" fill="#A78BFA"/>'
+            "{tree}"
+        )
+        scene_a = image(
+            scene.format(
+                sun="#FACC15",
+                square='<rect x="62" y="52" width="16" height="16" fill="#F87171"/>',
+                tree='<circle cx="85" cy="25" r="8" fill="#22C55E"/>',
+            ),
+            "Bức tranh A: mặt trời vàng, hình vuông đỏ, cây xanh",
+        )
+        scene_b = image(
+            scene.format(
+                sun="#F97316",
+                square='<circle cx="70" cy="60" r="8" fill="#F87171"/>',
+                tree="",
+            ),
+            "Bức tranh B: mặt trời cam, hình tròn đỏ, không có cây",
+        )
+        picture = image(
+            '<rect width="100" height="100" fill="#FEF3C7"/>'
+            '<circle cx="30" cy="30" r="18" fill="#F87171"/>'
+            '<rect x="55" y="15" width="30" height="30" rx="4" fill="#60A5FA"/>'
+            '<polygon points="25,90 45,55 65,90" fill="#34D399"/>'
+            '<circle cx="78" cy="75" r="12" fill="#FACC15"/>',
+            "Bức tranh có hình tròn, hình vuông, hình tam giác",
+        )
+
+        skill = Skill.objects.get(code="demo_shapes")
+        published = {
+            "status": ContentStatus.PUBLISHED,
+            "published_at": timezone.now(),
+            "is_demo": True,
+        }
+        lesson = Lesson.objects.create(
+            skill=skill,
+            slug="demo-hinh-va-mau",
+            title="[Demo] Hình và màu",
+            instruction_text="Cùng chơi với các hình nhé!",
+            cover_image_id=shape[("square", "blue")],
+            **published,
+        )
+        activities = [
+            (
+                InteractionType.DRAG_MATCH,
+                "Kéo mỗi hình tới hình giống nó.",
+                {
+                    "pairs": [
+                        {
+                            "id": name,
+                            "left": {"image_id": shape[(name, "red")]},
+                            "right": {"image_id": shape[(name, "blue")]},
+                        }
+                        for name in SHAPES
+                    ]
+                },
+            ),
+            (
+                InteractionType.SORTING,
+                "Xếp hình vào đúng nhóm.",
+                {
+                    "groups": [
+                        {"id": "round", "label": "Hình tròn"},
+                        {"id": "corner", "label": "Có góc"},
+                    ],
+                    "items": [
+                        {"id": "c1", "image_id": shape[("circle", "red")], "group": "round"},
+                        {"id": "c2", "image_id": shape[("circle", "yellow")], "group": "round"},
+                        {"id": "s1", "image_id": shape[("square", "blue")], "group": "corner"},
+                        {"id": "t1", "image_id": shape[("triangle", "red")], "group": "corner"},
+                    ],
+                },
+            ),
+            (
+                InteractionType.MEMORY_FLIP,
+                "Lật thẻ, tìm hai thẻ giống nhau.",
+                {
+                    "pairs": [
+                        {"id": "p1", "image_id": shape[("circle", "red")]},
+                        {"id": "p2", "image_id": shape[("square", "blue")]},
+                        {"id": "p3", "image_id": shape[("triangle", "yellow")]},
+                    ]
+                },
+            ),
+            (
+                InteractionType.SPOT_DIFFERENCE,
+                "Tìm 3 chỗ khác nhau.",
+                {
+                    "image_a_id": scene_a,
+                    "image_b_id": scene_b,
+                    "differences": [
+                        {"id": "sun", "x": 0.2, "y": 0.2, "r": 0.13},
+                        {"id": "shape", "x": 0.7, "y": 0.6, "r": 0.13},
+                        {"id": "tree", "x": 0.85, "y": 0.25, "r": 0.12},
+                    ],
+                },
+            ),
+            (
+                InteractionType.JIGSAW,
+                "Ghép các mảnh thành bức tranh.",
+                {"image_id": picture, "rows": 2, "cols": 2},
+            ),
+        ]
+        for position, (kind, prompt, config) in enumerate(activities, start=1):
+            LessonContent.objects.create(
+                lesson=lesson,
+                position=position,
+                interaction_type=kind,
+                prompt_text=prompt,
+                config=config,
+            )
+
+        game = Game.objects.create(
+            skill=skill,
+            game_type=GameType.MEMORY,
+            slug="demo-lat-the",
+            title="[Demo] Lật thẻ ghi nhớ",
+            instruction_text="Lật thẻ và tìm hai thẻ giống nhau nhé!",
+            cover_image_id=shape[("circle", "yellow")],
+            **published,
+        )
+        for level, names in enumerate([["circle", "square"], list(SHAPES)], start=1):
+            GameLevel.objects.create(
+                game=game,
+                level_number=level,
+                difficulty=level,
+                items_count=1,
+                config={
+                    "items": [
+                        {
+                            "id": f"l{level}",
+                            "prompt_text": "Tìm hai thẻ giống nhau.",
+                            "pairs": [{"id": n, "image_id": shape[(n, "blue")]} for n in names],
+                        }
+                    ]
+                },
+            )
+        return True

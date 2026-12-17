@@ -21,6 +21,8 @@ Nền tảng giáo dục miễn phí, không quảng cáo cho trẻ 3–6 tuổi
 
 **Giai đoạn 3 – Sprint 4 (xong):** frontend React: design system, 6 trang công khai, đăng ký/đăng nhập/xác minh email/quên và đặt lại mật khẩu, layout 4 vai trò (phụ huynh, giáo viên, admin, trẻ) có bảo vệ route, access token trong bộ nhớ + tự làm mới qua cookie, xử lý lỗi thống nhất, tiếng Việt và tiếng Anh. 37 test frontend; đã chạy thử với backend thật ở 3 cỡ màn hình (375, 768, 1280 px).
 
-**Tiếp theo – Sprint 5:** chế độ trẻ đầy đủ, 8 thành phần trình chạy, trò chơi, âm thanh, kéo-thả, hàng đợi offline.
+**Giai đoạn 3 – Sprint 5 (xong phần mã, chờ thử trên máy thật):** chế độ trẻ đầy đủ (trang chủ, chủ đề, danh sách bài có sao, bài học, trò chơi chọn màn, cảm xúc, bộ sưu tập, màn nghỉ, bài cô giao), 8 trình chạy, kéo-thả bằng cảm ứng hoặc chạm 2 lần, âm thanh, hàng đợi offline. 53 test frontend, 286 test backend; đã chạy thử trong Chromium giả lập iPad và Android.
+
+**Tiếp theo – Sprint 6:** giao diện phụ huynh/giáo viên/admin đầy đủ (tạo hồ sơ trẻ, PIN, đồng ý, lớp học, lời mời, quản lý nội dung).
 
 Hướng dẫn chạy backend: [backend/README.md](backend/README.md).
