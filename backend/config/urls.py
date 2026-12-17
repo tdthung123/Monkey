@@ -17,6 +17,8 @@ api_v1 = [
     path("", include("apps.games.urls")),
     path("", include("apps.emotions.urls")),
     path("", include("apps.progress.urls")),
+    path("", include("apps.classrooms.urls")),
+    path("", include("apps.notifications.urls")),
     path(
         "schema/",
         SpectacularAPIView.as_view(permission_classes=docs_permission),

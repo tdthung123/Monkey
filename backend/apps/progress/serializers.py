@@ -42,6 +42,7 @@ class AttemptSerializer(serializers.Serializer):
     lesson_id = serializers.UUIDField(required=False, allow_null=True)
     game_id = serializers.UUIDField(required=False, allow_null=True)
     game_session_id = serializers.UUIDField(required=False, allow_null=True)
+    assignment_id = serializers.UUIDField(required=False, allow_null=True)
     status = serializers.ChoiceField(choices=ResultStatus.choices)
     started_at = serializers.DateTimeField()
     completed_at = serializers.DateTimeField()

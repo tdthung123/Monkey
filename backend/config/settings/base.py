@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     "apps.emotions",
     "apps.children",
     "apps.progress",
+    "apps.notifications",
+    "apps.classrooms",
 ]
 
 MIDDLEWARE = [
@@ -194,6 +196,7 @@ REST_FRAMEWORK = {
         "refresh": env("THROTTLE_REFRESH", default="30/min"),
         "data_request": env("THROTTLE_DATA_REQUEST", default="5/day"),
         "sensitive": env("THROTTLE_SENSITIVE", default="10/hour"),
+        "join_code": env("THROTTLE_JOIN_CODE", default="10/hour"),
     },
     "NUM_PROXIES": NUM_PROXIES,
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
@@ -325,6 +328,14 @@ CELERY_BEAT_SCHEDULE = {
     "recompute-skill-progress": {
         "task": "progress.recompute_skill_progress",
         "schedule": crontab(hour=1, minute=30),
+    },
+    "expire-classroom-invitations": {
+        "task": "classrooms.expire_invitations",
+        "schedule": crontab(hour=0, minute=15),
+    },
+    "purge-read-notifications": {
+        "task": "notifications.purge_read",
+        "schedule": crontab(hour=3, minute=30),
     },
     "cleanup-auth-sessions": {
         "task": "accounts.cleanup_auth_sessions",

@@ -191,6 +191,13 @@ def record_attempt(child, data: dict) -> tuple[LearningResult, bool]:
             raise ConflictError("Phiên chơi này đã có kết quả.")
         activities = _game_activities(session)
 
+    assignment = None
+    if data.get("assignment_id"):
+        from apps.classrooms.services import check_assignment_for_attempt
+
+        assignment = check_assignment_for_attempt(
+            child, data["assignment_id"], lesson=lesson, game=session.game if session else None
+        )
     graded = _grade_items(activities, data["items"], data["status"])
     correct = sum(1 for i in graded if i["correct"])
     try:
@@ -201,6 +208,7 @@ def record_attempt(child, data: dict) -> tuple[LearningResult, bool]:
                 lesson=lesson,
                 game=session.game if session else None,
                 game_session=session,
+                assignment=assignment,
                 status=data["status"],
                 total_items=len(graded),
                 correct_items=correct,

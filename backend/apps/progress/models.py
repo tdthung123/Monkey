@@ -77,6 +77,13 @@ class LearningResult(models.Model):
     game_session = models.OneToOneField(
         GameSession, null=True, blank=True, on_delete=models.SET_NULL, related_name="result"
     )
+    assignment = models.ForeignKey(
+        "classrooms.Assignment",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="results",
+    )
     status = models.CharField(max_length=10, choices=ResultStatus.choices)
     total_items = models.PositiveSmallIntegerField()
     correct_items = models.PositiveSmallIntegerField()
@@ -117,6 +124,11 @@ class LearningResult(models.Model):
             models.Index(F("child"), F("completed_at").desc(), name="result_child_time_ix"),
             models.Index(fields=["child", "lesson"], name="result_child_lesson_ix"),
             models.Index(fields=["child", "game"], name="result_child_game_ix"),
+            models.Index(
+                fields=["assignment"],
+                condition=Q(assignment__isnull=False),
+                name="result_assignment_ix",
+            ),
         ]
 
     def __str__(self):

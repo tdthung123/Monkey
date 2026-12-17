@@ -139,7 +139,7 @@ class ProgressSummaryView(APIView):
         summary="Tổng quan: số lượt, thời gian, số ngày học, theo lĩnh vực",
     )
     def get(self, request, child_id):
-        child = viewable_child(request.user, child_id, VIEW_PROGRESS)
+        child = viewable_child(request.user, child_id, VIEW_PROGRESS, request)
         start, end = _range(_query(s.RangeSerializer, request))
         return Response(reports.summary(child, start, end))
 
@@ -154,7 +154,7 @@ class ProgressSkillsView(APIView):
         summary="Mức độ từng kỹ năng kèm số liệu gốc",
     )
     def get(self, request, child_id):
-        child = viewable_child(request.user, child_id, VIEW_PROGRESS)
+        child = viewable_child(request.user, child_id, VIEW_PROGRESS, request)
         return Response(reports.skills(child, request.query_params.get("category")))
 
 
@@ -172,7 +172,7 @@ class ProgressTimeseriesView(APIView):
         summary="Số liệu theo ngày/tuần/tháng cho biểu đồ",
     )
     def get(self, request, child_id):
-        child = viewable_child(request.user, child_id, VIEW_PROGRESS)
+        child = viewable_child(request.user, child_id, VIEW_PROGRESS, request)
         params = _query(s.TimeseriesQuerySerializer, request)
         start, end = _range(params)
         skill = None
@@ -196,7 +196,7 @@ class ResultListView(APIView):
         operation_id="children_results_list",
     )
     def get(self, request, child_id):
-        child = viewable_child(request.user, child_id, VIEW_DETAILS)
+        child = viewable_child(request.user, child_id, VIEW_DETAILS, request)
         params = _query(s.ResultsQuerySerializer, request)
         start, end = _range(params)
         lo, hi = reports.day_bounds(start, end)
@@ -222,7 +222,7 @@ class ResultDetailView(APIView):
 
     @extend_schema(tags=["progress"], responses=_ANY, summary="Chi tiết một lượt")
     def get(self, request, child_id, result_id):
-        child = viewable_child(request.user, child_id, VIEW_DETAILS)
+        child = viewable_child(request.user, child_id, VIEW_DETAILS, request)
         result = get_object_or_404(
             LearningResult.objects.select_related(
                 "lesson__skill__category", "game__skill__category"

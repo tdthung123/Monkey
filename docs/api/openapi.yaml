@@ -329,6 +329,22 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/child/assignments:
+    get:
+      operationId: child_assignments_retrieve
+      summary: Bài được giao chưa hoàn thành
+      tags:
+      - child-area
+      security:
+      - childJwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/child/attempts:
     post:
       operationId: child_attempts_create
@@ -1171,6 +1187,247 @@ paths:
               schema:
                 $ref: '#/components/schemas/Detail'
           description: ''
+  /api/v1/notifications:
+    get:
+      operationId: notifications_list
+      summary: Thông báo của tôi (mới nhất trước)
+      parameters:
+      - in: query
+        name: unread
+        schema:
+          type: boolean
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/{notification_id}/read:
+    post:
+      operationId: notifications_read_create
+      summary: Đánh dấu đã đọc
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/read-all:
+    post:
+      operationId: notifications_read_all_create
+      summary: Đánh dấu tất cả đã đọc
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/parent/classrooms/join:
+    post:
+      operationId: parent_classrooms_join_create
+      summary: 'Nhập mã lớp: xem trước lớp và giáo viên'
+      tags:
+      - parent-teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/parent/classrooms/join/confirm:
+    post:
+      operationId: parent_classrooms_join_confirm_create
+      summary: 'Xác nhận vào lớp bằng mã: chọn trẻ và phạm vi'
+      tags:
+      - parent-teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinConfirmRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/parent/invitations:
+    get:
+      operationId: parent_invitations_retrieve
+      summary: Lời mời kết nối đang chờ
+      parameters:
+      - in: query
+        name: token
+        schema:
+          type: string
+        description: Mã trong link email (tùy chọn)
+      tags:
+      - parent-teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/parent/invitations/{invitation_id}/accept:
+    post:
+      operationId: parent_invitations_accept_create
+      summary: 'Chấp nhận: chọn trẻ và phạm vi chia sẻ'
+      parameters:
+      - in: path
+        name: invitation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent-teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/parent/invitations/{invitation_id}/reject:
+    post:
+      operationId: parent_invitations_reject_create
+      summary: Từ chối lời mời
+      parameters:
+      - in: path
+        name: invitation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent-teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/parent/teacher-permissions:
+    get:
+      operationId: parent_teacher_permissions_list
+      summary: Giáo viên đang có quyền, theo trẻ
+      parameters:
+      - in: query
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - parent-teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Permission'
+          description: ''
+  /api/v1/parent/teacher-permissions/{permission_id}:
+    patch:
+      operationId: parent_teacher_permissions_partial_update
+      summary: Đổi phạm vi chia sẻ
+      parameters:
+      - in: path
+        name: permission_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent-teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedScopesUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Permission'
+          description: ''
+  /api/v1/parent/teacher-permissions/{permission_id}/revoke:
+    post:
+      operationId: parent_teacher_permissions_revoke_create
+      summary: Thu hồi quyền ngay
+      parameters:
+      - in: path
+        name: permission_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent-teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/public/categories:
     get:
       operationId: public_categories_retrieve
@@ -1220,6 +1477,438 @@ paths:
               schema:
                 type: object
                 additionalProperties: {}
+          description: ''
+  /api/v1/teacher/assignments/{assignment_id}:
+    patch:
+      operationId: teacher_assignments_partial_update
+      summary: Sửa / đóng bài giao
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAssignmentUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+    delete:
+      operationId: teacher_assignments_destroy
+      summary: Đóng bài giao
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teacher/assignments/{assignment_id}/results:
+    get:
+      operationId: teacher_assignments_results_retrieve
+      summary: Kết quả bài giao theo trẻ
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    patch:
+      operationId: teacher_assignments_results_partial_update
+      summary: Sửa / đóng bài giao
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAssignmentUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+    delete:
+      operationId: teacher_assignments_results_destroy
+      summary: Đóng bài giao
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teacher/classrooms:
+    get:
+      operationId: teacher_classrooms_list
+      summary: Lớp của tôi
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Classroom'
+          description: ''
+    post:
+      operationId: teacher_classrooms_create
+      summary: Tạo lớp
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassroomWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Classroom'
+          description: ''
+  /api/v1/teacher/classrooms/{classroom_id}:
+    get:
+      operationId: teacher_classrooms_retrieve
+      summary: Chi tiết lớp
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Classroom'
+          description: ''
+    patch:
+      operationId: teacher_classrooms_partial_update
+      summary: Sửa lớp
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedClassroomWriteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Classroom'
+          description: ''
+    delete:
+      operationId: teacher_classrooms_destroy
+      summary: Lưu trữ lớp
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teacher/classrooms/{classroom_id}/assignments:
+    get:
+      operationId: teacher_classrooms_assignments_list
+      summary: Bài đã giao
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Assignment'
+          description: ''
+    post:
+      operationId: teacher_classrooms_assignments_create
+      summary: Giao bài cho cả lớp hoặc một số trẻ
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentWriteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+  /api/v1/teacher/classrooms/{classroom_id}/invitations:
+    get:
+      operationId: teacher_classrooms_invitations_list
+      summary: Lời mời của lớp
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invitation'
+          description: ''
+    post:
+      operationId: teacher_classrooms_invitations_create
+      summary: Mời phụ huynh qua email
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+          description: ''
+  /api/v1/teacher/classrooms/{classroom_id}/join-code/rotate:
+    post:
+      operationId: teacher_classrooms_join_code_rotate_create
+      summary: Tạo mã lớp mới (và bật/tắt mã)
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinCodeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Classroom'
+          description: ''
+  /api/v1/teacher/classrooms/{classroom_id}/members:
+    get:
+      operationId: teacher_classrooms_members_retrieve
+      summary: Trẻ trong lớp (đã được phụ huynh cho phép)
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/teacher/classrooms/{classroom_id}/members/{member_id}:
+    delete:
+      operationId: teacher_classrooms_members_destroy
+      summary: Gỡ trẻ khỏi lớp
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teacher/classrooms/{classroom_id}/report:
+    get:
+      operationId: teacher_classrooms_report_retrieve
+      summary: Báo cáo lớp (tổng hợp)
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/teacher/invitations/{invitation_id}/cancel:
+    post:
+      operationId: teacher_invitations_cancel_create
+      summary: Hủy lời mời
+      parameters:
+      - in: path
+        name: invitation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
           description: ''
   /api/v1/teacher/profile:
     get:
@@ -1303,6 +1992,88 @@ components:
         * `3-4` - 3–4 tuổi
         * `4-5` - 4–5 tuổi
         * `5-6` - 5–6 tuổi
+    Assignment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        classroom_id:
+          type: string
+          format: uuid
+          readOnly: true
+        target:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        note:
+          type: string
+          maxLength: 200
+        available_from:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/AssignmentStatusEnum'
+        child_ids:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - child_ids
+      - classroom_id
+      - created_at
+      - id
+      - target
+    AssignmentStatusEnum:
+      enum:
+      - active
+      - closed
+      type: string
+      description: |-
+        * `active` - Đang mở
+        * `closed` - Đã đóng
+    AssignmentUpdateStatusEnum:
+      enum:
+      - closed
+      type: string
+      description: '* `closed` - closed'
+    AssignmentWriteRequest:
+      type: object
+      properties:
+        lesson_id:
+          type: string
+          format: uuid
+          nullable: true
+        game_id:
+          type: string
+          format: uuid
+          nullable: true
+        note:
+          type: string
+          maxLength: 200
+        available_from:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        child_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 60
     AttemptItemRequest:
       type: object
       properties:
@@ -1342,6 +2113,10 @@ components:
           format: uuid
           nullable: true
         game_session_id:
+          type: string
+          format: uuid
+          nullable: true
+        assignment_id:
           type: string
           format: uuid
           nullable: true
@@ -1439,6 +2214,9 @@ components:
       required:
       - key
       - label
+    BlankEnum:
+      enum:
+      - ''
     ChildCreateRequest:
       type: object
       properties:
@@ -1611,6 +2389,90 @@ components:
       description: |-
         * `active` - active
         * `paused` - paused
+    Classroom:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        school_year:
+          type: string
+          maxLength: 9
+        age_group:
+          oneOf:
+          - $ref: '#/components/schemas/AgeGroupEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        join_code:
+          type: string
+          readOnly: true
+        join_code_enabled:
+          type: boolean
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ClassroomStatusEnum'
+          readOnly: true
+        active_members:
+          type: integer
+          readOnly: true
+          default: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - active_members
+      - created_at
+      - id
+      - join_code
+      - join_code_enabled
+      - name
+      - status
+    ClassroomStatusEnum:
+      enum:
+      - active
+      - archived
+      type: string
+      description: |-
+        * `active` - Đang hoạt động
+        * `archived` - Đã lưu trữ
+    ClassroomWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        school_year:
+          oneOf:
+          - type: string
+            pattern: ^\d{4}-\d{4}$
+          - type: string
+            maxLength: 0
+        age_group:
+          oneOf:
+          - $ref: '#/components/schemas/AgeGroupEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - name
+    ConnectRequest:
+      type: object
+      properties:
+        child_id:
+          type: string
+          format: uuid
+        scopes:
+          $ref: '#/components/schemas/ScopesRequest'
+        display_name_in_class:
+          type: string
+          maxLength: 30
+      required:
+      - child_id
+      - scopes
     Consent:
       type: object
       properties:
@@ -1859,6 +2721,110 @@ components:
       required:
       - checks
       - status
+    Invitation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        parent_email:
+          type: string
+          format: email
+          maxLength: 254
+        child_hint:
+          type: string
+          maxLength: 30
+        status:
+          $ref: '#/components/schemas/InvitationStatusEnum'
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - expires_at
+      - id
+      - parent_email
+    InvitationCreateRequest:
+      type: object
+      properties:
+        parent_email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        child_hint:
+          type: string
+          maxLength: 30
+      required:
+      - parent_email
+    InvitationStatusEnum:
+      enum:
+      - pending
+      - accepted
+      - rejected
+      - expired
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - Đang chờ
+        * `accepted` - Đã chấp nhận
+        * `rejected` - Đã từ chối
+        * `expired` - Hết hạn
+        * `cancelled` - Đã hủy
+    JoinCodeRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+    JoinConfirmRequest:
+      type: object
+      properties:
+        child_id:
+          type: string
+          format: uuid
+        scopes:
+          $ref: '#/components/schemas/ScopesRequest'
+        display_name_in_class:
+          type: string
+          maxLength: 30
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[A-Za-z0-9]{8}$
+      required:
+      - child_id
+      - code
+      - scopes
+    JoinRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[A-Za-z0-9]{8}$
+      required:
+      - code
+    KindEnum:
+      enum:
+      - teacher_invitation
+      - connection_accepted
+      - permission_revoked
+      - assignment_new
+      - teacher_verified
+      - teacher_rejected
+      type: string
+      description: |-
+        * `teacher_invitation` - Lời mời kết nối giáo viên
+        * `connection_accepted` - Phụ huynh đã chấp nhận kết nối
+        * `permission_revoked` - Phụ huynh đã thu hồi quyền
+        * `assignment_new` - Bài được giao mới
+        * `teacher_verified` - Tài khoản giáo viên đã được xác minh
+        * `teacher_rejected` - Tài khoản giáo viên chưa được xác minh
     LocaleEnum:
       enum:
       - vi
@@ -1883,6 +2849,34 @@ components:
       required:
       - email
       - password
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        title:
+          type: string
+          maxLength: 150
+        body:
+          type: string
+        payload: {}
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - kind
+      - title
     NullEnum:
       enum:
       - null
@@ -2042,6 +3036,18 @@ components:
       - new_password
       - token
       - uid
+    PatchedAssignmentUpdateRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 200
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/AssignmentUpdateStatusEnum'
     PatchedChildUpdateRequest:
       type: object
       properties:
@@ -2071,6 +3077,23 @@ components:
           type: boolean
         status:
           $ref: '#/components/schemas/ChildUpdateStatusEnum'
+    PatchedClassroomWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        school_year:
+          oneOf:
+          - type: string
+            pattern: ^\d{4}-\d{4}$
+          - type: string
+            maxLength: 0
+        age_group:
+          oneOf:
+          - $ref: '#/components/schemas/AgeGroupEnum'
+          - $ref: '#/components/schemas/BlankEnum'
     PatchedGameSessionUpdateRequest:
       type: object
       properties:
@@ -2094,6 +3117,15 @@ components:
             maxLength: 0
         locale:
           $ref: '#/components/schemas/LocaleEnum'
+    PatchedScopesUpdateRequest:
+      type: object
+      properties:
+        can_view_progress:
+          type: boolean
+        can_view_details:
+          type: boolean
+        can_assign:
+          type: boolean
     PatchedTeacherProfileRequest:
       type: object
       properties:
@@ -2104,6 +3136,53 @@ components:
         province:
           type: string
           maxLength: 60
+    Permission:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        child_id:
+          type: string
+          format: uuid
+          readOnly: true
+        teacher_name:
+          type: string
+        school_name:
+          type: string
+          readOnly: true
+        classrooms:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        can_view_progress:
+          type: boolean
+        can_view_details:
+          type: boolean
+        can_assign:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/PermissionStatusEnum'
+        granted_at:
+          type: string
+          format: date-time
+      required:
+      - child_id
+      - classrooms
+      - id
+      - school_name
+      - teacher_name
+    PermissionStatusEnum:
+      enum:
+      - approved
+      - revoked
+      type: string
+      description: |-
+        * `approved` - Đang có hiệu lực
+        * `revoked` - Đã thu hồi
     Policies:
       type: object
       properties:
@@ -2149,6 +3228,18 @@ components:
         * `parent` - Phụ huynh
         * `teacher` - Giáo viên
         * `admin` - Quản trị viên
+    ScopesRequest:
+      type: object
+      properties:
+        can_view_progress:
+          type: boolean
+          default: false
+        can_view_details:
+          type: boolean
+          default: false
+        can_assign:
+          type: boolean
+          default: false
     TeacherProfile:
       type: object
       properties:
