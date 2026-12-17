@@ -5,6 +5,7 @@ __pycache__/
 media/
 staticfiles/
 .test-media/
+.e2e-mail/
 .coverage
 htmlcov/
 .pytest_cache/
