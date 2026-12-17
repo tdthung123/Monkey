@@ -1,0 +1,10 @@
+Xin chào,
+
+Giáo viên {{ teacher_name }}{% if school_name %} ({{ school_name }}){% endif %} mời bạn kết nối {% if child_hint %}bé {{ child_hint }} {% endif %}với lớp "{{ classroom_name }}" trên AI Kids.
+
+Khi chấp nhận, bạn tự chọn trẻ và phạm vi giáo viên được xem (tiến độ, kết quả chi tiết, giao bài). Bạn có thể thu hồi bất cứ lúc nào.
+
+Xem lời mời: {{ link }}
+Lời mời hết hạn lúc {{ expires_at|date:"d/m/Y H:i" }}.
+
+Nếu bạn không biết giáo viên này, hãy bỏ qua email.

@@ -5,6 +5,1534 @@ info:
   description: 'API của nền tảng AI Kids. Lỗi luôn theo định dạng `{"error": {"code",
     "message", "details", "request_id"}}`.'
 paths:
+  /api/v1/admin-api/{kind}/{object_id}/{action}:
+    post:
+      operationId: admin_api_create
+      description: submit-review (Editor) → approve / reject (Reviewer ≠ author) →
+        archive.
+      summary: Quy trình duyệt
+      parameters:
+      - in: path
+        name: action
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: object_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-content
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin-api/audit-logs:
+    get:
+      operationId: admin_api_audit_logs_retrieve
+      summary: Nhật ký hệ thống
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+      - in: query
+        name: actor
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin-api/categories:
+    get:
+      operationId: admin_api_categories_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+    post:
+      operationId: admin_api_categories_create
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/admin-api/categories/{id}:
+    get:
+      operationId: admin_api_categories_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    patch:
+      operationId: admin_api_categories_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    delete:
+      operationId: admin_api_categories_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin-api/children:
+    get:
+      operationId: admin_api_children_retrieve
+      summary: Hồ sơ trẻ ở mức tối thiểu (id, nhóm tuổi, trạng thái)
+      parameters:
+      - in: query
+        name: id
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin-api/children/{child_id}/access:
+    post:
+      operationId: admin_api_children_access_create
+      description: 'Break-glass: details of one child, Super Admin only, with a written
+        reason.'
+      summary: Xem chi tiết hồ sơ trẻ (bắt buộc lý do, ghi nhật ký)
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChildAccessRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin-api/dashboard:
+    get:
+      operationId: admin_api_dashboard_retrieve
+      summary: Chỉ số tổng quan
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin-api/data-requests:
+    get:
+      operationId: admin_api_data_requests_retrieve
+      summary: Yêu cầu xuất / xóa dữ liệu
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin-api/data-requests/{request_id}/process:
+    post:
+      operationId: admin_api_data_requests_process_create
+      summary: Xử lý ngay một yêu cầu
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin-api/emotion-activities:
+    get:
+      operationId: admin_api_emotion_activities_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EmotionActivity'
+          description: ''
+    post:
+      operationId: admin_api_emotion_activities_create
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmotionActivityRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmotionActivity'
+          description: ''
+  /api/v1/admin-api/emotion-activities/{lesson_id}:
+    get:
+      operationId: admin_api_emotion_activities_retrieve
+      parameters:
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmotionActivity'
+          description: ''
+    patch:
+      operationId: admin_api_emotion_activities_partial_update
+      parameters:
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEmotionActivityRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmotionActivity'
+          description: ''
+    delete:
+      operationId: admin_api_emotion_activities_destroy
+      parameters:
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin-api/emotions:
+    get:
+      operationId: admin_api_emotions_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Emotion'
+          description: ''
+  /api/v1/admin-api/emotions/{id}:
+    get:
+      operationId: admin_api_emotions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Emotion'
+          description: ''
+    patch:
+      operationId: admin_api_emotions_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEmotionRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Emotion'
+          description: ''
+  /api/v1/admin-api/games:
+    get:
+      operationId: admin_api_games_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: skill
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - archived
+          - draft
+          - in_review
+          - published
+      tags:
+      - admin-content
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedGameList'
+          description: ''
+    post:
+      operationId: admin_api_games_create
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Game'
+          description: ''
+  /api/v1/admin-api/games/{game_id}/levels:
+    get:
+      operationId: admin_api_games_levels_list
+      description: Rows owned by a parent content item (lesson contents, game levels).
+      parameters:
+      - in: path
+        name: game_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GameLevel'
+          description: ''
+    post:
+      operationId: admin_api_games_levels_create
+      description: Rows owned by a parent content item (lesson contents, game levels).
+      parameters:
+      - in: path
+        name: game_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameLevelRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameLevel'
+          description: ''
+  /api/v1/admin-api/games/{game_id}/levels/{id}:
+    get:
+      operationId: admin_api_games_levels_retrieve
+      description: Rows owned by a parent content item (lesson contents, game levels).
+      parameters:
+      - in: path
+        name: game_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameLevel'
+          description: ''
+    patch:
+      operationId: admin_api_games_levels_partial_update
+      description: Rows owned by a parent content item (lesson contents, game levels).
+      parameters:
+      - in: path
+        name: game_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGameLevelRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameLevel'
+          description: ''
+    delete:
+      operationId: admin_api_games_levels_destroy
+      description: Rows owned by a parent content item (lesson contents, game levels).
+      parameters:
+      - in: path
+        name: game_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin-api/games/{id}:
+    get:
+      operationId: admin_api_games_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Game'
+          description: ''
+    patch:
+      operationId: admin_api_games_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGameRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Game'
+          description: ''
+    delete:
+      operationId: admin_api_games_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin-api/home-activities:
+    get:
+      operationId: admin_api_home_activities_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: skill
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - archived
+          - draft
+          - in_review
+          - published
+      tags:
+      - admin-content
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHomeActivityList'
+          description: ''
+    post:
+      operationId: admin_api_home_activities_create
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HomeActivityRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomeActivity'
+          description: ''
+  /api/v1/admin-api/home-activities/{id}:
+    get:
+      operationId: admin_api_home_activities_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomeActivity'
+          description: ''
+    patch:
+      operationId: admin_api_home_activities_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHomeActivityRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomeActivity'
+          description: ''
+    delete:
+      operationId: admin_api_home_activities_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin-api/lessons:
+    get:
+      operationId: admin_api_lessons_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: skill
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - archived
+          - draft
+          - in_review
+          - published
+      tags:
+      - admin-content
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLessonList'
+          description: ''
+    post:
+      operationId: admin_api_lessons_create
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lesson'
+          description: ''
+  /api/v1/admin-api/lessons/{lesson_id}/contents:
+    get:
+      operationId: admin_api_lessons_contents_list
+      description: Rows owned by a parent content item (lesson contents, game levels).
+      parameters:
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LessonContent'
+          description: ''
+    post:
+      operationId: admin_api_lessons_contents_create
+      description: Rows owned by a parent content item (lesson contents, game levels).
+      parameters:
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonContentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonContent'
+          description: ''
+  /api/v1/admin-api/lessons/{lesson_id}/contents/{id}:
+    get:
+      operationId: admin_api_lessons_contents_retrieve
+      description: Rows owned by a parent content item (lesson contents, game levels).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonContent'
+          description: ''
+    patch:
+      operationId: admin_api_lessons_contents_partial_update
+      description: Rows owned by a parent content item (lesson contents, game levels).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLessonContentRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonContent'
+          description: ''
+    delete:
+      operationId: admin_api_lessons_contents_destroy
+      description: Rows owned by a parent content item (lesson contents, game levels).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin-api/lessons/{id}:
+    get:
+      operationId: admin_api_lessons_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lesson'
+          description: ''
+    patch:
+      operationId: admin_api_lessons_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLessonRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lesson'
+          description: ''
+    delete:
+      operationId: admin_api_lessons_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin-api/media:
+    get:
+      operationId: admin_api_media_list
+      summary: Thư viện media
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - audio
+          - image
+      - in: query
+        name: search
+        schema:
+          type: string
+      tags:
+      - admin-content
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Media'
+          description: ''
+    post:
+      operationId: admin_api_media_create
+      summary: Tải lên media (kiểm tra định dạng thật, dung lượng, SVG an toàn)
+      tags:
+      - admin-content
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MediaUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+          description: ''
+  /api/v1/admin-api/media/{media_id}:
+    get:
+      operationId: admin_api_media_retrieve
+      summary: Chi tiết media và nơi đang dùng
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-content
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: admin_api_media_destroy
+      summary: Xóa media chưa dùng
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-content
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin-api/reports/usage:
+    get:
+      operationId: admin_api_reports_usage_retrieve
+      summary: Báo cáo sử dụng 30 ngày (tổng hợp, ẩn danh)
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin-api/skills:
+    get:
+      operationId: admin_api_skills_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Skill'
+          description: ''
+    post:
+      operationId: admin_api_skills_create
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Skill'
+          description: ''
+  /api/v1/admin-api/skills/{id}:
+    get:
+      operationId: admin_api_skills_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Skill'
+          description: ''
+    patch:
+      operationId: admin_api_skills_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSkillRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Skill'
+          description: ''
+    delete:
+      operationId: admin_api_skills_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin-api/teachers/{user_id}/reject:
+    post:
+      operationId: admin_api_teachers_reject_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdmin'
+          description: ''
+  /api/v1/admin-api/teachers/{user_id}/verify:
+    post:
+      operationId: admin_api_teachers_verify_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdmin'
+          description: ''
+  /api/v1/admin-api/users:
+    get:
+      operationId: admin_api_users_list
+      summary: Tìm tài khoản
+      parameters:
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: role
+        schema:
+          type: string
+          enum:
+          - admin
+          - parent
+          - teacher
+      - in: query
+        name: search
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserAdminList'
+          description: ''
+  /api/v1/admin-api/users/{user_id}:
+    get:
+      operationId: admin_api_users_retrieve
+      summary: Chi tiết tài khoản
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdmin'
+          description: ''
+    patch:
+      operationId: admin_api_users_partial_update
+      summary: Khóa / mở khóa tài khoản
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserLockRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdmin'
+          description: ''
   /api/v1/auth/login:
     post:
       operationId: auth_login_create
@@ -313,6 +1841,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/ChildSession'
           description: ''
+  /api/v1/child/achievements:
+    get:
+      operationId: child_achievements_retrieve
+      summary: Bộ sưu tập sticker và số ngày đã học
+      tags:
+      - child-area
+      security:
+      - childJwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/child/assignments:
+    get:
+      operationId: child_assignments_retrieve
+      summary: Bài được giao chưa hoàn thành
+      tags:
+      - child-area
+      security:
+      - childJwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/child/attempts:
+    post:
+      operationId: child_attempts_create
+      summary: Gửi kết quả một lượt học/chơi (idempotent theo client_attempt_id)
+      tags:
+      - child-area
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttemptRequest'
+        required: true
+      security:
+      - childJwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptResponse'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptResponse'
+          description: ''
   /api/v1/child/categories:
     get:
       operationId: child_categories_retrieve
@@ -367,6 +1954,54 @@ paths:
               schema:
                 type: object
                 additionalProperties: {}
+          description: ''
+  /api/v1/child/game-sessions:
+    post:
+      operationId: child_game_sessions_create
+      summary: Bắt đầu phiên chơi một cấp độ
+      tags:
+      - child-area
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameSessionCreateRequest'
+        required: true
+      security:
+      - childJwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameSession'
+          description: ''
+  /api/v1/child/game-sessions/{session_id}:
+    patch:
+      operationId: child_game_sessions_partial_update
+      summary: Đánh dấu bỏ dở phiên chơi
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - child-area
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGameSessionUpdateRequest'
+      security:
+      - childJwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameSession'
           description: ''
   /api/v1/child/games/{game_id}:
     get:
@@ -570,6 +2205,116 @@ paths:
               schema:
                 $ref: '#/components/schemas/ChildProfile'
           description: ''
+  /api/v1/children/{child_id}/progress/skills:
+    get:
+      operationId: children_progress_skills_retrieve
+      summary: Mức độ từng kỹ năng kèm số liệu gốc
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - progress
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/children/{child_id}/progress/summary:
+    get:
+      operationId: children_progress_summary_retrieve
+      summary: 'Tổng quan: số lượt, thời gian, số ngày học, theo lĩnh vực'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+        description: 'Mặc định: 30 ngày trước'
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+        description: 'Mặc định: hôm nay'
+      tags:
+      - progress
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/children/{child_id}/progress/timeseries:
+    get:
+      operationId: children_progress_timeseries_retrieve
+      summary: Số liệu theo ngày/tuần/tháng cho biểu đồ
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+        description: 'Mặc định: 30 ngày trước'
+      - in: query
+        name: period
+        schema:
+          type: string
+          enum:
+          - day
+          - month
+          - week
+      - in: query
+        name: skill
+        schema:
+          type: string
+        description: Mã kỹ năng
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+        description: 'Mặc định: hôm nay'
+      tags:
+      - progress
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/children/{child_id}/restore:
     post:
       operationId: children_restore_create
@@ -591,6 +2336,80 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ChildProfile'
+          description: ''
+  /api/v1/children/{child_id}/results:
+    get:
+      operationId: children_results_list
+      summary: Lịch sử lượt học (mới nhất trước)
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+        description: 'Mặc định: 30 ngày trước'
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+        description: 'Mặc định: hôm nay'
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - game
+          - lesson
+      tags:
+      - progress
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/children/{child_id}/results/{result_id}:
+    get:
+      operationId: children_results_retrieve
+      summary: Chi tiết một lượt
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: result_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - progress
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/v1/home-activities:
     get:
@@ -896,6 +2715,247 @@ paths:
               schema:
                 $ref: '#/components/schemas/Detail'
           description: ''
+  /api/v1/notifications:
+    get:
+      operationId: notifications_list
+      summary: Thông báo của tôi (mới nhất trước)
+      parameters:
+      - in: query
+        name: unread
+        schema:
+          type: boolean
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/{notification_id}/read:
+    post:
+      operationId: notifications_read_create
+      summary: Đánh dấu đã đọc
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/read-all:
+    post:
+      operationId: notifications_read_all_create
+      summary: Đánh dấu tất cả đã đọc
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/parent/classrooms/join:
+    post:
+      operationId: parent_classrooms_join_create
+      summary: 'Nhập mã lớp: xem trước lớp và giáo viên'
+      tags:
+      - parent-teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/parent/classrooms/join/confirm:
+    post:
+      operationId: parent_classrooms_join_confirm_create
+      summary: 'Xác nhận vào lớp bằng mã: chọn trẻ và phạm vi'
+      tags:
+      - parent-teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinConfirmRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/parent/invitations:
+    get:
+      operationId: parent_invitations_retrieve
+      summary: Lời mời kết nối đang chờ
+      parameters:
+      - in: query
+        name: token
+        schema:
+          type: string
+        description: Mã trong link email (tùy chọn)
+      tags:
+      - parent-teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/parent/invitations/{invitation_id}/accept:
+    post:
+      operationId: parent_invitations_accept_create
+      summary: 'Chấp nhận: chọn trẻ và phạm vi chia sẻ'
+      parameters:
+      - in: path
+        name: invitation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent-teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/parent/invitations/{invitation_id}/reject:
+    post:
+      operationId: parent_invitations_reject_create
+      summary: Từ chối lời mời
+      parameters:
+      - in: path
+        name: invitation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent-teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/parent/teacher-permissions:
+    get:
+      operationId: parent_teacher_permissions_list
+      summary: Giáo viên đang có quyền, theo trẻ
+      parameters:
+      - in: query
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - parent-teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Permission'
+          description: ''
+  /api/v1/parent/teacher-permissions/{permission_id}:
+    patch:
+      operationId: parent_teacher_permissions_partial_update
+      summary: Đổi phạm vi chia sẻ
+      parameters:
+      - in: path
+        name: permission_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent-teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedScopesUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Permission'
+          description: ''
+  /api/v1/parent/teacher-permissions/{permission_id}/revoke:
+    post:
+      operationId: parent_teacher_permissions_revoke_create
+      summary: Thu hồi quyền ngay
+      parameters:
+      - in: path
+        name: permission_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - parent-teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/public/categories:
     get:
       operationId: public_categories_retrieve
@@ -945,6 +3005,438 @@ paths:
               schema:
                 type: object
                 additionalProperties: {}
+          description: ''
+  /api/v1/teacher/assignments/{assignment_id}:
+    patch:
+      operationId: teacher_assignments_partial_update
+      summary: Sửa / đóng bài giao
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAssignmentUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+    delete:
+      operationId: teacher_assignments_destroy
+      summary: Đóng bài giao
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teacher/assignments/{assignment_id}/results:
+    get:
+      operationId: teacher_assignments_results_retrieve
+      summary: Kết quả bài giao theo trẻ
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    patch:
+      operationId: teacher_assignments_results_partial_update
+      summary: Sửa / đóng bài giao
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAssignmentUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+    delete:
+      operationId: teacher_assignments_results_destroy
+      summary: Đóng bài giao
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teacher/classrooms:
+    get:
+      operationId: teacher_classrooms_list
+      summary: Lớp của tôi
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Classroom'
+          description: ''
+    post:
+      operationId: teacher_classrooms_create
+      summary: Tạo lớp
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassroomWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Classroom'
+          description: ''
+  /api/v1/teacher/classrooms/{classroom_id}:
+    get:
+      operationId: teacher_classrooms_retrieve
+      summary: Chi tiết lớp
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Classroom'
+          description: ''
+    patch:
+      operationId: teacher_classrooms_partial_update
+      summary: Sửa lớp
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedClassroomWriteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Classroom'
+          description: ''
+    delete:
+      operationId: teacher_classrooms_destroy
+      summary: Lưu trữ lớp
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teacher/classrooms/{classroom_id}/assignments:
+    get:
+      operationId: teacher_classrooms_assignments_list
+      summary: Bài đã giao
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Assignment'
+          description: ''
+    post:
+      operationId: teacher_classrooms_assignments_create
+      summary: Giao bài cho cả lớp hoặc một số trẻ
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentWriteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+          description: ''
+  /api/v1/teacher/classrooms/{classroom_id}/invitations:
+    get:
+      operationId: teacher_classrooms_invitations_list
+      summary: Lời mời của lớp
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invitation'
+          description: ''
+    post:
+      operationId: teacher_classrooms_invitations_create
+      summary: Mời phụ huynh qua email
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+          description: ''
+  /api/v1/teacher/classrooms/{classroom_id}/join-code/rotate:
+    post:
+      operationId: teacher_classrooms_join_code_rotate_create
+      summary: Tạo mã lớp mới (và bật/tắt mã)
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinCodeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Classroom'
+          description: ''
+  /api/v1/teacher/classrooms/{classroom_id}/members:
+    get:
+      operationId: teacher_classrooms_members_retrieve
+      summary: Trẻ trong lớp (đã được phụ huynh cho phép)
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/teacher/classrooms/{classroom_id}/members/{member_id}:
+    delete:
+      operationId: teacher_classrooms_members_destroy
+      summary: Gỡ trẻ khỏi lớp
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teacher/classrooms/{classroom_id}/report:
+    get:
+      operationId: teacher_classrooms_report_retrieve
+      summary: Báo cáo lớp (tổng hợp)
+      parameters:
+      - in: path
+        name: classroom_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/teacher/invitations/{invitation_id}/cancel:
+    post:
+      operationId: teacher_invitations_cancel_create
+      summary: Hủy lời mời
+      parameters:
+      - in: path
+        name: invitation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
           description: ''
   /api/v1/teacher/profile:
     get:
@@ -1018,6 +3510,18 @@ paths:
           description: ''
 components:
   schemas:
+    ActivityKindEnum:
+      enum:
+      - story
+      - situation
+      - recognition
+      - behavior_tip
+      type: string
+      description: |-
+        * `story` - Truyện ngắn
+        * `situation` - Tình huống
+        * `recognition` - Nhận diện
+        * `behavior_tip` - Gợi ý ứng xử
     AgeGroupEnum:
       enum:
       - 3-4
@@ -1028,6 +3532,190 @@ components:
         * `3-4` - 3–4 tuổi
         * `4-5` - 4–5 tuổi
         * `5-6` - 5–6 tuổi
+    Assignment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        classroom_id:
+          type: string
+          format: uuid
+          readOnly: true
+        target:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        note:
+          type: string
+          maxLength: 200
+        available_from:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/AssignmentStatusEnum'
+        child_ids:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - child_ids
+      - classroom_id
+      - created_at
+      - id
+      - target
+    AssignmentStatusEnum:
+      enum:
+      - active
+      - closed
+      type: string
+      description: |-
+        * `active` - Đang mở
+        * `closed` - Đã đóng
+    AssignmentUpdateStatusEnum:
+      enum:
+      - closed
+      type: string
+      description: '* `closed` - closed'
+    AssignmentWriteRequest:
+      type: object
+      properties:
+        lesson_id:
+          type: string
+          format: uuid
+          nullable: true
+        game_id:
+          type: string
+          format: uuid
+          nullable: true
+        note:
+          type: string
+          maxLength: 200
+        available_from:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        child_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 60
+    AttemptItemRequest:
+      type: object
+      properties:
+        content_ref:
+          type: string
+          minLength: 1
+          maxLength: 64
+        answer: {}
+        tries:
+          type: integer
+          maximum: 20
+          minimum: 1
+        hint_used:
+          type: boolean
+          default: false
+        ms:
+          type: integer
+          maximum: 600000
+          minimum: 0
+      required:
+      - answer
+      - content_ref
+      - ms
+      - tries
+    AttemptRequest:
+      type: object
+      properties:
+        client_attempt_id:
+          type: string
+          format: uuid
+        lesson_id:
+          type: string
+          format: uuid
+          nullable: true
+        game_id:
+          type: string
+          format: uuid
+          nullable: true
+        game_session_id:
+          type: string
+          format: uuid
+          nullable: true
+        assignment_id:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          $ref: '#/components/schemas/AttemptStatusEnum'
+        started_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttemptItemRequest'
+      required:
+      - client_attempt_id
+      - completed_at
+      - items
+      - started_at
+      - status
+    AttemptResponse:
+      type: object
+      properties:
+        result_id:
+          type: integer
+        status:
+          type: string
+        participation_only:
+          type: boolean
+        total_items:
+          type: integer
+        correct_items:
+          type: integer
+          nullable: true
+        sticker:
+          type: object
+          additionalProperties: {}
+          nullable: true
+        next:
+          type: object
+          additionalProperties: {}
+          nullable: true
+      required:
+      - correct_items
+      - next
+      - participation_only
+      - result_id
+      - status
+      - sticker
+      - total_items
+    AttemptStatusEnum:
+      enum:
+      - completed
+      - abandoned
+      type: string
+      description: |-
+        * `completed` - Hoàn thành
+        * `abandoned` - Bỏ dở
     AuthSession:
       type: object
       properties:
@@ -1066,6 +3754,79 @@ components:
       required:
       - key
       - label
+    BlankEnum:
+      enum:
+      - ''
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 30
+        name:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+        icon_key:
+          type: string
+          maxLength: 40
+        color_token:
+          type: string
+          maxLength: 40
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_active:
+          type: boolean
+        translations: {}
+      required:
+      - code
+      - id
+      - name
+    CategoryRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 30
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        description:
+          type: string
+        icon_key:
+          type: string
+          maxLength: 40
+        color_token:
+          type: string
+          maxLength: 40
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_active:
+          type: boolean
+        translations: {}
+      required:
+      - code
+      - name
+    ChildAccessRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 10
+          maxLength: 300
+      required:
+      - reason
     ChildCreateRequest:
       type: object
       properties:
@@ -1238,6 +3999,90 @@ components:
       description: |-
         * `active` - active
         * `paused` - paused
+    Classroom:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        school_year:
+          type: string
+          maxLength: 9
+        age_group:
+          oneOf:
+          - $ref: '#/components/schemas/AgeGroupEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        join_code:
+          type: string
+          readOnly: true
+        join_code_enabled:
+          type: boolean
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ClassroomStatusEnum'
+          readOnly: true
+        active_members:
+          type: integer
+          readOnly: true
+          default: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - active_members
+      - created_at
+      - id
+      - join_code
+      - join_code_enabled
+      - name
+      - status
+    ClassroomStatusEnum:
+      enum:
+      - active
+      - archived
+      type: string
+      description: |-
+        * `active` - Đang hoạt động
+        * `archived` - Đã lưu trữ
+    ClassroomWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        school_year:
+          oneOf:
+          - type: string
+            pattern: ^\d{4}-\d{4}$
+          - type: string
+            maxLength: 0
+        age_group:
+          oneOf:
+          - $ref: '#/components/schemas/AgeGroupEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - name
+    ConnectRequest:
+      type: object
+      properties:
+        child_id:
+          type: string
+          format: uuid
+        scopes:
+          $ref: '#/components/schemas/ScopesRequest'
+        display_name_in_class:
+          type: string
+          maxLength: 30
+      required:
+      - child_id
+      - scopes
     Consent:
       type: object
       properties:
@@ -1320,6 +4165,18 @@ components:
         * `ai_analysis` - Phân tích và đề xuất bằng AI
         * `teacher_sharing` - Chia sẻ dữ liệu với giáo viên
         * `marketing_email` - Nhận email giới thiệu tính năng
+    ContentStatusEnum:
+      enum:
+      - draft
+      - in_review
+      - published
+      - archived
+      type: string
+      description: |-
+        * `draft` - Nháp
+        * `in_review` - Chờ duyệt
+        * `published` - Đã xuất bản
+        * `archived` - Lưu trữ
     DataRequest:
       type: object
       properties:
@@ -1415,6 +4272,327 @@ components:
           maxLength: 254
       required:
       - email
+    Emotion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          allOf:
+          - $ref: '#/components/schemas/EmotionCodeEnum'
+          readOnly: true
+        name:
+          type: string
+          maxLength: 40
+        description:
+          type: string
+        image:
+          type: string
+          format: uuid
+          nullable: true
+        audio:
+          type: string
+          format: uuid
+          nullable: true
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        translations: {}
+      required:
+      - code
+      - id
+      - name
+    EmotionActivity:
+      type: object
+      properties:
+        lesson:
+          type: string
+          format: uuid
+        emotion:
+          $ref: '#/components/schemas/EmotionCodeEnum'
+        activity_kind:
+          $ref: '#/components/schemas/ActivityKindEnum'
+        positive_behavior_tip:
+          type: string
+      required:
+      - activity_kind
+      - emotion
+      - lesson
+    EmotionActivityRequest:
+      type: object
+      properties:
+        lesson:
+          type: string
+          format: uuid
+        emotion:
+          $ref: '#/components/schemas/EmotionCodeEnum'
+        activity_kind:
+          $ref: '#/components/schemas/ActivityKindEnum'
+        positive_behavior_tip:
+          type: string
+      required:
+      - activity_kind
+      - emotion
+      - lesson
+    EmotionCodeEnum:
+      enum:
+      - happy
+      - sad
+      - angry
+      - scared
+      - surprised
+      type: string
+      description: |-
+        * `happy` - Vui vẻ
+        * `sad` - Buồn
+        * `angry` - Tức giận
+        * `scared` - Sợ hãi
+        * `surprised` - Ngạc nhiên
+    Game:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+        instruction_text:
+          type: string
+        skill:
+          type: string
+        min_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        max_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        translations: {}
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ContentStatusEnum'
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        reviewed_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        is_demo:
+          type: boolean
+          readOnly: true
+        game_type:
+          $ref: '#/components/schemas/GameTypeEnum'
+        cover_image:
+          type: string
+          format: uuid
+          nullable: true
+        instruction_audio:
+          type: string
+          format: uuid
+          nullable: true
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameLevel'
+          readOnly: true
+      required:
+      - created_by
+      - game_type
+      - id
+      - is_demo
+      - levels
+      - published_at
+      - reviewed_by
+      - skill
+      - slug
+      - status
+      - title
+      - version
+    GameLevel:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        level_number:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        difficulty:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        items_count:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        config: {}
+      required:
+      - config
+      - id
+      - items_count
+      - level_number
+    GameLevelRequest:
+      type: object
+      properties:
+        level_number:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        difficulty:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        items_count:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        config: {}
+      required:
+      - config
+      - items_count
+      - level_number
+    GameRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+        instruction_text:
+          type: string
+        skill:
+          type: string
+          minLength: 1
+        min_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        max_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        translations: {}
+        game_type:
+          $ref: '#/components/schemas/GameTypeEnum'
+        cover_image:
+          type: string
+          format: uuid
+          nullable: true
+        instruction_audio:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - game_type
+      - skill
+      - slug
+      - title
+    GameSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        game_id:
+          type: string
+          format: uuid
+        level_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - ended_at
+      - game_id
+      - id
+      - level_id
+      - started_at
+      - status
+    GameSessionCreateRequest:
+      type: object
+      properties:
+        game_id:
+          type: string
+          format: uuid
+        level_id:
+          type: string
+          format: uuid
+        client_meta:
+          type: object
+          additionalProperties: {}
+      required:
+      - game_id
+      - level_id
+    GameSessionUpdateStatusEnum:
+      enum:
+      - abandoned
+      type: string
+      description: '* `abandoned` - abandoned'
+    GameTypeEnum:
+      enum:
+      - jigsaw
+      - find_correct
+      - counting
+      - color_recognition
+      - shape_recognition
+      - letter_picture_match
+      - spot_difference
+      - memory
+      - sorting
+      - emotion_recognition
+      type: string
+      description: |-
+        * `jigsaw` - Ghép hình
+        * `find_correct` - Tìm hình ảnh đúng
+        * `counting` - Đếm số lượng
+        * `color_recognition` - Nhận diện màu sắc
+        * `shape_recognition` - Nhận diện hình dạng
+        * `letter_picture_match` - Ghép chữ với hình ảnh
+        * `spot_difference` - Tìm điểm khác biệt
+        * `memory` - Ghi nhớ hình ảnh
+        * `sorting` - Phân loại đồ vật
+        * `emotion_recognition` - Nhận diện cảm xúc
     GoalsRequest:
       type: object
       properties:
@@ -1438,6 +4616,402 @@ components:
       required:
       - checks
       - status
+    HomeActivity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        skill:
+          type: string
+        title:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+        steps: {}
+        materials: {}
+        safety_note:
+          type: string
+        duration_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        image:
+          type: string
+          format: uuid
+          nullable: true
+        min_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        max_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        translations: {}
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ContentStatusEnum'
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        reviewed_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        is_demo:
+          type: boolean
+          readOnly: true
+      required:
+      - created_by
+      - id
+      - is_demo
+      - published_at
+      - reviewed_by
+      - safety_note
+      - skill
+      - status
+      - title
+    HomeActivityRequest:
+      type: object
+      properties:
+        skill:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+        steps: {}
+        materials: {}
+        safety_note:
+          type: string
+          minLength: 1
+        duration_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        image:
+          type: string
+          format: uuid
+          nullable: true
+        min_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        max_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        translations: {}
+      required:
+      - safety_note
+      - skill
+      - title
+    InteractionTypeEnum:
+      enum:
+      - choose_correct
+      - drag_match
+      - counting
+      - sorting
+      - memory_flip
+      - spot_difference
+      - jigsaw
+      - listen_choose
+      type: string
+      description: |-
+        * `choose_correct` - Chọn đáp án đúng
+        * `drag_match` - Kéo-thả ghép cặp
+        * `counting` - Đếm
+        * `sorting` - Phân loại vào nhóm
+        * `memory_flip` - Lật thẻ ghi nhớ
+        * `spot_difference` - Tìm điểm khác biệt
+        * `jigsaw` - Ghép hình
+        * `listen_choose` - Nghe và chọn
+    Invitation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        parent_email:
+          type: string
+          format: email
+          maxLength: 254
+        child_hint:
+          type: string
+          maxLength: 30
+        status:
+          $ref: '#/components/schemas/InvitationStatusEnum'
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - expires_at
+      - id
+      - parent_email
+    InvitationCreateRequest:
+      type: object
+      properties:
+        parent_email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        child_hint:
+          type: string
+          maxLength: 30
+      required:
+      - parent_email
+    InvitationStatusEnum:
+      enum:
+      - pending
+      - accepted
+      - rejected
+      - expired
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - Đang chờ
+        * `accepted` - Đã chấp nhận
+        * `rejected` - Đã từ chối
+        * `expired` - Hết hạn
+        * `cancelled` - Đã hủy
+    JoinCodeRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+    JoinConfirmRequest:
+      type: object
+      properties:
+        child_id:
+          type: string
+          format: uuid
+        scopes:
+          $ref: '#/components/schemas/ScopesRequest'
+        display_name_in_class:
+          type: string
+          maxLength: 30
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[A-Za-z0-9]{8}$
+      required:
+      - child_id
+      - code
+      - scopes
+    JoinRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[A-Za-z0-9]{8}$
+      required:
+      - code
+    Lesson:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+        instruction_text:
+          type: string
+        skill:
+          type: string
+        min_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        max_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        translations: {}
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ContentStatusEnum'
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        reviewed_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        is_demo:
+          type: boolean
+          readOnly: true
+        difficulty:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        cover_image:
+          type: string
+          format: uuid
+          nullable: true
+        instruction_audio:
+          type: string
+          format: uuid
+          nullable: true
+        contents:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonContent'
+          readOnly: true
+      required:
+      - contents
+      - created_by
+      - id
+      - is_demo
+      - published_at
+      - reviewed_by
+      - skill
+      - slug
+      - status
+      - title
+      - version
+    LessonContent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        interaction_type:
+          $ref: '#/components/schemas/InteractionTypeEnum'
+        skill:
+          type: string
+          nullable: true
+        prompt_text:
+          type: string
+          maxLength: 255
+        prompt_audio:
+          type: string
+          format: uuid
+          nullable: true
+        config: {}
+        translations: {}
+      required:
+      - config
+      - id
+      - interaction_type
+      - position
+    LessonContentRequest:
+      type: object
+      properties:
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        interaction_type:
+          $ref: '#/components/schemas/InteractionTypeEnum'
+        skill:
+          type: string
+          minLength: 1
+          nullable: true
+        prompt_text:
+          type: string
+          maxLength: 255
+        prompt_audio:
+          type: string
+          format: uuid
+          nullable: true
+        config: {}
+        translations: {}
+      required:
+      - config
+      - interaction_type
+      - position
+    LessonRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+        instruction_text:
+          type: string
+        skill:
+          type: string
+          minLength: 1
+        min_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        max_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        translations: {}
+        difficulty:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        cover_image:
+          type: string
+          format: uuid
+          nullable: true
+        instruction_audio:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - skill
+      - slug
+      - title
     LocaleEnum:
       enum:
       - vi
@@ -1462,6 +5036,136 @@ components:
       required:
       - email
       - password
+    Media:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/MediaKindEnum'
+          readOnly: true
+        mime_type:
+          type: string
+          readOnly: true
+        size_bytes:
+          type: integer
+          readOnly: true
+        duration_ms:
+          type: integer
+          readOnly: true
+          nullable: true
+        alt_text:
+          type: string
+          readOnly: true
+        license_note:
+          type: string
+          readOnly: true
+        is_demo:
+          type: boolean
+          readOnly: true
+        url:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - alt_text
+      - created_at
+      - duration_ms
+      - id
+      - is_demo
+      - kind
+      - license_note
+      - mime_type
+      - size_bytes
+      - url
+    MediaKindEnum:
+      enum:
+      - image
+      - audio
+      type: string
+      description: |-
+        * `image` - Hình ảnh
+        * `audio` - Âm thanh
+    MediaUploadKindEnum:
+      enum:
+      - image
+      - audio
+      type: string
+      description: |-
+        * `image` - image
+        * `audio` - audio
+    MediaUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+        kind:
+          $ref: '#/components/schemas/MediaUploadKindEnum'
+        license_note:
+          type: string
+          minLength: 1
+          maxLength: 255
+        alt_text:
+          type: string
+          maxLength: 200
+        duration_ms:
+          type: integer
+          minimum: 1
+      required:
+      - file
+      - kind
+      - license_note
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/NotificationKindEnum'
+        title:
+          type: string
+          maxLength: 150
+        body:
+          type: string
+        payload: {}
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - kind
+      - title
+    NotificationKindEnum:
+      enum:
+      - teacher_invitation
+      - connection_accepted
+      - permission_revoked
+      - assignment_new
+      - teacher_verified
+      - teacher_rejected
+      type: string
+      description: |-
+        * `teacher_invitation` - Lời mời kết nối giáo viên
+        * `connection_accepted` - Phụ huynh đã chấp nhận kết nối
+        * `permission_revoked` - Phụ huynh đã thu hồi quyền
+        * `assignment_new` - Bài được giao mới
+        * `teacher_verified` - Tài khoản giáo viên đã được xác minh
+        * `teacher_rejected` - Tài khoản giáo viên chưa được xác minh
     NullEnum:
       enum:
       - null
@@ -1511,6 +5215,98 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DataRequest'
+    PaginatedGameList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Game'
+    PaginatedHomeActivityList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeActivity'
+    PaginatedLessonList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+    PaginatedUserAdminList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserAdmin'
     ParentGateRequest:
       type: object
       properties:
@@ -1621,6 +5417,44 @@ components:
       - new_password
       - token
       - uid
+    PatchedAssignmentUpdateRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 200
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/AssignmentUpdateStatusEnum'
+    PatchedCategoryRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 30
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        description:
+          type: string
+        icon_key:
+          type: string
+          maxLength: 40
+        color_token:
+          type: string
+          maxLength: 40
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_active:
+          type: boolean
+        translations: {}
     PatchedChildUpdateRequest:
       type: object
       properties:
@@ -1650,6 +5484,212 @@ components:
           type: boolean
         status:
           $ref: '#/components/schemas/ChildUpdateStatusEnum'
+    PatchedClassroomWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        school_year:
+          oneOf:
+          - type: string
+            pattern: ^\d{4}-\d{4}$
+          - type: string
+            maxLength: 0
+        age_group:
+          oneOf:
+          - $ref: '#/components/schemas/AgeGroupEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+    PatchedEmotionActivityRequest:
+      type: object
+      properties:
+        lesson:
+          type: string
+          format: uuid
+        emotion:
+          $ref: '#/components/schemas/EmotionCodeEnum'
+        activity_kind:
+          $ref: '#/components/schemas/ActivityKindEnum'
+        positive_behavior_tip:
+          type: string
+    PatchedEmotionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        description:
+          type: string
+        image:
+          type: string
+          format: uuid
+          nullable: true
+        audio:
+          type: string
+          format: uuid
+          nullable: true
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        translations: {}
+    PatchedGameLevelRequest:
+      type: object
+      properties:
+        level_number:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        difficulty:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        items_count:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        config: {}
+    PatchedGameRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+        instruction_text:
+          type: string
+        skill:
+          type: string
+          minLength: 1
+        min_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        max_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        translations: {}
+        game_type:
+          $ref: '#/components/schemas/GameTypeEnum'
+        cover_image:
+          type: string
+          format: uuid
+          nullable: true
+        instruction_audio:
+          type: string
+          format: uuid
+          nullable: true
+    PatchedGameSessionUpdateRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/GameSessionUpdateStatusEnum'
+    PatchedHomeActivityRequest:
+      type: object
+      properties:
+        skill:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+        steps: {}
+        materials: {}
+        safety_note:
+          type: string
+          minLength: 1
+        duration_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        image:
+          type: string
+          format: uuid
+          nullable: true
+        min_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        max_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        translations: {}
+    PatchedLessonContentRequest:
+      type: object
+      properties:
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        interaction_type:
+          $ref: '#/components/schemas/InteractionTypeEnum'
+        skill:
+          type: string
+          minLength: 1
+          nullable: true
+        prompt_text:
+          type: string
+          maxLength: 255
+        prompt_audio:
+          type: string
+          format: uuid
+          nullable: true
+        config: {}
+        translations: {}
+    PatchedLessonRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+        instruction_text:
+          type: string
+        skill:
+          type: string
+          minLength: 1
+        min_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        max_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        translations: {}
+        difficulty:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        cover_image:
+          type: string
+          format: uuid
+          nullable: true
+        instruction_audio:
+          type: string
+          format: uuid
+          nullable: true
     PatchedMeUpdateRequest:
       type: object
       description: Email changes are not self-service in the MVP (they need re-verification).
@@ -1668,6 +5708,51 @@ components:
             maxLength: 0
         locale:
           $ref: '#/components/schemas/LocaleEnum'
+    PatchedScopesUpdateRequest:
+      type: object
+      properties:
+        can_view_progress:
+          type: boolean
+        can_view_details:
+          type: boolean
+        can_assign:
+          type: boolean
+    PatchedSkillRequest:
+      type: object
+      properties:
+        category:
+          type: string
+          minLength: 1
+        code:
+          type: string
+          minLength: 1
+          maxLength: 50
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+        min_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        max_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_assessable:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        curriculum_items:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        translations: {}
     PatchedTeacherProfileRequest:
       type: object
       properties:
@@ -1678,6 +5763,62 @@ components:
         province:
           type: string
           maxLength: 60
+    PatchedUserLockRequest:
+      type: object
+      properties:
+        is_active:
+          type: boolean
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+    Permission:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        child_id:
+          type: string
+          format: uuid
+          readOnly: true
+        teacher_name:
+          type: string
+        school_name:
+          type: string
+          readOnly: true
+        classrooms:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        can_view_progress:
+          type: boolean
+        can_view_details:
+          type: boolean
+        can_assign:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/PermissionStatusEnum'
+        granted_at:
+          type: string
+          format: date-time
+      required:
+      - child_id
+      - classrooms
+      - id
+      - school_name
+      - teacher_name
+    PermissionStatusEnum:
+      enum:
+      - approved
+      - revoked
+      type: string
+      description: |-
+        * `approved` - Đang có hiệu lực
+        * `revoked` - Đã thu hồi
     Policies:
       type: object
       properties:
@@ -1723,6 +5864,103 @@ components:
         * `parent` - Phụ huynh
         * `teacher` - Giáo viên
         * `admin` - Quản trị viên
+    ScopesRequest:
+      type: object
+      properties:
+        can_view_progress:
+          type: boolean
+          default: false
+        can_view_details:
+          type: boolean
+          default: false
+        can_assign:
+          type: boolean
+          default: false
+    Skill:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          type: string
+        code:
+          type: string
+          maxLength: 50
+        name:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+        min_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        max_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_assessable:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        curriculum_items:
+          type: array
+          items:
+            type: string
+        is_demo:
+          type: boolean
+          readOnly: true
+        translations: {}
+      required:
+      - category
+      - code
+      - id
+      - is_demo
+      - name
+    SkillRequest:
+      type: object
+      properties:
+        category:
+          type: string
+          minLength: 1
+        code:
+          type: string
+          minLength: 1
+          maxLength: 50
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+        min_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        max_age_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_assessable:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        curriculum_items:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        translations: {}
+      required:
+      - category
+      - code
+      - name
     TeacherProfile:
       type: object
       properties:
@@ -1882,6 +6120,66 @@ components:
       - locale
       - phone
       - role
+    UserAdmin:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+        is_email_verified:
+          type: boolean
+          readOnly: true
+        verification_status:
+          type: string
+          nullable: true
+          readOnly: true
+        groups:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Lần cuối đăng nhập
+        deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - deleted_at
+      - email
+      - full_name
+      - groups
+      - id
+      - is_active
+      - is_email_verified
+      - last_login
+      - role
+      - verification_status
     VerificationStatusEnum:
       enum:
       - pending
