@@ -48,6 +48,26 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/auth/parent-gate:
+    post:
+      operationId: auth_parent_gate_create
+      description: Exit child mode with the parent PIN (+ refresh cookie).
+      summary: Thoát chế độ trẻ bằng PIN; nhận lại access token phụ huynh
+      tags:
+      - child-mode
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParentGateRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+          description: ''
   /api/v1/auth/password/change:
     post:
       operationId: auth_password_change_create
@@ -254,6 +274,385 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Detail'
+          description: ''
+  /api/v1/avatars:
+    get:
+      operationId: avatars_list
+      summary: Bộ avatar có sẵn
+      tags:
+      - children
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Avatar'
+          description: ''
+  /api/v1/child-sessions:
+    post:
+      operationId: child_sessions_create
+      summary: 'Mở chế độ trẻ: trả child token 4 giờ (cần đã đặt PIN phụ huynh)'
+      tags:
+      - child-mode
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChildSessionCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildSession'
+          description: ''
+  /api/v1/child/categories:
+    get:
+      operationId: child_categories_retrieve
+      summary: Lĩnh vực hiển thị cho bé
+      tags:
+      - child-area
+      security:
+      - childJwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/child/categories/{code}/items:
+    get:
+      operationId: child_categories_items_retrieve
+      summary: Bài học và trò chơi đã xuất bản trong lĩnh vực, phù hợp độ tuổi của
+        bé
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - child-area
+      security:
+      - childJwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/child/emotions:
+    get:
+      operationId: child_emotions_retrieve
+      summary: 6 cảm xúc và các hoạt động đã xuất bản phù hợp độ tuổi
+      tags:
+      - child-area
+      security:
+      - childJwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/child/games/{game_id}:
+    get:
+      operationId: child_games_retrieve
+      summary: Trò chơi kèm các cấp độ (cấu hình câu hỏi) và media
+      parameters:
+      - in: path
+        name: game_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - child-area
+      security:
+      - childJwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/child/lessons/{lesson_id}:
+    get:
+      operationId: child_lessons_retrieve
+      summary: Bài học kèm các hoạt động (có đáp án để phản hồi tức thì) và media
+      parameters:
+      - in: path
+        name: lesson_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - child-area
+      security:
+      - childJwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/child/me:
+    get:
+      operationId: child_me_retrieve
+      summary: Thông tin của bé
+      tags:
+      - child-area
+      security:
+      - childJwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildMe'
+          description: ''
+  /api/v1/children:
+    get:
+      operationId: children_list
+      summary: Danh sách hồ sơ trẻ của tôi
+      parameters:
+      - in: query
+        name: include_deleted
+        schema:
+          type: boolean
+        description: Kèm hồ sơ đã xóa (khôi phục được)
+      tags:
+      - children
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChildProfile'
+          description: ''
+    post:
+      operationId: children_create
+      summary: Tạo hồ sơ trẻ (cần email đã xác minh và đồng ý child_data_processing)
+      tags:
+      - children
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChildCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildProfile'
+          description: ''
+  /api/v1/children/{child_id}:
+    get:
+      operationId: children_retrieve
+      summary: Chi tiết hồ sơ trẻ
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - children
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildProfile'
+          description: ''
+    patch:
+      operationId: children_partial_update
+      summary: Cập nhật hồ sơ trẻ
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - children
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChildUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildProfile'
+          description: ''
+    delete:
+      operationId: children_destroy
+      summary: Xóa hồ sơ trẻ (mặc định xóa mềm, khôi phục được trong 30 ngày)
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: permanent
+        schema:
+          type: boolean
+        description: Xóa vĩnh viễn ngay
+      tags:
+      - children
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/children/{child_id}/goals:
+    put:
+      operationId: children_goals_update
+      summary: Thiết lập lĩnh vực mục tiêu (thứ tự = ưu tiên)
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - children
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildProfile'
+          description: ''
+  /api/v1/children/{child_id}/restore:
+    post:
+      operationId: children_restore_create
+      summary: Khôi phục hồ sơ đã xóa (trong 30 ngày)
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - children
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildProfile'
+          description: ''
+  /api/v1/home-activities:
+    get:
+      operationId: home_activities_list
+      summary: Thư viện hoạt động tại nhà
+      parameters:
+      - in: query
+        name: age_group
+        schema:
+          type: string
+          enum:
+          - 3-4
+          - 4-5
+          - 5-6
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: Mã lĩnh vực
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: skill
+        schema:
+          type: string
+        description: Mã kỹ năng
+      tags:
+      - home-activities
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/home-activities/{activity_id}:
+    get:
+      operationId: home_activities_retrieve
+      summary: Chi tiết hoạt động tại nhà
+      parameters:
+      - in: path
+        name: activity_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - home-activities
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/v1/legal/policies/current:
     get:
@@ -497,6 +896,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/Detail'
           description: ''
+  /api/v1/public/categories:
+    get:
+      operationId: public_categories_retrieve
+      summary: Danh sách lĩnh vực (trang giới thiệu)
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/public/stats:
+    get:
+      operationId: public_stats_retrieve
+      summary: Số liệu nội dung đã xuất bản
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/teacher/profile:
     get:
       operationId: teacher_profile_retrieve
@@ -569,6 +1000,16 @@ paths:
           description: ''
 components:
   schemas:
+    AgeGroupEnum:
+      enum:
+      - 3-4
+      - 4-5
+      - 5-6
+      type: string
+      description: |-
+        * `3-4` - 3–4 tuổi
+        * `4-5` - 4–5 tuổi
+        * `5-6` - 5–6 tuổi
     AuthSession:
       type: object
       properties:
@@ -597,6 +1038,188 @@ components:
       - expires_at
       - id
       - is_current
+    Avatar:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+      required:
+      - key
+      - label
+    ChildCreateRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 30
+        birth_month:
+          type: string
+          format: date
+          nullable: true
+          description: Chỉ dùng tháng và năm (ngày sẽ là 01)
+        age_group:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/AgeGroupEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        avatar_key:
+          type: string
+          minLength: 1
+          maxLength: 40
+        daily_minutes_limit:
+          type: integer
+          maximum: 120
+          minimum: 5
+          nullable: true
+        allow_adjacent_age:
+          type: boolean
+          default: false
+        goal_category_codes:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 30
+          maxItems: 6
+      required:
+      - avatar_key
+      - display_name
+    ChildMe:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        avatar_key:
+          type: string
+        age_group:
+          type: string
+        daily_minutes_limit:
+          type: integer
+          nullable: true
+      required:
+      - age_group
+      - avatar_key
+      - daily_minutes_limit
+      - display_name
+      - id
+    ChildProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        birth_month:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        age_group:
+          allOf:
+          - $ref: '#/components/schemas/AgeGroupEnum'
+          readOnly: true
+        age_group_overridden:
+          type: boolean
+          readOnly: true
+        effective_age_group:
+          type: string
+          readOnly: true
+        avatar_key:
+          type: string
+          readOnly: true
+        daily_minutes_limit:
+          type: integer
+          readOnly: true
+          nullable: true
+        allow_adjacent_age:
+          type: boolean
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ChildProfileStatusEnum'
+          readOnly: true
+        goals:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - age_group
+      - age_group_overridden
+      - allow_adjacent_age
+      - avatar_key
+      - birth_month
+      - created_at
+      - daily_minutes_limit
+      - deleted_at
+      - display_name
+      - effective_age_group
+      - goals
+      - id
+      - status
+      - updated_at
+    ChildProfileStatusEnum:
+      enum:
+      - active
+      - paused
+      - deleted
+      type: string
+      description: |-
+        * `active` - Đang hoạt động
+        * `paused` - Tạm ẩn
+        * `deleted` - Đã xóa
+    ChildSession:
+      type: object
+      properties:
+        child_token:
+          type: string
+        expires_in:
+          type: integer
+          description: Giây
+        child:
+          $ref: '#/components/schemas/ChildProfile'
+      required:
+      - child
+      - child_token
+      - expires_in
+    ChildSessionCreateRequest:
+      type: object
+      properties:
+        child_id:
+          type: string
+          format: uuid
+      required:
+      - child_id
+    ChildUpdateStatusEnum:
+      enum:
+      - active
+      - paused
+      type: string
+      description: |-
+        * `active` - active
+        * `paused` - paused
     Consent:
       type: object
       properties:
@@ -606,6 +1229,11 @@ components:
           readOnly: true
         consent_type:
           $ref: '#/components/schemas/ConsentTypeEnum'
+        child_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
         consent_type_label:
           type: string
           readOnly: true
@@ -626,6 +1254,7 @@ components:
           readOnly: true
       required:
       - can_withdraw
+      - child_id
       - consent_type
       - consent_type_label
       - id
@@ -639,6 +1268,11 @@ components:
           type: string
           minLength: 1
           maxLength: 20
+        child_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Chỉ cho ai_analysis / teacher_sharing
       required:
       - consent_type
       - policy_version
@@ -763,6 +1397,18 @@ components:
           maxLength: 254
       required:
       - email
+    GoalsRequest:
+      type: object
+      properties:
+        category_codes:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 30
+          maxItems: 6
+      required:
+      - category_codes
     Health:
       type: object
       properties:
@@ -798,6 +1444,9 @@ components:
       required:
       - email
       - password
+    NullEnum:
+      enum:
+      - null
     PaginatedAuthSessionList:
       type: object
       required:
@@ -844,6 +1493,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DataRequest'
+    ParentGateRequest:
+      type: object
+      properties:
+        pin:
+          type: string
+          minLength: 1
+          maxLength: 6
+          pattern: ^\d{4,6}$
+      required:
+      - pin
     ParentPinRequest:
       type: object
       properties:
@@ -944,6 +1603,35 @@ components:
       - new_password
       - token
       - uid
+    PatchedChildUpdateRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 30
+        birth_month:
+          type: string
+          format: date
+          nullable: true
+        age_group:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/AgeGroupEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        avatar_key:
+          type: string
+          minLength: 1
+          maxLength: 40
+        daily_minutes_limit:
+          type: integer
+          maximum: 120
+          minimum: 5
+          nullable: true
+        allow_adjacent_age:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/ChildUpdateStatusEnum'
     PatchedMeUpdateRequest:
       type: object
       description: Email changes are not self-service in the MVP (they need re-verification).
@@ -1187,6 +1875,11 @@ components:
         * `verified` - Đã xác minh
         * `rejected` - Bị từ chối
   securitySchemes:
+    childJwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Child token (4 giờ) nhận từ POST /child-sessions.
     jwtAuth:
       type: http
       scheme: bearer

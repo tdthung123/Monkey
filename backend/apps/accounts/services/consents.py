@@ -10,6 +10,7 @@ from apps.core.exceptions import ConflictError
 from apps.core.utils import hash_ip
 
 from ..models import (
+    CHILD_SCOPED_CONSENT_TYPES,
     LEGAL_CONSENT_TYPES,
     PARENT_ONLY_CONSENT_TYPES,
     ConsentStatus,
@@ -47,7 +48,7 @@ def has_active_consent(user: User, consent_type: str) -> bool:
 
 
 @transaction.atomic
-def grant_consent(user: User, consent_type: str, policy_version: str, request=None):
+def grant_consent(user: User, consent_type: str, policy_version: str, request=None, child=None):
     """Grant a consent for the current policy version.
 
     Returns (consent, created). Re-granting the same version is idempotent; granting a
@@ -57,6 +58,11 @@ def grant_consent(user: User, consent_type: str, policy_version: str, request=No
         raise ValidationError({"consent_type": ["Loại đồng ý không hợp lệ."]})
     if consent_type in PARENT_ONLY_CONSENT_TYPES and user.role != Role.PARENT:
         raise ValidationError({"consent_type": ["Loại đồng ý này chỉ dành cho phụ huynh."]})
+    if child is not None:
+        if consent_type not in CHILD_SCOPED_CONSENT_TYPES:
+            raise ValidationError({"child_id": ["Loại đồng ý này áp dụng cho cả tài khoản."]})
+        if child.parent_id != user.pk:
+            raise ValidationError({"child_id": ["Không tìm thấy hồ sơ trẻ."]})
     expected = required_version(consent_type)
     if policy_version != expected:
         raise ValidationError(
@@ -65,7 +71,7 @@ def grant_consent(user: User, consent_type: str, policy_version: str, request=No
 
     # Lock the user's row so concurrent grants of the same type serialize.
     User.objects.select_for_update().filter(pk=user.pk).first()
-    current = active_consents(user).filter(consent_type=consent_type).first()
+    current = active_consents(user).filter(consent_type=consent_type, child=child).first()
     if current is not None and current.policy_version == policy_version:
         return current, False
     now = timezone.now()
@@ -76,6 +82,7 @@ def grant_consent(user: User, consent_type: str, policy_version: str, request=No
     try:
         consent = ParentConsent.objects.create(
             parent=user,
+            child=child,
             consent_type=consent_type,
             policy_version=policy_version,
             status=ConsentStatus.GRANTED,
@@ -89,6 +96,7 @@ def grant_consent(user: User, consent_type: str, policy_version: str, request=No
         actor=user,
         request=request,
         target=consent,
+        child_id=child.pk if child is not None else None,
         metadata={"consent_type": consent_type, "policy_version": policy_version},
     )
     consent_granted.send(sender=ParentConsent, consent=consent, request=request)
@@ -114,6 +122,7 @@ def withdraw_consent(user: User, consent: ParentConsent, request=None) -> Parent
         actor=user,
         request=request,
         target=consent,
+        child_id=consent.child_id,
         metadata={"consent_type": consent.consent_type},
     )
     # Receivers run inside this transaction so consequences (e.g. revoking teacher

@@ -13,3 +13,4 @@ psycopg[binary]==3.3.10
 argon2-cffi==25.1.0
 celery[redis]==5.7.0
 redis==8.2.1
+jsonschema==4.26.0

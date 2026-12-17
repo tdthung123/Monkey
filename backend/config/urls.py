@@ -12,6 +12,10 @@ docs_permission = [AllowAny] if settings.API_DOCS_PUBLIC else [IsAdminRoleUser]
 api_v1 = [
     path("", include("apps.accounts.urls")),
     path("", include("apps.teachers.urls")),
+    path("", include("apps.children.urls")),
+    path("", include("apps.learning.urls")),
+    path("", include("apps.games.urls")),
+    path("", include("apps.emotions.urls")),
     path(
         "schema/",
         SpectacularAPIView.as_view(permission_classes=docs_permission),
@@ -30,6 +34,11 @@ urlpatterns = [
     path("health/ready", ReadyView.as_view(), name="health-ready"),
     path(settings.DJANGO_ADMIN_URL, admin.site.urls),
 ]
+
+if settings.DEBUG and not settings.USE_S3:
+    from django.conf.urls.static import static
+
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 handler404 = "apps.core.exceptions.handler404"
 handler500 = "apps.core.exceptions.handler500"

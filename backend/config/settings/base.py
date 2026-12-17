@@ -44,6 +44,10 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.teachers",
+    "apps.learning",
+    "apps.games",
+    "apps.emotions",
+    "apps.children",
 ]
 
 MIDDLEWARE = [
@@ -309,6 +313,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "accounts.process_due_data_requests",
         "schedule": crontab(minute="*/15"),
     },
+    "purge-deleted-children": {
+        "task": "children.purge_deleted_children",
+        "schedule": crontab(hour=2, minute=30),
+    },
     "cleanup-auth-sessions": {
         "task": "accounts.cleanup_auth_sessions",
         "schedule": crontab(hour=3, minute=0),
@@ -352,3 +360,14 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 
 # Django admin lives on a non-default path (configurable) and is for staff only.
 DJANGO_ADMIN_URL = env("DJANGO_ADMIN_URL", default="django-admin/")
+
+# Content media (children's images / audio). When a CDN serves the bucket, set its URL.
+MEDIA_CONTENT_PREFIX = "content"
+MEDIA_PUBLIC_BASE_URL = env("MEDIA_PUBLIC_BASE_URL", default="")
+
+# Children
+CHILD_TOKEN_HOURS = 4
+MAX_CHILDREN_PER_PARENT = env.int("MAX_CHILDREN_PER_PARENT", default=6)
+CHILD_DELETE_GRACE_DAYS = 30
+PARENT_PIN_MAX_FAILURES = 5
+PARENT_PIN_LOCK_MINUTES = 5
