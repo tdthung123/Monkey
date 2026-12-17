@@ -49,11 +49,19 @@ class ChildCategoryItemsView(ChildAreaView):
         ]
         games = published_games(lo, hi).filter(skill__category=category)[:MAX_ITEMS_PER_CATEGORY]
         cover_ids = [x.cover_image_id for x in [*lessons, *games]]
+        from apps.progress.reports import completed_content_ids
+
+        done_lessons, done_games = completed_content_ids(request.user.child)
         return Response(
             {
                 "category": presenters.category_card(category),
-                "lessons": [presenters.lesson_card(x) for x in lessons],
-                "games": [presenters.game_card(x) for x in games],
+                "lessons": [
+                    {**presenters.lesson_card(x), "completed": str(x.pk) in done_lessons}
+                    for x in lessons
+                ],
+                "games": [
+                    {**presenters.game_card(x), "completed": str(x.pk) in done_games} for x in games
+                ],
                 "media": presenters.media_map(cover_ids),
             }
         )

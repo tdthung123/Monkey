@@ -315,6 +315,31 @@ class TestWorkflow:
         with pytest.raises(ValidationError, match="trùng"):
             level.full_clean()
 
+    def test_game_item_prompt(self, skill, image, editor):
+        game = Game.objects.create(
+            skill=skill, game_type="counting", slug="g2", title="G", created_by=editor
+        )
+        base = {"id": "q1", "object_image_id": str(image.pk), "count": 2, "options": [1, 2]}
+        ok = GameLevel(
+            game=game,
+            level_number=1,
+            items_count=1,
+            config={"items": [{**base, "prompt_text": "Có mấy quả táo?"}]},
+        )
+        ok.full_clean()
+        for bad, message in [
+            ({"prompt_text": ""}, "prompt_text"),
+            ({"prompt_text": "x" * 121}, "prompt_text"),
+            ({"prompt_audio_id": "abc"}, "prompt_audio_id"),
+            ({"prompt_audio_id": str(image.pk)}, "phải là audio"),
+            ({"prompt": "x"}, "Additional properties"),
+        ]:
+            level = GameLevel(
+                game=game, level_number=1, items_count=1, config={"items": [{**base, **bad}]}
+            )
+            with pytest.raises(ValidationError, match=message):
+                level.full_clean()
+
     def test_home_activity_requires_steps(self, skill, editor):
         activity = HomeActivity.objects.create(
             skill=skill, title="Đếm thìa", steps=[], safety_note="Có người lớn bên cạnh."
@@ -343,7 +368,17 @@ def test_seed_demo_blocked_in_production(settings):
 def test_seed_demo_content_is_flagged_and_valid():
     call_command("seed_demo_content")
     call_command("seed_demo_content")  # idempotent
-    assert Lesson.objects.count() == 3
+    assert Lesson.objects.count() == 4
+    kinds = set(LessonContent.objects.values_list("interaction_type", flat=True))
+    assert kinds >= {
+        "choose_correct",
+        "counting",
+        "drag_match",
+        "sorting",
+        "memory_flip",
+        "spot_difference",
+        "jigsaw",
+    }
     assert not Lesson.objects.filter(is_demo=False).exists()
     assert not MediaAsset.objects.filter(is_demo=False).exists()
     for obj in [*Lesson.objects.all(), *Game.objects.all()]:

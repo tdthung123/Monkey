@@ -24,14 +24,17 @@ def test_category_items_only_published_and_age_appropriate(
     child_client, demo, make_child, ready_parent
 ):
     lesson = Lesson.objects.get(slug="demo-mau-sac")
-    Lesson.objects.filter(slug="demo-dem-hinh").update(status=ContentStatus.DRAFT)
+    Lesson.objects.filter(slug__in=["demo-dem-hinh", "demo-hinh-va-mau"]).update(
+        status=ContentStatus.DRAFT
+    )
+    Game.objects.filter(slug="demo-lat-the").update(status=ContentStatus.DRAFT)
     _, kid, _ = child_client(make_child(ready_parent, age_group="3-4"))
     data = kid.get("/api/v1/child/categories/colors_shapes/items").data
     assert [x["id"] for x in data["lessons"]] == [str(lesson.pk)]
     assert data["games"][0]["game_type"] == "shape_recognition"
     assert set(data["media"]) == {
         str(lesson.cover_image_id),
-        str(Game.objects.get().cover_image_id),
+        str(Game.objects.get(slug="demo-tim-hinh").cover_image_id),
     }
     math = kid.get("/api/v1/child/categories/math/items").data
     assert math["lessons"] == []  # draft hidden
@@ -71,7 +74,7 @@ def test_unknown_or_draft_lesson_is_404(child_client, demo):
 
 def test_game_detail(child_client, demo):
     _, kid, _ = child_client()
-    game = Game.objects.get()
+    game = Game.objects.get(slug="demo-tim-hinh")
     data = kid.get(f"/api/v1/child/games/{game.pk}").data
     assert data["interaction_type"] == "choose_correct"
     assert [lvl["level_number"] for lvl in data["levels"]] == [1, 2]
@@ -133,4 +136,4 @@ def test_public_endpoints(api, demo):
     # Demo content is never counted in public statistics.
     assert stats == {"categories": 6, "lessons": 0, "games": 0, "home_activities": 0}
     Lesson.objects.update(is_demo=False, published_at=timezone.now())
-    assert api.get("/api/v1/public/stats").data["lessons"] == 3
+    assert api.get("/api/v1/public/stats").data["lessons"] == 4

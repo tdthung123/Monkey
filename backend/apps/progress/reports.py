@@ -227,3 +227,36 @@ def achievements(child) -> dict:
         "recent": recent,
         "days_learned": len(days),
     }
+
+
+# --------------------------------------------------------------------------------------
+# Child area helpers (S-43 stars, S-45 level badges, S-49 rest screen)
+# --------------------------------------------------------------------------------------
+def completed_content_ids(child) -> tuple[set[str], set[str]]:
+    """(lesson ids, game ids) the child has completed at least once."""
+    rows = LearningResult.objects.filter(child=child, status=ResultStatus.COMPLETED).values_list(
+        "lesson_id", "game_id"
+    )
+    lessons = {str(lesson) for lesson, _ in rows if lesson}
+    games = {str(game) for _, game in rows if game}
+    return lessons, games
+
+
+def completed_level_ids(child, game) -> set[str]:
+    return {
+        str(level_id)
+        for level_id in LearningResult.objects.filter(
+            child=child, game=game, status=ResultStatus.COMPLETED, game_session__isnull=False
+        ).values_list("game_session__level_id", flat=True)
+    }
+
+
+def minutes_today(child) -> int:
+    """Minutes of activity recorded today (local time), rounded down."""
+    start = timezone.make_aware(datetime.combine(timezone.localdate(), time.min))
+    total_ms = sum(
+        LearningResult.objects.filter(child=child, completed_at__gte=start).values_list(
+            "duration_ms", flat=True
+        )
+    )
+    return total_ms // 60_000

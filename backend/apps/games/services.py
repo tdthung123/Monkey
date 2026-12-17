@@ -1,10 +1,15 @@
 from django.core.exceptions import ValidationError
 
-from apps.learning.services import validate_activity
+from apps.learning.services import check_media_references, validate_activity
 
 from .models import GAME_INTERACTION
 
 _ITEM_ID_PATTERN = r"^[A-Za-z0-9_-]{1,40}$"
+# Per-question prompt shown/read to the child ("Hình tròn ở đâu?"). Not part of the
+# interaction config, so grading ignores it.
+PROMPT_KEYS = ("prompt_text", "prompt_audio_id")
+MAX_PROMPT_TEXT = 120
+_UUID_PATTERN = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 
 
 def validate_level_config(game_type: str, config, items_count: int) -> None:
@@ -25,9 +30,21 @@ def validate_level_config(game_type: str, config, items_count: int) -> None:
         if item["id"] in seen:
             raise ValidationError({"config": [f"Câu {index}: id bị trùng."]})
         seen.add(item["id"])
-        body = {k: v for k, v in item.items() if k != "id"}
+        prompt = item.get("prompt_text")
+        if prompt is not None and (
+            not isinstance(prompt, str) or not prompt.strip() or len(prompt) > MAX_PROMPT_TEXT
+        ):
+            raise ValidationError(
+                {"config": [f"Câu {index}: prompt_text phải là chuỗi 1–{MAX_PROMPT_TEXT} ký tự."]}
+            )
+        body = {k: v for k, v in item.items() if k not in ("id", *PROMPT_KEYS)}
         try:
             validate_activity(interaction, body)
+            audio = item.get("prompt_audio_id")
+            if audio is not None:
+                if not isinstance(audio, str) or not re.match(_UUID_PATTERN, audio):
+                    raise ValidationError({"config": ["prompt_audio_id không hợp lệ."]})
+                check_media_references({"prompt_audio_id": item["prompt_audio_id"]}, where="config")
         except ValidationError as exc:
             raise ValidationError({"config": [f"Câu {index}: {m}" for m in exc.messages]}) from exc
 

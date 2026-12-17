@@ -18,4 +18,10 @@ class ChildGameDetailView(ChildAreaView):
     def get(self, request, game_id):
         lo, hi = request.user.child.content_age_range()
         game = get_object_or_404(published_games(lo, hi), pk=game_id)
-        return Response(presenters.game_detail(game))
+        from apps.progress.reports import completed_level_ids
+
+        data = presenters.game_detail(game)
+        done = completed_level_ids(request.user.child, game)
+        for level in data["levels"]:
+            level["completed"] = level["id"] in done
+        return Response(data)
