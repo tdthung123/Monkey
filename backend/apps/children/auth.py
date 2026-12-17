@@ -2,7 +2,9 @@
 
 A parent opens child mode for one profile and receives a *child token*: a JWT with
 token_type=child, scope=child, the child id and the parent's login session id, valid 4h.
-It is accepted only by the `/child/*` API. It stops working when:
+It is accepted only by the `/child/*` API. While it is open, `/auth/refresh` refuses that
+login session (409 child_mode_active): only the PIN gate brings parent tokens back.
+It stops working when:
 - the parent's login session is revoked (logout, password change...);
 - the child profile is paused/deleted or the data-processing consent is withdrawn;
 - the parent passes the PIN gate (every child token of that session issued before the
@@ -20,6 +22,7 @@ from rest_framework_simplejwt.exceptions import AuthenticationFailed, InvalidTok
 from rest_framework_simplejwt.tokens import Token
 
 from apps.accounts.models import AuthSession
+from apps.accounts.services import sessions as session_service
 
 from .models import ChildProfile, ChildStatus
 
@@ -37,6 +40,7 @@ def issue_child_token(child: ChildProfile, parent_session_id) -> ChildToken:
     token["child_id"] = str(child.pk)
     token["sid"] = str(parent_session_id)
     token["scope"] = CHILD_SCOPE
+    session_service.mark_child_mode_open(parent_session_id, settings.CHILD_TOKEN_HOURS * 3600)
     return token
 
 
@@ -49,6 +53,7 @@ def close_child_mode(session_id) -> None:
     cache.set(
         _gate_key(session_id), int(timezone.now().timestamp()), settings.CHILD_TOKEN_HOURS * 3600
     )
+    session_service.clear_child_mode(session_id)
 
 
 class ChildPrincipal:

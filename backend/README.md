@@ -203,6 +203,7 @@ Business logic nằm trong `services/`; view chỉ kiểm tra đầu vào và g�
 | Sửa nội dung đã xuất bản: chuyển về "nháp", `version + 1`, ẩn khỏi khu vực trẻ đến khi duyệt lại | ERD chỉ có cột `version`, không có bảng phiên bản. BR-08 (bản cũ vẫn hiển thị trong lúc chờ duyệt) cần bảng phiên bản riêng, sẽ đề xuất ở sprint sau nếu cần |
 | Nhóm quyền admin dùng Django `auth_group` | Đã có sẵn trong Django; không thêm bảng |
 | Mục 95–97 (mẫu câu AI, cài đặt AI, chạy thử) chưa làm | Các bảng `ai_*` thuộc Sprint 7 (AI engine) theo kế hoạch MVP |
+| `POST /auth/refresh` trả 409 (`reason=child_mode_active`) khi phiên đăng nhập đang mở chế độ trẻ (Sprint 4) | Không đổi CSDL (đánh dấu trong Redis, hết hạn cùng child token). Nếu không có, bé tải lại trang hoặc mở tab mới là lấy lại được token phụ huynh mà không cần PIN. Chỉ cổng PIN (`/auth/parent-gate`) mới trả lại token phụ huynh |
 | Thêm `jsonschema` vào requirements | Thiết kế yêu cầu validate cấu hình theo JSON Schema |
 
 ## 8. Lưu ý triển khai

@@ -1,0 +1,415 @@
+{
+  "common": {
+    "loading": "Đang tải…",
+    "retry": "Thử lại",
+    "close": "Đóng",
+    "skipToContent": "Bỏ qua, tới nội dung chính"
+  },
+  "language": {
+    "vi": "Tiếng Việt",
+    "en": "English",
+    "switchTo": "Chuyển sang {{language}}"
+  },
+  "nav": {
+    "home": "Trang chủ AI Kids",
+    "main": "Điều hướng chính",
+    "forParents": "Dành cho phụ huynh",
+    "forTeachers": "Dành cho giáo viên",
+    "faq": "Hỏi đáp",
+    "privacy": "Chính sách quyền riêng tư",
+    "terms": "Điều khoản sử dụng",
+    "login": "Đăng nhập",
+    "register": "Đăng ký miễn phí",
+    "logout": "Đăng xuất",
+    "goToApp": "Vào trang của tôi",
+    "goToChild": "Quay lại góc của bé",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu"
+  },
+  "footer": {
+    "tagline": "Nền tảng học tập cho trẻ 3–6 tuổi: miễn phí, không quảng cáo, an toàn cho trẻ.",
+    "product": "Sản phẩm",
+    "legal": "Pháp lý"
+  },
+  "area": {
+    "parent": "Khu vực phụ huynh",
+    "teacher": "Khu vực giáo viên",
+    "admin": "Quản trị hệ thống"
+  },
+  "parentNav": {
+    "overview": "Tổng quan",
+    "childMode": "Cho bé học"
+  },
+  "teacherNav": {
+    "overview": "Tổng quan"
+  },
+  "adminNav": {
+    "dashboard": "Bảng điều khiển"
+  },
+  "errors": {
+    "generic": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+    "network": "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.",
+    "timeout": "Máy chủ phản hồi quá lâu. Vui lòng thử lại.",
+    "server": "Hệ thống đang gặp sự cố. Vui lòng thử lại sau ít phút.",
+    "maintenance": "Hệ thống đang bảo trì. Vui lòng quay lại sau.",
+    "unauthorized": "Vui lòng đăng nhập để tiếp tục.",
+    "forbidden": "Bạn không có quyền thực hiện thao tác này.",
+    "notFound": "Không tìm thấy dữ liệu.",
+    "rateLimited": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+    "requestId": "Mã yêu cầu (gửi kèm khi liên hệ hỗ trợ)"
+  },
+  "errorPage": {
+    "notFoundTitle": "Không tìm thấy trang",
+    "notFoundBody": "Trang bạn tìm không tồn tại hoặc đã được chuyển đi.",
+    "serverTitle": "Có lỗi xảy ra",
+    "serverBody": "Xin lỗi, đã có lỗi ngoài ý muốn. Bạn thử tải lại trang nhé.",
+    "maintenanceTitle": "Đang bảo trì",
+    "maintenanceBody": "AI Kids đang được nâng cấp và sẽ quay lại sớm.",
+    "home": "Về trang chủ"
+  },
+  "auth": {
+    "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+  },
+  "form": {
+    "email": "Email",
+    "password": "Mật khẩu",
+    "newPassword": "Mật khẩu mới",
+    "confirmPassword": "Nhập lại mật khẩu mới",
+    "fullName": "Họ và tên",
+    "phoneOptional": "Số điện thoại (không bắt buộc)",
+    "school": "Trường mầm non",
+    "provinceOptional": "Tỉnh/thành phố (không bắt buộc)",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "required": "Vui lòng nhập thông tin này.",
+    "emailInvalid": "Email chưa đúng định dạng.",
+    "fullNameRequired": "Vui lòng nhập họ tên.",
+    "schoolRequired": "Vui lòng nhập tên trường.",
+    "phoneInvalid": "Số điện thoại chưa hợp lệ (8–20 chữ số).",
+    "passwordMin_other": "Mật khẩu cần ít nhất {{count}} ký tự.",
+    "passwordHint_other": "Ít nhất {{count}} ký tự, tránh mật khẩu phổ biến.",
+    "passwordMismatch": "Hai mật khẩu chưa khớp.",
+    "acceptTermsRequired": "Bạn cần đồng ý Điều khoản sử dụng.",
+    "acceptPrivacyRequired": "Bạn cần đồng ý Chính sách quyền riêng tư."
+  },
+  "login": {
+    "title": "Đăng nhập",
+    "description": "Dành cho phụ huynh, giáo viên và quản trị viên.",
+    "forgot": "Quên mật khẩu?",
+    "submit": "Đăng nhập",
+    "noAccount": "Chưa có tài khoản?",
+    "registerParent": "Đăng ký cho phụ huynh",
+    "registerTeacher": "Tôi là giáo viên – đăng ký tài khoản giáo viên"
+  },
+  "register": {
+    "parentTitle": "Đăng ký tài khoản phụ huynh",
+    "parentDescription": "Miễn phí. Bé không cần tài khoản riêng: phụ huynh tạo hồ sơ cho bé sau khi đăng ký.",
+    "teacherTitle": "Đăng ký tài khoản giáo viên",
+    "teacherDescription": "Dành cho giáo viên mầm non muốn theo dõi lớp khi phụ huynh đồng ý.",
+    "teacherReviewNote": "Sau khi xác minh email, quản trị viên sẽ xác minh thông tin giáo viên trước khi bạn tạo lớp.",
+    "acceptTerms": "Tôi đã đọc và đồng ý <link>Điều khoản sử dụng</link> (phiên bản {{version}}).",
+    "acceptPrivacy": "Tôi đã đọc và đồng ý <link>Chính sách quyền riêng tư</link> (phiên bản {{version}}).",
+    "submit": "Tạo tài khoản",
+    "haveAccount": "Đã có tài khoản?"
+  },
+  "checkEmail": {
+    "title": "Kiểm tra hộp thư của bạn",
+    "body": "Chúng tôi đã gửi một liên kết xác minh tới email bạn vừa đăng ký. Mở email và bấm vào liên kết để hoàn tất.",
+    "bodyWithEmail": "Chúng tôi đã gửi một liên kết xác minh tới {{email}}. Mở email và bấm vào liên kết để hoàn tất.",
+    "spamHint": "Không thấy email? Hãy xem thư mục Spam/Quảng cáo, hoặc gửi lại sau ít phút.",
+    "toLogin": "Về trang đăng nhập"
+  },
+  "verify": {
+    "title": "Xác minh email",
+    "checking": "Đang xác minh…",
+    "success": "Email đã được xác minh. Cảm ơn bạn!",
+    "missingToken": "Liên kết xác minh không đầy đủ. Hãy mở lại liên kết trong email.",
+    "failedHint": "Bạn có thể đăng nhập và bấm \"Gửi lại email xác minh\" để nhận liên kết mới.",
+    "banner": "Email {{email}} chưa được xác minh. Hãy mở liên kết trong email để dùng đầy đủ tính năng.",
+    "resend": "Gửi lại email xác minh",
+    "resent": "Nếu email tồn tại và chưa xác minh, chúng tôi đã gửi lại liên kết.",
+    "resentShort": "Đã gửi lại"
+  },
+  "forgot": {
+    "title": "Quên mật khẩu",
+    "description": "Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.",
+    "submit": "Gửi liên kết",
+    "sent": "Nếu email này đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu trong vài phút. Liên kết chỉ dùng được một lần."
+  },
+  "reset": {
+    "title": "Đặt lại mật khẩu",
+    "description": "Chọn mật khẩu mới cho tài khoản. Mọi thiết bị đang đăng nhập sẽ bị đăng xuất.",
+    "submit": "Lưu mật khẩu mới",
+    "done": "Đã đổi mật khẩu. Bạn có thể đăng nhập bằng mật khẩu mới.",
+    "invalidLink": "Liên kết đặt lại mật khẩu không hợp lệ hoặc thiếu thông tin.",
+    "requestNew": "Yêu cầu liên kết mới"
+  },
+  "teacherPending": {
+    "title": "Tài khoản đang chờ xác minh",
+    "body": "Quản trị viên đang kiểm tra thông tin giáo viên của bạn. Khi được xác minh, bạn có thể tạo lớp và mời phụ huynh kết nối.",
+    "rejectedTitle": "Chưa xác minh được tài khoản",
+    "rejectedBody": "Quản trị viên chưa xác minh được thông tin giáo viên của bạn. Vui lòng liên hệ bộ phận hỗ trợ (trang Hỏi đáp) để được hướng dẫn.",
+    "check": "Kiểm tra lại"
+  },
+  "parent": {
+    "greeting": "Xin chào, {{name}}",
+    "overviewDescription": "Hồ sơ các bé trong gia đình.",
+    "noChildrenTitle": "Chưa có hồ sơ bé nào",
+    "noChildrenDescription": "Màn hình tạo hồ sơ bé (biệt danh, nhóm tuổi, avatar) và đặt mã PIN phụ huynh sẽ có ở bản cập nhật tiếp theo.",
+    "paused": "Đang tạm ẩn"
+  },
+  "chooseChild": {
+    "title": "Cho bé học",
+    "description": "Chọn bé để mở chế độ trẻ. Khi muốn thoát, người lớn nhập mã PIN phụ huynh.",
+    "cannotOpen": "Chưa mở được chế độ trẻ",
+    "pinRequired": "Bạn cần đặt mã PIN phụ huynh trước khi mở chế độ trẻ.",
+    "consentRequired": "Bạn cần đồng ý cho phép xử lý dữ liệu học tập của bé trước khi mở chế độ trẻ."
+  },
+  "ageGroup": {
+    "label": "{{group}} tuổi",
+    "unknown": "Chưa có nhóm tuổi"
+  },
+  "teacher": {
+    "title": "Tổng quan lớp học",
+    "classrooms": "Lớp của tôi",
+    "noClassroomsTitle": "Chưa có lớp nào",
+    "noClassroomsDescription": "Màn hình tạo lớp, mời phụ huynh và giao bài sẽ có ở bản cập nhật tiếp theo.",
+    "members_other": "{{count}} bé đã kết nối",
+    "classroomStatus": {
+      "active": "Đang hoạt động",
+      "archived": "Đã lưu trữ"
+    }
+  },
+  "admin": {
+    "title": "Bảng điều khiển",
+    "description": "Số liệu thật từ hệ thống (không tính nội dung demo).",
+    "usersSection": "Người dùng",
+    "parents": "Phụ huynh",
+    "teachers": "Giáo viên",
+    "children": "Hồ sơ trẻ",
+    "results7d": "Lượt học 7 ngày qua",
+    "todoSection": "Việc cần xử lý",
+    "teachersPending": "Giáo viên chờ xác minh",
+    "dataRequests": "Yêu cầu dữ liệu đang mở",
+    "inReview": "Nội dung chờ duyệt",
+    "contentSection": "Nội dung đã xuất bản",
+    "lessons": "Bài học",
+    "games": "Trò chơi",
+    "homeActivities": "Hoạt động tại nhà"
+  },
+  "child": {
+    "hello": "Chào {{name}}!",
+    "topics": "Chủ đề",
+    "exit": "Thoát (dành cho người lớn)",
+    "loadError": "Ôi, chưa tải được. Mình thử lại nhé!",
+    "tryAgain": "Thử lại"
+  },
+  "gate": {
+    "title": "Dành cho người lớn",
+    "explain": "Nhập mã PIN phụ huynh để thoát chế độ trẻ.",
+    "digitsEntered_other": "Đã nhập {{count}} chữ số",
+    "delete": "Xóa chữ số cuối",
+    "ok": "OK",
+    "backToChild": "Quay lại cho bé học",
+    "forgotPin": "Quên mã PIN? Đăng nhập lại bằng mật khẩu"
+  },
+  "home": {
+    "badge": "Cho trẻ 3–6 tuổi",
+    "title": "Bé vui học mỗi ngày, cha mẹ yên tâm đồng hành",
+    "subtitle": "Bài học và trò chơi ngắn theo 6 lĩnh vực, bám sát Chương trình Giáo dục mầm non của Bộ GD&ĐT. Gợi ý học tiếp được giải thích rõ ràng để cha mẹ và thầy cô hiểu bé hơn.",
+    "ctaParent": "Đăng ký cho phụ huynh",
+    "ctaTeacher": "Dành cho giáo viên",
+    "promiseFreeTitle": "Miễn phí",
+    "promiseFreeBody": "Mọi tính năng học tập đều miễn phí, không gói trả phí, không mua trong ứng dụng.",
+    "promiseNoAdsTitle": "Không quảng cáo",
+    "promiseNoAdsBody": "Không quảng cáo, không bán dữ liệu, không đưa bé ra trang web bên ngoài.",
+    "promiseSafeTitle": "An toàn cho trẻ",
+    "promiseSafeBody": "Bé không có tài khoản riêng. Phụ huynh quyết định ai được xem dữ liệu, và có thể xuất hoặc xóa bất cứ lúc nào.",
+    "areasTitle": "6 lĩnh vực học tập",
+    "areasSubtitle": "Mỗi lĩnh vực gồm bài học ngắn và trò chơi phù hợp từng nhóm tuổi.",
+    "statLessons": "Bài học",
+    "statGames": "Trò chơi",
+    "statHomeActivities": "Hoạt động tại nhà",
+    "sourcesTitle": "Nội dung có căn cứ",
+    "sourcesSubtitle": "Mỗi kỹ năng trong AI Kids gắn với mục cụ thể của văn bản chương trình chính thức đang có hiệu lực. Nội dung chỉ được xuất bản khi kỹ năng của nó có căn cứ.",
+    "sourceMeta_other": "{{issuer}} · ban hành {{date}} · {{count}} mục nội dung được tham chiếu",
+    "sourceLink": "Xem văn bản gốc",
+    "forParentsTitle": "Cha mẹ",
+    "forParentsBody": "Tạo hồ sơ cho từng bé, xem bé đã luyện kỹ năng nào và nhận gợi ý hoạt động tại nhà kèm lý do.",
+    "forTeachersTitle": "Giáo viên mầm non",
+    "forTeachersBody": "Mời phụ huynh kết nối, giao bài cho lớp và theo dõi tiến độ trong đúng phạm vi phụ huynh cho phép.",
+    "learnMore": "Tìm hiểu thêm →"
+  },
+  "forParents": {
+    "title": "Dành cho phụ huynh",
+    "intro": "AI Kids giúp bé làm quen chữ cái, số, màu sắc, thế giới xung quanh, tư duy và cảm xúc qua các hoạt động ngắn. Cha mẹ luôn là người quyết định.",
+    "sections": [
+      {
+        "title": "Cách hoạt động",
+        "items": [
+          "Phụ huynh đăng ký và xác minh email. Bé không cần tài khoản riêng.",
+          "Tạo hồ sơ cho bé chỉ với biệt danh và tháng-năm sinh (hoặc nhóm tuổi), chọn avatar có sẵn. Không cần họ tên đầy đủ hay ảnh thật của bé.",
+          "Đặt mã PIN phụ huynh. Bé học trong chế độ trẻ toàn màn hình; muốn thoát phải nhập PIN.",
+          "Mỗi lượt học được lưu lại để cha mẹ xem bé đã luyện kỹ năng nào, và có thể đặt thời lượng học gợi ý mỗi ngày."
+        ]
+      },
+      {
+        "title": "AI dùng dữ liệu của bé như thế nào",
+        "paragraphs": [
+          "\"AI\" trong AI Kids là bộ quy tắc phân tích minh bạch chạy trên máy chủ của chúng tôi, không gửi dữ liệu của bé tới dịch vụ AI bên ngoài."
+        ],
+        "items": [
+          "Chỉ dùng kết quả học tập trong ứng dụng: đúng/sai, số lần thử, gợi ý đã dùng, kỹ năng đã luyện, nhóm tuổi và mục tiêu cha mẹ chọn.",
+          "Chỉ đưa nhận xét khi đủ dữ liệu (ít nhất 3 lượt và 10 câu cho một kỹ năng trong 30 ngày); chưa đủ thì ghi rõ \"Chưa đủ dữ liệu\".",
+          "Mỗi gợi ý kèm lý do và mức độ tin cậy. AI không chẩn đoán, không gắn nhãn tiêu cực cho bé.",
+          "Hoạt động về cảm xúc không được dùng để đánh giá năng lực.",
+          "Cha mẹ có thể tắt phân tích AI cho từng bé bất cứ lúc nào."
+        ]
+      },
+      {
+        "title": "Quyền của cha mẹ đối với dữ liệu",
+        "items": [
+          "Xem và rút lại các đồng ý đã đưa ra.",
+          "Chọn giáo viên nào được xem dữ liệu của bé, xem đến đâu, và thu hồi ngay khi muốn.",
+          "Yêu cầu xuất toàn bộ dữ liệu, hoặc xóa hồ sơ bé và tài khoản."
+        ]
+      }
+    ]
+  },
+  "forTeachers": {
+    "title": "Dành cho giáo viên mầm non",
+    "intro": "Theo dõi việc luyện tập của học sinh và giao bài phù hợp, luôn trên cơ sở phụ huynh đồng ý.",
+    "cta": "Đăng ký tài khoản giáo viên",
+    "sections": [
+      {
+        "title": "Quy trình kết nối",
+        "items": [
+          "Đăng ký tài khoản giáo viên và xác minh email; quản trị viên xác minh thông tin giáo viên.",
+          "Tạo lớp, rồi gửi lời mời qua email phụ huynh hoặc chia sẻ mã lớp để phụ huynh tự nhập.",
+          "Phụ huynh xem thông tin giáo viên, lớp, trường và tự chọn bé cùng phạm vi chia sẻ: xem tiến độ, xem kết quả chi tiết, nhận bài được giao.",
+          "Giáo viên chỉ thấy bé sau khi phụ huynh chấp nhận, và không thể tự tìm kiếm trẻ."
+        ]
+      },
+      {
+        "title": "Quyền luôn thuộc về phụ huynh",
+        "items": [
+          "Phụ huynh có thể đổi phạm vi hoặc thu hồi quyền bất cứ lúc nào; thay đổi có hiệu lực ngay ở lần truy cập tiếp theo.",
+          "Báo cáo lớp là số liệu tổng hợp, không xếp hạng hay so sánh công khai giữa các bé.",
+          "Mọi lần giáo viên xem dữ liệu của bé đều được ghi nhật ký."
+        ]
+      }
+    ]
+  },
+  "legal": {
+    "version": "Phiên bản {{version}}",
+    "draftNotice": "Đây là bản tóm tắt các cam kết trong thiết kế đã được phê duyệt. Văn bản pháp lý đầy đủ đang được soạn và sẽ được chuyên gia pháp lý rà soát theo pháp luật Việt Nam (Luật Bảo vệ dữ liệu cá nhân 2025, Nghị định 356/2025/NĐ-CP, Luật Trẻ em 2016) trước khi phát hành công khai."
+  },
+  "privacy": {
+    "title": "Chính sách quyền riêng tư",
+    "sections": [
+      {
+        "title": "Dữ liệu chúng tôi thu thập",
+        "items": [
+          "Tài khoản phụ huynh/giáo viên: họ tên, email, mật khẩu (lưu dạng băm, không ai đọc được), số điện thoại nếu bạn tự nhập; với giáo viên thêm tên trường và tỉnh/thành.",
+          "Hồ sơ bé: biệt danh, tháng-năm sinh hoặc nhóm tuổi, avatar chọn từ bộ có sẵn, lĩnh vực ưu tiên, thời lượng học gợi ý. Không thu thập họ tên đầy đủ, ngày sinh chính xác, giới tính hay ảnh thật của bé.",
+          "Kết quả học tập trong ứng dụng: bài đã học, đúng/sai, số lần thử, thời gian.",
+          "Dữ liệu kỹ thuật để bảo mật: phiên đăng nhập, nhật ký thao tác; địa chỉ IP được băm trước khi lưu."
+        ]
+      },
+      {
+        "title": "Mục đích sử dụng",
+        "items": [
+          "Vận hành tài khoản và chế độ học của bé.",
+          "Cho phụ huynh (và giáo viên được phụ huynh cho phép) xem tiến độ.",
+          "Đưa gợi ý học tập bằng bộ quy tắc minh bạch, chỉ khi phụ huynh đồng ý.",
+          "Không quảng cáo, không bán hay chia sẻ dữ liệu cho bên thứ ba vì mục đích thương mại."
+        ]
+      },
+      {
+        "title": "Sự đồng ý",
+        "paragraphs": [
+          "Dữ liệu của bé chỉ được xử lý khi phụ huynh đồng ý. Mỗi sự đồng ý (xử lý dữ liệu học tập, phân tích bằng AI, chia sẻ với giáo viên, nhận email giới thiệu) được lưu cùng phiên bản chính sách và có thể rút lại riêng."
+        ]
+      },
+      {
+        "title": "Quyền của bạn",
+        "items": [
+          "Xem, sửa thông tin; rút lại đồng ý.",
+          "Yêu cầu xuất dữ liệu (tệp JSON/CSV, xử lý trong vòng 72 giờ).",
+          "Xóa hồ sơ bé hoặc tài khoản: ẩn ngay, xóa vĩnh viễn sau 30 ngày (có thể chọn xóa ngay). Dữ liệu đã xóa sẽ biến mất khỏi bản sao lưu khi bản sao lưu cũ hết hạn (tối đa 90 ngày)."
+        ]
+      },
+      {
+        "title": "Bảo vệ dữ liệu",
+        "items": [
+          "Mã hóa khi truyền (HTTPS) và khi lưu (ổ đĩa, bản sao lưu).",
+          "Phân quyền chặt chẽ: chỉ phụ huynh sở hữu và giáo viên được cấp quyền mới truy cập được hồ sơ bé; quản trị viên chỉ xem chi tiết khi có lý do và được ghi nhật ký."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Điều khoản sử dụng",
+    "sections": [
+      {
+        "title": "Dịch vụ",
+        "paragraphs": [
+          "AI Kids là nền tảng học tập miễn phí, không quảng cáo dành cho trẻ 3–6 tuổi, được sử dụng thông qua tài khoản của phụ huynh hoặc giáo viên."
+        ]
+      },
+      {
+        "title": "Tài khoản",
+        "items": [
+          "Người đăng ký phải là người lớn. Trẻ em không tự tạo tài khoản; phụ huynh tạo và quản lý hồ sơ cho con.",
+          "Bạn chịu trách nhiệm giữ bí mật mật khẩu và mã PIN phụ huynh.",
+          "Tài khoản giáo viên cần được quản trị viên xác minh trước khi dùng các tính năng lớp học."
+        ]
+      },
+      {
+        "title": "Sử dụng đúng mục đích",
+        "items": [
+          "Không truy cập dữ liệu của trẻ khi không được phụ huynh cho phép.",
+          "Không dùng dịch vụ để quảng cáo, thu thập thông tin hay liên lạc với trẻ.",
+          "Chúng tôi có thể khóa tài khoản vi phạm để bảo vệ trẻ em."
+        ]
+      },
+      {
+        "title": "Nội dung và gợi ý",
+        "paragraphs": [
+          "Nội dung học tập được biên soạn theo Chương trình Giáo dục mầm non hiện hành và được duyệt trước khi xuất bản. Gợi ý của AI chỉ mang tính tham khảo, không thay thế đánh giá của giáo viên hay chuyên gia."
+        ]
+      }
+    ]
+  },
+  "faq": {
+    "title": "Hỏi đáp",
+    "items": [
+      {
+        "q": "AI Kids có thật sự miễn phí?",
+        "a": "Có. Mọi tính năng học tập đều miễn phí, không quảng cáo và không có mua trong ứng dụng."
+      },
+      {
+        "q": "Bé có cần tài khoản riêng không?",
+        "a": "Không. Phụ huynh đăng ký, tạo hồ sơ cho bé (chỉ cần biệt danh và tháng-năm sinh hoặc nhóm tuổi) rồi mở chế độ trẻ trên thiết bị của gia đình."
+      },
+      {
+        "q": "Làm sao để bé không tự thoát ra khu vực của người lớn?",
+        "a": "Chế độ trẻ hiển thị toàn màn hình, không có liên kết ra ngoài. Muốn thoát phải nhập mã PIN phụ huynh; tải lại trang vẫn giữ ở chế độ trẻ."
+      },
+      {
+        "q": "Giáo viên có xem được dữ liệu của bé không?",
+        "a": "Chỉ khi phụ huynh chấp nhận lời mời và chọn phạm vi chia sẻ. Phụ huynh có thể thu hồi quyền bất cứ lúc nào, có hiệu lực ngay."
+      },
+      {
+        "q": "Gợi ý của AI có phải là đánh giá chuyên môn?",
+        "a": "Không. Gợi ý dựa trên kết quả luyện tập trong ứng dụng, luôn kèm lý do và chỉ xuất hiện khi đủ dữ liệu. AI không chẩn đoán và không thay thế ý kiến của giáo viên hay chuyên gia."
+      },
+      {
+        "q": "Tôi muốn xóa dữ liệu thì làm thế nào?",
+        "a": "Phụ huynh có thể yêu cầu xuất dữ liệu, xóa hồ sơ bé hoặc xóa tài khoản trong phần Quyền riêng tư & dữ liệu. Dữ liệu bị ẩn ngay và xóa vĩnh viễn sau 30 ngày."
+      }
+    ],
+    "contactTitle": "Liên hệ hỗ trợ",
+    "contactNotConfigured": "Địa chỉ email hỗ trợ chính thức sẽ được công bố trước khi ra mắt."
+  }
+}

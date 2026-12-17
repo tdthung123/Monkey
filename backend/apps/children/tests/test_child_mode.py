@@ -102,3 +102,26 @@ class TestParentGate:
         parent_client, _, _ = child_client()
         response = parent_client.post("/api/v1/auth/parent-gate", {"pin": "ab"}, **GATE)
         assert response.status_code == 400
+
+
+class TestRefreshWhileChildModeOpen:
+    """A reload in child mode must not get parent tokens back without the PIN."""
+
+    def test_refresh_refused_until_pin_gate(self, child_client):
+        parent_client, _, _ = child_client()
+        refused = parent_client.post("/api/v1/auth/refresh", **GATE)
+        assert refused.status_code == 409
+        assert refused.data["error"]["details"]["reason"] == "child_mode_active"
+        # The cookie is kept: the PIN gate still works with it.
+        assert "aikids_refresh" not in refused.cookies
+        assert (
+            parent_client.post("/api/v1/auth/parent-gate", {"pin": "2580"}, **GATE).status_code
+            == 200
+        )
+        assert parent_client.post("/api/v1/auth/refresh", **GATE).status_code == 200
+
+    def test_marker_expires_with_child_token(self, child_client):
+        with freeze_time("2026-06-01 08:00:00"):
+            parent_client, _, _ = child_client()
+        with freeze_time("2026-06-01 12:00:30"):
+            assert parent_client.post("/api/v1/auth/refresh", **GATE).status_code == 200

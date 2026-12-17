@@ -168,12 +168,25 @@ class RefreshView(PublicAPIView):
         request=None,
         responses={200: s.TokenResponseSerializer},
         summary="Làm mới access token bằng cookie refresh (xoay vòng). "
-        "Yêu cầu header X-Requested-With: XMLHttpRequest.",
+        "Yêu cầu header X-Requested-With: XMLHttpRequest. "
+        "Trả 409 (reason=child_mode_active) khi phiên đang mở chế độ trẻ.",
     )
     def post(self, request):
         raw = read_refresh_cookie(request)
         if not raw:
             raise AuthenticationFailed("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.")
+        session = session_service.session_from_refresh(raw)
+        if session is not None and session_service.child_mode_open(session.pk):
+            # Child mode is open in this browser: parent tokens only come back via the PIN
+            # gate (POST /auth/parent-gate).
+            return Response(
+                error_body(
+                    "conflict",
+                    "Đang ở chế độ trẻ. Nhập mã PIN phụ huynh để thoát.",
+                    {"reason": "child_mode_active"},
+                ),
+                status=status.HTTP_409_CONFLICT,
+            )
         try:
             tokens = session_service.rotate_refresh_token(raw, request)
         except session_service.RefreshRejected as exc:
