@@ -25,6 +25,8 @@ Nền tảng giáo dục miễn phí, không quảng cáo cho trẻ 3–6 tuổi
 
 **Giai đoạn 3 – Sprint 6 (xong):** giao diện phụ huynh (bắt đầu, hồ sơ trẻ, tiến độ có biểu đồ, giáo viên và quyền chia sẻ, quyền riêng tư), giáo viên (lớp, mã lớp, mời, giao bài có chạy thử, báo cáo), quản trị (người dùng, xác minh, nội dung và quy trình duyệt, media, yêu cầu dữ liệu, nhật ký, báo cáo). 57 test frontend, 289 test backend; đã chạy thử cả 3 khu vực trên trình duyệt ở cỡ điện thoại và máy tính.
 
-**Tiếp theo – Sprint 7:** AI gợi ý theo luật (rule-based) và ô "Hôm nay học gì".
+**Giai đoạn 4 – Sprint 7 (xong):** AI gợi ý theo luật (không dùng mô hình học máy): phân tích kết quả học, gợi ý có lý do và nêu rõ lượng dữ liệu, chỉ phân tích khi phụ huynh đồng ý; ô "Hôm nay học gì" cho bé; màn "Cấu hình AI" cho quản trị (mẫu câu có duyệt, ngưỡng, từ cấm, chạy thử). Bộ 8 kịch bản AI đạt 100%. 62 test frontend, 343 test backend. Mẫu câu giải thích v1 cần chuyên gia giáo dục mầm non rà soát trước khi ra mắt.
+
+**Tiếp theo – Sprint 8:** kiểm thử tích hợp và E2E (Playwright), kiểm tra bảo mật (OWASP ASVS L1, quét ZAP), hiệu năng, thử nghiệm với 5–10 gia đình và 1–2 giáo viên.
 
 Hướng dẫn chạy backend: [backend/README.md](backend/README.md).

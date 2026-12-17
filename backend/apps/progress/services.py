@@ -25,7 +25,6 @@ from .models import (
     LearningResult,
     ResultStatus,
     SessionStatus,
-    SkillLevel,
     SkillProgress,
 )
 
@@ -287,24 +286,26 @@ def next_suggestion(child, result: LearningResult) -> dict | None:
 # Skill progress
 # --------------------------------------------------------------------------------------
 def classify(*, attempts: int, items: int, accuracy, first_try_rate, days: int) -> str:
-    """Level rule of doc 09, section 9.6 (defaults; AI settings take over in Sprint 7)."""
-    rules = settings.PROGRESS_RULES
-    if attempts < rules["min_attempts"] or items < rules["min_items"] or accuracy is None:
-        return SkillLevel.INSUFFICIENT
-    if accuracy < rules["exploring_below"]:
-        return SkillLevel.EXPLORING
-    if (
-        accuracy >= rules["mastery_threshold"]
-        and first_try_rate >= rules["mastery_first_try_rate"]
-        and days >= rules["mastery_min_days"]
-    ):
-        return SkillLevel.MASTERED
-    return SkillLevel.PROGRESSING
+    """Level rule of doc 09, section 9.6, with the thresholds admins set for the AI
+    engine, so the dashboard and the recommendations always agree."""
+    from ai_engine.analyzer import classify as engine_classify
+    from apps.recommendations.settings_store import progress_rules
+
+    return engine_classify(
+        attempts=attempts,
+        items=items,
+        accuracy=accuracy,
+        first_try_rate=first_try_rate,
+        days=days,
+        settings=progress_rules(),
+    )
 
 
 def _figures(child, skill_id: str, now) -> dict:
-    rules = settings.PROGRESS_RULES
-    window_start = now - timedelta(days=rules["window_days"])
+    from apps.recommendations.settings_store import progress_rules
+
+    rules = progress_rules()
+    window_start = now - timedelta(days=rules.window_days)
     results = LearningResult.objects.filter(
         child=child, status=ResultStatus.COMPLETED, completed_at__gte=window_start
     ).only("item_details", "completed_at")
@@ -318,7 +319,7 @@ def _figures(child, skill_id: str, now) -> dict:
         attempts += 1
         days.add(timezone.localtime(result.completed_at).date())
         age_days = max((now - result.completed_at).total_seconds() / 86400, 0)
-        weight = math.pow(0.5, age_days / rules["half_life_days"])
+        weight = math.pow(0.5, age_days / rules.half_life_days)
         for item in mine:
             items += 1
             weight_sum += weight
@@ -365,7 +366,9 @@ def refresh_skill_progress(child, skill_ids) -> None:
 def recompute_all(child) -> int:
     """Rebuild every skill_progress row of a child (window moves even without new data)."""
     skill_ids = set(SkillProgress.objects.filter(child=child).values_list("skill_id", flat=True))
-    since = timezone.now() - timedelta(days=settings.PROGRESS_RULES["window_days"])
+    from apps.recommendations.settings_store import progress_rules
+
+    since = timezone.now() - timedelta(days=progress_rules().window_days)
     for details in LearningResult.objects.filter(
         child=child, status=ResultStatus.COMPLETED, completed_at__gte=since
     ).values_list("item_details", flat=True):

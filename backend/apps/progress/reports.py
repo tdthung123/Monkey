@@ -3,7 +3,6 @@
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 
-from django.conf import settings
 from django.utils import timezone
 
 from apps.core.i18n import localized
@@ -81,6 +80,9 @@ def summary(child, start: date, end: date) -> dict:
 
 
 def skills(child, category_code: str | None = None) -> list[dict]:
+    from apps.recommendations.settings_store import progress_rules
+
+    window_days = progress_rules().window_days
     rows = SkillProgress.objects.filter(child=child).select_related("skill__category")
     if category_code:
         rows = rows.filter(skill__category__code=category_code)
@@ -103,7 +105,7 @@ def skills(child, category_code: str | None = None) -> list[dict]:
             if row.recent_accuracy is not None
             else None,
             "last_practiced_at": row.last_practiced_at,
-            "window_days": settings.PROGRESS_RULES["window_days"],
+            "window_days": window_days,
         }
         for row in rows.order_by("skill__category__sort_order", "skill__sort_order")
     ]

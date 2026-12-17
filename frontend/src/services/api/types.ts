@@ -1,5 +1,7 @@
 // Shapes of the backend responses used by the frontend (see backend OpenAPI, /api/docs).
 
+import type { ContentCard, MediaMap } from '@/features/learning/types';
+
 export type Role = 'parent' | 'teacher' | 'admin';
 export type Locale = 'vi' | 'en';
 
@@ -641,4 +643,109 @@ export interface AuditRow {
 export interface UsageReport {
   activity: Array<{ day: string; results: number; active_children: number }>;
   signups: Array<{ day: string; role: Role; count: number }>;
+}
+
+// --- AI recommendations (Sprint 7) -----------------------------------------------------
+export type ReasonCode =
+  | 'PRACTICE_MORE'
+  | 'KEEP_GOING'
+  | 'LEVEL_UP'
+  | 'REFRESH'
+  | 'GOAL_FOCUS'
+  | 'EXPLORE_NEW'
+  | 'INSUFFICIENT_DATA'
+  | 'AGE_PATH';
+
+export type DataSufficiency = 'low' | 'medium' | 'high';
+
+export type RecommendationTarget =
+  (ContentCard & { type: 'lesson' | 'game' }) | (HomeActivity & { type: 'home_activity' });
+
+export interface Recommendation {
+  id: string;
+  rec_type: 'lesson' | 'game' | 'home_activity';
+  target: RecommendationTarget;
+  skill: { code: string; name: string; category_code: string } | null;
+  reason_code: ReasonCode;
+  explanation: string;
+  data_sufficiency: DataSufficiency;
+  evidence: {
+    n_attempts?: number;
+    n_items?: number;
+    window_days?: number;
+    days_practiced?: number;
+    days_since_last?: number;
+  };
+  status: 'active' | 'dismissed' | 'done';
+  created_at: string;
+}
+
+export interface RecommendationList {
+  generated_at: string | null;
+  data_window_days: number;
+  ai_enabled: boolean;
+  limitations: string;
+  results: Recommendation[];
+  media: MediaMap;
+}
+
+export interface ChildHome {
+  today: Array<ContentCard & { recommendation_id: string }>;
+  media: MediaMap;
+}
+
+export type AIAudience = 'child' | 'parent';
+export type TemplateStatus = 'draft' | 'approved' | 'retired';
+
+export interface AITemplate {
+  id: string;
+  reason_code: ReasonCode;
+  audience: AIAudience;
+  locale: string;
+  template_text: string;
+  version: number;
+  status: TemplateStatus;
+  approved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AITemplateList {
+  reasons: Array<{ code: ReasonCode; label: string }>;
+  variables: Array<{ name: string; label: string }>;
+  results: AITemplate[];
+}
+
+export interface AISetting {
+  key: string;
+  label: string;
+  value: unknown;
+  default: unknown;
+  version: number;
+  updated_at: string | null;
+  updated_by: string | null;
+}
+
+export interface AIPreviewRec {
+  rec_type: string;
+  target_id: string;
+  target_title: string;
+  reason_code: ReasonCode;
+  priority: number;
+  data_sufficiency: DataSufficiency;
+  explanation: string;
+  explanation_source: 'template' | 'fallback';
+}
+
+export interface AIPreview {
+  passed: boolean;
+  template: AITemplate | null;
+  scenarios: Array<{
+    key: string;
+    title: string;
+    passed: boolean;
+    problems: string[];
+    parent: AIPreviewRec[];
+    child: AIPreviewRec[];
+  }>;
 }

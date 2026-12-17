@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Pencil } from 'lucide-react';
+import { ArrowLeft, Pencil, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 
@@ -34,13 +34,21 @@ export function ChildProgressPage() {
         }
         description={t('progress.description')}
         actions={
-          <ButtonLink
-            to={`/phu-huynh/tre/${childId}/sua`}
-            variant="secondary"
-            icon={<Pencil className="size-4" />}
-          >
-            {t('common.edit')}
-          </ButtonLink>
+          <>
+            <ButtonLink
+              to={`/phu-huynh/tre/${childId}/goi-y`}
+              icon={<Sparkles className="size-4" />}
+            >
+              {t('recs.open')}
+            </ButtonLink>
+            <ButtonLink
+              to={`/phu-huynh/tre/${childId}/sua`}
+              variant="secondary"
+              icon={<Pencil className="size-4" />}
+            >
+              {t('common.edit')}
+            </ButtonLink>
+          </>
         }
       />
       <ProgressView

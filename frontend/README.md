@@ -132,12 +132,26 @@ Việt có sẵn trên máy, kéo-thả bằng ngón tay, và âm lượng.
 Đã chạy thử bằng Playwright với backend thật, ở 390 px và 1280 px, cho cả 3 khu vực: mọi nút trong luồng
 đều bấm được và có kết quả (toast, chuyển trang hoặc thông báo lỗi rõ ràng), không tràn ngang.
 
+## AI gợi ý (Sprint 7)
+
+- **Phụ huynh:** trang chủ có "Gợi ý nổi bật"; trang "Gợi ý cho bé" (`/phu-huynh/tre/:childId/goi-y`, có nút
+  "Gợi ý" ở trang tiến độ) hiện lý do, dữ liệu dùng để gợi ý (số lượt, số câu, số ngày) và mức dữ liệu; các nút
+  "Cho bé học", "Xem hoạt động", "Đã làm", "Ẩn", "Phân tích lại". Khi chưa bật phân tích AI, trang báo rõ và có
+  đường dẫn tới Quyền riêng tư.
+- **Bé:** ô "Hôm nay học gì" trên trang chủ mở `/be/hom-nay` với tối đa 3 thẻ lớn.
+- **Quản trị:** "Cấu hình AI" (`/quan-tri/cau-hinh-ai`): mẫu câu (tạo phiên bản, duyệt, ngừng dùng), ngưỡng,
+  trọng số và từ cấm (chỉ admin cấp cao), chạy thử 8 kịch bản trước khi lưu.
+
+Đã chạy thử bằng Playwright với backend thật ở 390 px và 1280 px: luồng tắt AI → bật AI → gợi ý "Luyện thêm"
+→ đã làm / ẩn → phân tích lại (lần 2 bị giới hạn) → chế độ bé mở thẻ; admin tạo mẫu câu bị chặn từ cấm, chạy
+thử 8/8 đạt, duyệt, đổi ngưỡng và áp dụng.
+
 ## Giới hạn hiện tại (theo kế hoạch)
 
 - Quản lý nhóm quyền admin (S-95) vẫn làm trong Django admin (mặc định `/django-admin/`, đổi bằng biến `DJANGO_ADMIN_URL`), vì API chưa có màn này.
 - Cấu hình câu hỏi của bài học/màn chơi được soạn bằng ô JSON có mẫu sẵn cho 8 kiểu tương tác, nút chèn
   ảnh/âm thanh từ thư viện và nút chạy thử ngay bằng trình chạy của bé; chưa có trình soạn kéo-thả.
 - Avatar, hình dán và khuôn mặt cảm xúc tạm hiển thị bằng emoji cho tới khi có bộ hình minh họa.
-- Ô "Hôm nay học gì" trên trang chủ của bé cần bộ gợi ý (Sprint 7). Chưa có nhạc nền (chưa có file
+- Chưa có nhạc nền (chưa có file
   âm thanh có giấy phép). "Nghe và chọn" chưa có bài mẫu vì chưa có file ghi âm; trình chạy đã có test.
 - Trang Chính sách/Điều khoản là bản tóm tắt cam kết thiết kế; văn bản pháp lý đầy đủ cần luật sư rà soát trước khi ra mắt.

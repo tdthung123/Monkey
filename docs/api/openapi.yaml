@@ -40,6 +40,174 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/admin-api/ai/preview:
+    post:
+      operationId: admin_api_ai_preview_create
+      summary: Chạy thử quy tắc trên bộ kịch bản cố định (không ghi CSDL)
+      tags:
+      - admin-ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin-api/ai/settings:
+    get:
+      operationId: admin_api_ai_settings_retrieve
+      summary: Ngưỡng, trọng số, từ cấm
+      tags:
+      - admin-ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: admin_api_ai_settings_create
+      summary: Đổi một tham số (tạo phiên bản mới, áp dụng ngay)
+      tags:
+      - admin-ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin-api/ai/templates:
+    get:
+      operationId: admin_api_ai_templates_retrieve
+      summary: Mẫu câu giải thích AI
+      tags:
+      - admin-ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: admin_api_ai_templates_create
+      summary: Tạo phiên bản nháp mới của một mẫu câu
+      tags:
+      - admin-ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/admin-api/ai/templates/{template_id}:
+    patch:
+      operationId: admin_api_ai_templates_partial_update
+      summary: Sửa bản nháp (bản đã duyệt thì tạo phiên bản mới)
+      parameters:
+      - in: path
+        name: template_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTemplateTextRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: admin_api_ai_templates_destroy
+      summary: Xóa bản nháp
+      parameters:
+      - in: path
+        name: template_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-ai
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin-api/ai/templates/{template_id}/{action}:
+    post:
+      operationId: admin_ai_template_action
+      summary: Duyệt (thay bản đang dùng) hoặc ngừng dùng một mẫu câu
+      parameters:
+      - in: path
+        name: action
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: template_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-ai
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/admin-api/audit-logs:
     get:
       operationId: admin_api_audit_logs_retrieve
@@ -2035,6 +2203,22 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/child/home:
+    get:
+      operationId: child_home_retrieve
+      summary: '"Hôm nay học gì": bài học/trò chơi gợi ý cho bé (S-41)'
+      tags:
+      - child-area
+      security:
+      - childJwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/child/lessons/{lesson_id}:
     get:
       operationId: child_lessons_retrieve
@@ -2314,6 +2498,86 @@ paths:
         description: 'Mặc định: hôm nay'
       tags:
       - progress
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/children/{child_id}/recommendations:
+    get:
+      operationId: children_recommendations_retrieve
+      summary: Đề xuất cho phụ huynh đang hiệu lực, kèm lý do và mức đủ dữ liệu
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - recommendations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/children/{child_id}/recommendations/{rec_id}:
+    patch:
+      operationId: children_recommendations_partial_update
+      summary: Ẩn đề xuất hoặc đánh dấu đã làm (FR-AI-10)
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: rec_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - recommendations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStatusRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/children/{child_id}/recommendations/refresh:
+    post:
+      operationId: children_recommendations_refresh_create
+      summary: Phân tích lại ngay (tối đa 1 lần mỗi 10 phút cho mỗi bé)
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - recommendations
       security:
       - jwtAuth: []
       responses:
@@ -3797,6 +4061,14 @@ components:
       description: |-
         * `completed` - Hoàn thành
         * `abandoned` - Bỏ dở
+    AudienceEnum:
+      enum:
+      - child
+      - parent
+      type: string
+      description: |-
+        * `child` - child
+        * `parent` - parent
     AuthSession:
       type: object
       properties:
@@ -4914,6 +5186,40 @@ components:
           pattern: ^[A-Za-z0-9]{8}$
       required:
       - code
+    KeyEnum:
+      enum:
+      - window_days
+      - half_life_days
+      - min_attempts
+      - min_items
+      - exploring_below
+      - mastery_threshold
+      - mastery_first_try_rate
+      - mastery_min_days
+      - refresh_after_days
+      - recent_exclude_hours
+      - max_per_category
+      - child_count
+      - parent_count
+      - weights
+      - banned_terms
+      type: string
+      description: |-
+        * `window_days` - window_days
+        * `half_life_days` - half_life_days
+        * `min_attempts` - min_attempts
+        * `min_items` - min_items
+        * `exploring_below` - exploring_below
+        * `mastery_threshold` - mastery_threshold
+        * `mastery_first_try_rate` - mastery_first_try_rate
+        * `mastery_min_days` - mastery_min_days
+        * `refresh_after_days` - refresh_after_days
+        * `recent_exclude_hours` - recent_exclude_hours
+        * `max_per_category` - max_per_category
+        * `child_count` - child_count
+        * `parent_count` - parent_count
+        * `weights` - weights
+        * `banned_terms` - banned_terms
     Lesson:
       type: object
       properties:
@@ -5243,6 +5549,7 @@ components:
       - assignment_new
       - teacher_verified
       - teacher_rejected
+      - recommendation_new
       type: string
       description: |-
         * `teacher_invitation` - Lời mời kết nối giáo viên
@@ -5251,6 +5558,7 @@ components:
         * `assignment_new` - Bài được giao mới
         * `teacher_verified` - Tài khoản giáo viên đã được xác minh
         * `teacher_rejected` - Tài khoản giáo viên chưa được xác minh
+        * `recommendation_new` - Có gợi ý học mới cho bé
     NullEnum:
       enum:
       - null
@@ -5838,6 +6146,11 @@ components:
             type: string
             minLength: 1
         translations: {}
+    PatchedStatusRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusStatusEnum'
     PatchedTeacherProfileRequest:
       type: object
       properties:
@@ -5848,6 +6161,13 @@ components:
         province:
           type: string
           maxLength: 60
+    PatchedTemplateTextRequest:
+      type: object
+      properties:
+        template_text:
+          type: string
+          minLength: 1
+          maxLength: 600
     PatchedUserLockRequest:
       type: object
       properties:
@@ -5931,6 +6251,35 @@ components:
       required:
       - url
       - version
+    PreviewRequest:
+      type: object
+      properties:
+        settings:
+          type: object
+          additionalProperties: {}
+        template_id:
+          type: string
+          format: uuid
+    ReasonCodeEnum:
+      enum:
+      - PRACTICE_MORE
+      - KEEP_GOING
+      - LEVEL_UP
+      - REFRESH
+      - GOAL_FOCUS
+      - EXPLORE_NEW
+      - INSUFFICIENT_DATA
+      - AGE_PATH
+      type: string
+      description: |-
+        * `PRACTICE_MORE` - PRACTICE_MORE
+        * `KEEP_GOING` - KEEP_GOING
+        * `LEVEL_UP` - LEVEL_UP
+        * `REFRESH` - REFRESH
+        * `GOAL_FOCUS` - GOAL_FOCUS
+        * `EXPLORE_NEW` - EXPLORE_NEW
+        * `INSUFFICIENT_DATA` - INSUFFICIENT_DATA
+        * `AGE_PATH` - AGE_PATH
     RequestTypeEnum:
       enum:
       - export
@@ -5961,6 +6310,15 @@ components:
         can_assign:
           type: boolean
           default: false
+    SettingRequest:
+      type: object
+      properties:
+        key:
+          $ref: '#/components/schemas/KeyEnum'
+        value: {}
+      required:
+      - key
+      - value
     Skill:
       type: object
       properties:
@@ -6046,6 +6404,14 @@ components:
       - category
       - code
       - name
+    StatusStatusEnum:
+      enum:
+      - dismissed
+      - done
+      type: string
+      description: |-
+        * `dismissed` - dismissed
+        * `done` - done
     TeacherProfile:
       type: object
       properties:
@@ -6132,6 +6498,25 @@ components:
       - privacy_policy_version
       - school_name
       - terms_version
+    TemplateRequest:
+      type: object
+      properties:
+        reason_code:
+          $ref: '#/components/schemas/ReasonCodeEnum'
+        audience:
+          $ref: '#/components/schemas/AudienceEnum'
+        locale:
+          allOf:
+          - $ref: '#/components/schemas/LocaleEnum'
+          default: vi
+        template_text:
+          type: string
+          minLength: 1
+          maxLength: 600
+      required:
+      - audience
+      - reason_code
+      - template_text
     TokenRequest:
       type: object
       properties:

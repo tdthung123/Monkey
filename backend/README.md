@@ -162,6 +162,26 @@ Child token chỉ dùng được ở `/child/*` (API khác trả 403); token ng�
 
 Mọi lỗi theo định dạng `{"error": {"code","message","details","request_id"}}`. Truy cập đối tượng của người khác trả **404** (có test IDOR).
 
+### Sprint 7 – AI gợi ý theo luật
+
+Bộ máy `backend/ai_engine/` là Python thuần (không phụ thuộc Django), gồm: `analyzer` (độ chính xác có trọng số theo thời gian, tỷ lệ đúng ngay lần đầu, số ngày luyện, xu hướng, mức dữ liệu ít/vừa đủ/nhiều), `rules` (lý do `PRACTICE_MORE`, `KEEP_GOING`, `LEVEL_UP`, `REFRESH`, `GOAL_FOCUS`, `EXPLORE_NEW`, `INSUFFICIENT_DATA`, `AGE_PATH`), `recommendation` (chọn và xếp hạng, tối đa 2 gợi ý mỗi lĩnh vực, bỏ bài vừa học trong 24 giờ và bài phụ huynh đã ẩn/đã làm), `explanation` (mẫu câu có biến), `safety` (từ cấm, số liệu trong câu phải khớp dữ liệu). Bộ 8 kịch bản cố định ở `ai_engine/scenarios.py`.
+
+| Phương thức | Đường dẫn | Ai dùng |
+|---|---|---|
+| GET | `/api/v1/children/{id}/recommendations` | Phụ huynh: gợi ý đang dùng (tự phân tích nếu chưa có), lý do, dữ liệu dùng để gợi ý, giới hạn |
+| PATCH | `/api/v1/children/{id}/recommendations/{rec_id}` | Phụ huynh: `{"status": "done" \| "dismissed"}` |
+| POST | `/api/v1/children/{id}/recommendations/refresh` | Phụ huynh: phân tích lại (tối đa 1 lần / 10 phút / trẻ, quá thì 429) |
+| GET | `/api/v1/child/home` | Bé: 3 thẻ "Hôm nay học gì" |
+| GET, POST | `/api/v1/admin-api/ai/templates` | Soạn/duyệt nội dung: xem; soạn nội dung: tạo phiên bản nháp |
+| PATCH, DELETE | `/api/v1/admin-api/ai/templates/{id}` | Soạn nội dung: sửa/xóa bản nháp |
+| POST | `/api/v1/admin-api/ai/templates/{id}/approve\|retire` | Người duyệt: duyệt (bản cũ tự ngừng dùng) hoặc ngừng dùng |
+| GET, POST | `/api/v1/admin-api/ai/settings` | Admin cấp cao: xem/lưu ngưỡng, trọng số, từ cấm (mỗi lần lưu là một phiên bản mới, có nhật ký) |
+| POST | `/api/v1/admin-api/ai/preview` | Admin cấp cao: chạy 8 kịch bản với giá trị/mẫu câu đang thử, không ghi CSDL |
+
+Khi nào phân tích: sau mỗi lượt học hoàn thành (Celery, sau commit), lúc 02:00 hằng đêm cho mọi trẻ, khi phụ huynh bấm "Phân tích lại", và ngay khi phụ huynh bật đồng ý `ai_analysis`. Chưa có đồng ý `ai_analysis` thì chỉ gợi ý theo độ tuổi (`AGE_PATH`) và không đọc lịch sử học quá 24 giờ. Rút đồng ý thì xóa ngay gợi ý của trẻ. Gợi ý hết hạn sau 48 giờ; bản ghi cũ hơn 90 ngày bị xóa trong job hằng đêm.
+
+Chạy riêng bộ kịch bản AI: `pytest ai_engine -q`.
+
 ## 6. Cấu trúc
 
 ```
@@ -204,7 +224,6 @@ Business logic nằm trong `services/`; view chỉ kiểm tra đầu vào và g�
 | Media tải lên trực tiếp `POST /admin-api/media` (multipart) thay cho presigned URL (#92–93) | File nhỏ (ảnh ≤ 5 MB, âm thanh ≤ 2 MB), và máy chủ vẫn phải đọc byte để kiểm tra định dạng thật và làm sạch SVG. Dùng presigned URL thì phải tải lại file để kiểm tra, nên phức tạp hơn mà không an toàn hơn |
 | Sửa nội dung đã xuất bản: chuyển về "nháp", `version + 1`, ẩn khỏi khu vực trẻ đến khi duyệt lại | ERD chỉ có cột `version`, không có bảng phiên bản. BR-08 (bản cũ vẫn hiển thị trong lúc chờ duyệt) cần bảng phiên bản riêng, sẽ đề xuất ở sprint sau nếu cần |
 | Nhóm quyền admin dùng Django `auth_group` | Đã có sẵn trong Django; không thêm bảng |
-| Mục 95–97 (mẫu câu AI, cài đặt AI, chạy thử) chưa làm | Các bảng `ai_*` thuộc Sprint 7 (AI engine) theo kế hoạch MVP |
 | `POST /auth/refresh` trả 409 (`reason=child_mode_active`) khi phiên đăng nhập đang mở chế độ trẻ (Sprint 4) | Không đổi CSDL (đánh dấu trong Redis, hết hạn cùng child token). Nếu không có, bé tải lại trang hoặc mở tab mới là lấy lại được token phụ huynh mà không cần PIN. Chỉ cổng PIN (`/auth/parent-gate`) mới trả lại token phụ huynh |
 | Câu hỏi trong màn chơi có thể có `prompt_text` (≤120 ký tự) và `prompt_audio_id` (Sprint 5) | Không đổi CSDL (nằm trong JSON `config` của màn chơi, được kiểm tra khi lưu, không ảnh hưởng chấm điểm). Cần để mỗi câu trong trò chơi được đọc to riêng, ví dụ "Hình tròn ở đâu?" |
 | Thẻ bài/trò chơi trong khu vực trẻ có `completed`, màn chơi có `completed`, `/child/me` có `minutes_today` (Sprint 5) | Không đổi CSDL (tính từ `LearningResult`). Cần cho ngôi sao "đã xong" (S-43/S-45) và màn nghỉ khi đủ giới hạn phút mỗi ngày (S-49) |
@@ -215,6 +234,15 @@ Business logic nằm trong `services/`; view chỉ kiểm tra đầu vào và g�
 | `GET /admin-api/users` thêm bộ lọc `verification=pending\|verified\|rejected`, mỗi người dùng có thêm `teacher` (trường, tỉnh) (Sprint 6) | Không đổi CSDL. Cần cho hàng chờ xác minh giáo viên |
 | Tải lên media trùng nội dung (cùng SHA-256) trả `200` kèm `reused: true` và tệp sẵn có; tải mới trả `201` kèm `reused: false` (Sprint 6) | Không đổi CSDL. Trước đây trả `201` như tạo mới nhưng mô tả mới bị bỏ qua, dễ gây hiểu nhầm |
 | Lỗi quá giới hạn tần suất (429) có thông điệp tiếng Việt và `details.retry_after_seconds` (Sprint 6) | Không đổi CSDL. Để màn đăng nhập báo đúng số giây phải chờ |
+| Thêm lý do `AGE_PATH` (Sprint 7) | Không đổi CSDL. Khi phụ huynh chưa bật phân tích AI vẫn cần gợi ý theo độ tuổi, và lời giải thích phải nói rõ là theo độ tuổi chứ không phải theo kết quả học |
+| `ai_recommendations` thêm `status_changed_at`; `ai_explanation_templates` thêm `created_by`, `approved_at` (Sprint 7) | Biết lúc phụ huynh ẩn/đánh dấu đã làm; mẫu câu cần biết ai soạn để người duyệt phải khác người soạn, và lúc duyệt để ghi nhật ký |
+| Ngưỡng tiến độ (`PROGRESS_RULES` trong settings) chuyển sang bảng `ai_rule_settings` (Sprint 7) | Không thêm bảng ngoài thiết kế. Để mức "Đang làm quen / Tiến bộ / Thành thạo" ở trang tiến độ và AI dùng cùng một ngưỡng, admin đổi một chỗ là áp dụng cả hai |
+| Loại thông báo mới `recommendation_new` (Sprint 7) | Báo phụ huynh khi gợi ý hàng đầu thay đổi, tối đa 1 lần / 24 giờ, chỉ khi đã bật AI |
+| `GET /child/home` chỉ trả `today` và `media` (Sprint 7) | Chủ đề và bài cô giao đã có API riêng từ Sprint 5, không lặp lại |
+| Rút đồng ý `ai_analysis` thì xóa gợi ý của trẻ (Sprint 7) | Không còn cơ sở xử lý; giữ lại sẽ trái mục đích đồng ý |
+| 16 mẫu câu tiếng Việt v1 được nạp ở trạng thái "đã duyệt" bằng migration (Sprint 7) | Để hệ thống chạy được ngay. **Cần chuyên gia giáo dục mầm non rà soát trước khi ra mắt**; sửa thì tạo phiên bản mới và duyệt trong màn "Cấu hình AI" |
+| Hoạt động tại nhà không tính vào giới hạn 2 gợi ý mỗi lĩnh vực, nhưng tối đa 2 hoạt động tại nhà (Sprint 7) | Nếu tính chung, bé đang gặp khó ở một lĩnh vực sẽ không bao giờ nhận được hoạt động tại nhà cho lĩnh vực đó |
+| Ô "Bài tiếp theo" sau mỗi lượt học vẫn dùng gợi ý đơn giản của Sprint 3 (Sprint 7) | Cần trả lời ngay trong request; danh sách đầy đủ có ở "Hôm nay học gì" |
 | Thêm `jsonschema` vào requirements | Thiết kế yêu cầu validate cấu hình theo JSON Schema |
 
 ## 8. Lưu ý triển khai

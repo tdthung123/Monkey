@@ -1,5 +1,5 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { Baby, ChartLine, Mail, Sparkles, Users } from 'lucide-react';
+import { Baby, ChartLine, Mail, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -16,6 +16,7 @@ import {
 } from '@/design-system';
 import { useCurrentUser } from '@/features/auth/auth-context';
 import { useOnboarding } from '@/features/parent/onboarding';
+import { TopRecommendation } from '@/features/parent/Recommendations';
 import { daysAgo, minutesOf } from '@/lib/format';
 import { Avatar } from '@/lib/visuals';
 import { parentApi, progressApi } from '@/services/api/endpoints';
@@ -141,10 +142,7 @@ export function ParentHomePage() {
                       </>
                     )}
                   </div>
-                  <p className="flex items-start gap-2 rounded-adult bg-lavender/40 p-3 text-sm text-ink-soft">
-                    <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
-                    {t('parent.aiComing')}
-                  </p>
+                  <TopRecommendation childId={child.id} />
                   <div className="mt-auto flex flex-wrap gap-2">
                     <ButtonLink
                       to={`/phu-huynh/tre/${child.id}`}
