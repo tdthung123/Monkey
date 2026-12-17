@@ -4,6 +4,8 @@ Django 5.2 LTS, Django REST Framework, SimpleJWT, drf-spectacular, PostgreSQL 17
 
 ## 1. Chạy bằng Docker Compose (khuyến nghị)
 
+Windows: xem hướng dẫn từng bước ở [docs/huong-dan-chay-tren-windows.md](../docs/huong-dan-chay-tren-windows.md) (có script `infra/setup-windows.ps1` tự tạo `backend/.env`).
+
 ```bash
 cp backend/.env.example backend/.env
 # Điền 3 giá trị bí mật (mỗi lần chạy lệnh sinh một chuỗi khác nhau):
@@ -21,7 +23,7 @@ docker compose -f infra/docker-compose.yml up --build
 | OpenAPI | http://localhost:8000/api/v1/schema/ |
 | Health | http://localhost:8000/health/live, `/health/ready` |
 | Mailpit (xem email xác minh, đặt lại mật khẩu) | http://localhost:8025 |
-| MinIO (lưu ảnh/âm thanh, tệp xuất dữ liệu) | http://localhost:9001 (aikids-dev / aikids-dev-secret, chỉ dùng ở máy dev) |
+| Ảnh/âm thanh đã tải lên | Lưu trong `backend/media`, xem qua http://localhost:5173/media/… (không dùng MinIO ở máy dev nữa) |
 | Django admin | http://localhost:8000/django-admin/ |
 
 Tạo tài khoản admin: `docker compose -f infra/docker-compose.yml exec backend python manage.py createsuperuser`

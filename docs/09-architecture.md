@@ -208,7 +208,7 @@ Mã lỗi: `validation_error` (400), `not_authenticated` (401), `permission_deni
 ## 9.8. Môi trường & triển khai
 | Môi trường | Mục đích | Dữ liệu |
 |---|---|---|
-| local | Docker Compose: postgres, redis, backend, worker, frontend, minio, mailpit | Demo (`is_demo=true`) |
+| local | Docker Compose: postgres, redis, backend, worker, beat, frontend, mailpit; media lưu trên đĩa (`backend/media`). Ảnh Docker của MinIO đã bị gỡ khỏi Docker Hub (2025) nên không dùng ở máy dev nữa; staging/production vẫn dùng lưu trữ tương thích S3 | Demo (`is_demo=true`) |
 | staging | Giống production, domain phụ, chặn index tìm kiếm | Demo + nội dung thật chờ duyệt |
 | production | Công khai | Chỉ dữ liệu thật; lệnh seed demo bị chặn |
 

@@ -13,19 +13,14 @@ x-backend: &backend
     REDIS_URL: redis://redis:6379/0
     EMAIL_HOST: mailpit
     EMAIL_PORT: "1025"
-    # Object storage (MinIO locally, S3-compatible storage in production)
-    USE_S3: "true"
-    S3_BUCKET: aikids
-    S3_ENDPOINT_URL: http://minio:9000
-    S3_REGION: us-east-1
-    S3_ACCESS_KEY: aikids-dev       # local development only
-    S3_SECRET_KEY: aikids-dev-secret
-    MEDIA_PUBLIC_BASE_URL: http://localhost:9000/aikids
+    # Uploaded media is stored on the local disk (backend/media) and served by Django in
+    # development; Vite proxies /media, so phones on the same Wi-Fi see it too.
+    # Production uses S3-compatible storage (USE_S3=true, see backend/.env.example).
+    # MinIO is no longer used here: its images were withdrawn from Docker Hub.
+    USE_S3: "false"
   volumes:
     - ../backend:/app
   depends_on:
-    minio-init:
-      condition: service_completed_successfully
     db:
       condition: service_healthy
     redis:
@@ -53,32 +48,6 @@ services:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       retries: 10
-
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: aikids-dev
-      MINIO_ROOT_PASSWORD: aikids-dev-secret
-    ports: ["9000:9000", "9001:9001"]   # console: http://localhost:9001
-    volumes:
-      - miniodata:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      retries: 10
-
-  # Creates the bucket; only children's content (content/*) is publicly readable,
-  # data exports (private/*) are not.
-  minio-init:
-    image: minio/mc:latest
-    depends_on:
-      minio:
-        condition: service_healthy
-    entrypoint: >
-      sh -c "mc alias set local http://minio:9000 aikids-dev aikids-dev-secret &&
-             mc mb --ignore-existing local/aikids &&
-             mc anonymous set download local/aikids/content"
 
   mailpit:
     image: axllent/mailpit:latest
@@ -112,4 +81,3 @@ services:
 volumes:
   frontend_node_modules:
   pgdata:
-  miniodata:

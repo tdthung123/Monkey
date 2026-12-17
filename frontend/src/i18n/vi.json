@@ -188,7 +188,7 @@
     "greeting": "Xin chào, {{name}}",
     "overviewDescription": "Hồ sơ các bé trong gia đình.",
     "noChildrenTitle": "Chưa có hồ sơ bé nào",
-    "noChildrenDescription": "Màn hình tạo hồ sơ bé (biệt danh, nhóm tuổi, avatar) và đặt mã PIN phụ huynh sẽ có ở bản cập nhật tiếp theo.",
+    "noChildrenDescription": "Tạo hồ sơ đầu tiên cho bé (biệt danh, nhóm tuổi, avatar) để bé bắt đầu học.",
     "paused": "Đang tạm ẩn",
     "aiComing": "Gợi ý học tiếp dành riêng cho bé (kèm lý do) sẽ có ở bản cập nhật tới.",
     "areasPlayed": "Đã học: {{areas}}",

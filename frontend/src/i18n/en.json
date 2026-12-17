@@ -190,7 +190,7 @@
     "greeting": "Hello, {{name}}",
     "overviewDescription": "Your children's profiles.",
     "noChildrenTitle": "No child profile yet",
-    "noChildrenDescription": "Creating a child profile (nickname, age group, avatar) and setting the parent PIN arrive in the next update.",
+    "noChildrenDescription": "Create your child's first profile (nickname, age group, avatar) so they can start learning.",
     "paused": "Paused",
     "aiComing": "Personal next-step suggestions (with reasons) are coming in the next update.",
     "areasPlayed": "Learned: {{areas}}",
