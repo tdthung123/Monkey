@@ -81,6 +81,13 @@ class ChildAttemptView(ChildAreaView):
         serializer.is_valid(raise_exception=True)
         child = request.user.child
         result, created = services.record_attempt(child, serializer.validated_data)
+        if created and result.status == "completed":
+            # FR-AI-07: re-analyse after each completed attempt, outside the request.
+            from django.db import transaction
+
+            from apps.recommendations.tasks import analyze_child
+
+            transaction.on_commit(lambda: analyze_child.delay(str(child.pk)))
         sticker = services.sticker_for(result)
         participation_only = not any(i.get("assessable", True) for i in result.item_details)
         body = {

@@ -15,6 +15,7 @@ export const childKeys = {
   emotions: ['child', 'emotions'] as const,
   achievements: ['child', 'achievements'] as const,
   assignments: ['child', 'assignments'] as const,
+  home: ['child', 'home'] as const,
 };
 
 /** The child id of the open child session; the child area is only rendered in that state. */

@@ -6,8 +6,8 @@ import { BigTile } from '@/features/child/ChildUi';
 import { childKeys } from '@/features/child/child-hooks';
 import { childApi } from '@/services/api/endpoints';
 
-/** S-41: few, big choices. "Bài cô giao" only shows when a teacher assigned something.
- * "Hôm nay học gì" needs the recommendation engine (Sprint 7). */
+/** S-41: few, big choices. "Hôm nay học gì" opens the AI suggestions; "Bài cô giao" only
+ * shows when a teacher assigned something. */
 export function ChildHomePage() {
   const { t } = useTranslation();
   const { state } = useAuth();
@@ -21,6 +21,7 @@ export function ChildHomePage() {
         {t('child.hello', { name })}
       </h1>
       <nav aria-label={t('child.menu')} className="grid gap-4 sm:grid-cols-2">
+        <BigTile to="/be/hom-nay" emoji="🌟" label={t('child.today')} className="bg-mint" />
         <BigTile to="/be/chu-de" emoji="🧩" label={t('child.chooseTopic')} className="bg-sky" />
         {hasAssignments && (
           <BigTile

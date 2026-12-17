@@ -12,6 +12,7 @@ class NotificationKind(models.TextChoices):
     ASSIGNMENT_NEW = "assignment_new", "Bài được giao mới"
     TEACHER_VERIFIED = "teacher_verified", "Tài khoản giáo viên đã được xác minh"
     TEACHER_REJECTED = "teacher_rejected", "Tài khoản giáo viên chưa được xác minh"
+    RECOMMENDATION_NEW = "recommendation_new", "Có gợi ý học mới cho bé"
 
 
 class Notification(UUIDModel):

@@ -5,7 +5,7 @@ addopts = "-q --strict-markers"
 filterwarnings = ["error::RuntimeWarning"]
 
 [tool.coverage.run]
-source = ["apps", "config"]
+source = ["apps", "ai_engine", "config"]
 omit = ["*/migrations/*", "*/tests/*", "config/asgi.py", "config/wsgi.py"]
 
 [tool.ruff]

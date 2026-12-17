@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   Baby,
   BarChart3,
+  BrainCircuit,
   Bell,
   BookOpen,
   ClipboardCheck,
@@ -99,6 +100,7 @@ export function AdminLayout() {
     },
     content && { to: '/quan-tri/cam-xuc', label: t('adminNav.emotions'), icon: Smile },
     content && { to: '/quan-tri/media', label: t('adminNav.media'), icon: ImageIcon },
+    content && { to: '/quan-tri/cau-hinh-ai', label: t('adminNav.ai'), icon: BrainCircuit },
     isSuper && {
       to: '/quan-tri/yeu-cau-du-lieu',
       label: t('adminNav.dataRequests'),

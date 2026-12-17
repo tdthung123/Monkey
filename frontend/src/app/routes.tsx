@@ -158,6 +158,13 @@ export const routes: RouteObject[] = [
                 ),
               },
               {
+                path: 'tre/:childId/goi-y',
+                lazy: page(
+                  () => import('@/pages/parent/RecommendationsPage'),
+                  (m) => m.RecommendationsPage,
+                ),
+              },
+              {
                 path: 'tre/:childId/sua',
                 lazy: page(
                   () => import('@/pages/parent/ChildEditPages'),
@@ -451,6 +458,13 @@ export const routes: RouteObject[] = [
                 ),
               },
               {
+                path: 'cau-hinh-ai',
+                lazy: page(
+                  () => import('@/pages/admin/AdminAiPage'),
+                  (m) => m.AdminAiPage,
+                ),
+              },
+              {
                 path: 'yeu-cau-du-lieu',
                 lazy: page(
                   () => import('@/pages/admin/AdminOpsPages'),
@@ -546,6 +560,13 @@ export const routes: RouteObject[] = [
                 lazy: page(
                   () => import('@/pages/child/AssignmentsPage'),
                   (m) => m.AssignmentsPage,
+                ),
+              },
+              {
+                path: 'hom-nay',
+                lazy: page(
+                  () => import('@/pages/child/TodayPage'),
+                  (m) => m.TodayPage,
                 ),
               },
             ],

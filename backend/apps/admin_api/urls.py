@@ -1,5 +1,7 @@
 from django.urls import path
 
+from apps.recommendations import admin_views as ai
+
 from . import views as v
 
 urlpatterns = [
@@ -60,6 +62,19 @@ urlpatterns = [
         v.HomeActivityDetailView.as_view(),
         name="admin-home-activity",
     ),
+    path("ai/templates", ai.TemplateListView.as_view(), name="admin-ai-templates"),
+    path(
+        "ai/templates/<uuid:template_id>",
+        ai.TemplateDetailView.as_view(),
+        name="admin-ai-template",
+    ),
+    path(
+        "ai/templates/<uuid:template_id>/<slug:action>",
+        ai.TemplateActionView.as_view(),
+        name="admin-ai-template-action",
+    ),
+    path("ai/settings", ai.SettingsView.as_view(), name="admin-ai-settings"),
+    path("ai/preview", ai.PreviewView.as_view(), name="admin-ai-preview"),
     path(
         "<slug:kind>/<uuid:object_id>/<slug:action>",
         v.WorkflowView.as_view(),

@@ -65,6 +65,14 @@ import type {
   TeacherProfile,
   TokenResponse,
   User,
+  AIAudience,
+  AIPreview,
+  AISetting,
+  AITemplate,
+  AITemplateList,
+  ChildHome,
+  ReasonCode,
+  RecommendationList,
 } from './types';
 
 const data = <T>(promise: Promise<{ data: T }>) => promise.then((response) => response.data);
@@ -286,6 +294,22 @@ export type ContentKind = 'lessons' | 'games' | 'home-activities';
 export type WorkflowAction = 'submit-review' | 'approve' | 'reject' | 'archive';
 
 export const adminApi = {
+  aiTemplates: () => data(api.get<AITemplateList>(`${A}/ai/templates`)),
+  createAiTemplate: (payload: {
+    reason_code: ReasonCode;
+    audience: AIAudience;
+    template_text: string;
+  }) => data(api.post<AITemplate>(`${A}/ai/templates`, payload)),
+  updateAiTemplate: (templateId: string, template_text: string) =>
+    data(api.patch<AITemplate>(`${A}/ai/templates/${id(templateId)}`, { template_text })),
+  deleteAiTemplate: (templateId: string) => api.delete(`${A}/ai/templates/${id(templateId)}`),
+  aiTemplateAction: (templateId: string, action: 'approve' | 'retire') =>
+    data(api.post<AITemplate>(`${A}/ai/templates/${id(templateId)}/${action}`)),
+  aiSettings: () => data(api.get<{ results: AISetting[] }>(`${A}/ai/settings`)),
+  setAiSetting: (key: string, value: unknown) =>
+    data(api.post<{ results: AISetting[] }>(`${A}/ai/settings`, { key, value })),
+  aiPreview: (payload: { settings?: Record<string, unknown>; template_id?: string } = {}) =>
+    data(api.post<AIPreview>(`${A}/ai/preview`, payload)),
   dashboard: () => data(api.get<AdminDashboard>(`${A}/dashboard`)),
   users: (params: Query) => data(api.get<Page<AdminUser>>(`${A}/users`, { params })),
   user: (userId: string) => data(api.get<AdminUser>(`${A}/users/${id(userId)}`)),
@@ -395,4 +419,19 @@ export const childApi = {
   emotions: () => data(api.get<EmotionsResponse>('/child/emotions')),
   achievements: () => data(api.get<Achievements>('/child/achievements')),
   assignments: () => data(api.get<Assignment[]>('/child/assignments')),
+  home: () => data(api.get<ChildHome>('/child/home')),
+};
+
+export const recommendationApi = {
+  list: (childId: string) =>
+    data(api.get<RecommendationList>(`/children/${id(childId)}/recommendations`)),
+  setStatus: (childId: string, recId: string, status: 'dismissed' | 'done') =>
+    data(
+      api.patch<{ id: string; status: string }>(
+        `/children/${id(childId)}/recommendations/${id(recId)}`,
+        { status },
+      ),
+    ),
+  refresh: (childId: string) =>
+    data(api.post<RecommendationList>(`/children/${id(childId)}/recommendations/refresh`)),
 };

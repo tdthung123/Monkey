@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "apps.notifications",
     "apps.classrooms",
     "apps.admin_api",
+    "apps.recommendations",
 ]
 
 MIDDLEWARE = [
@@ -338,6 +339,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "classrooms.expire_invitations",
         "schedule": crontab(hour=0, minute=15),
     },
+    "analyze-recommendations": {
+        "task": "recommendations.analyze_all",
+        "schedule": crontab(hour=2, minute=0),
+    },
     "purge-read-notifications": {
         "task": "notifications.purge_read",
         "schedule": crontab(hour=3, minute=30),
@@ -393,18 +398,10 @@ MEDIA_PUBLIC_BASE_URL = env("MEDIA_PUBLIC_BASE_URL", default="")
 # Children
 CHILD_TOKEN_HOURS = 4
 
-# Progress (doc 09, 9.6). Defaults; the AI settings table (Sprint 7) will version them.
+# Progress (doc 09, 9.6).
 GAME_SESSION_STALE_HOURS = 2
-PROGRESS_RULES = {
-    "window_days": 30,
-    "half_life_days": 14,
-    "min_attempts": 3,
-    "min_items": 10,
-    "exploring_below": 0.6,
-    "mastery_threshold": 0.85,
-    "mastery_first_try_rate": 0.75,
-    "mastery_min_days": 2,
-}
+# Skill-level thresholds and AI rule settings live in the database (ai_rule_settings,
+# admin screen "Cấu hình AI"); defaults are in ai_engine/settings.py.
 MAX_CHILDREN_PER_PARENT = env.int("MAX_CHILDREN_PER_PARENT", default=6)
 CHILD_DELETE_GRACE_DAYS = 30
 PARENT_PIN_MAX_FAILURES = 5
