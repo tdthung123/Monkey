@@ -21,9 +21,16 @@ docker compose -f infra/docker-compose.yml up --build
 | OpenAPI | http://localhost:8000/api/v1/schema/ |
 | Health | http://localhost:8000/health/live, `/health/ready` |
 | Mailpit (xem email xác minh, đặt lại mật khẩu) | http://localhost:8025 |
+| MinIO (lưu ảnh/âm thanh, tệp xuất dữ liệu) | http://localhost:9001 (aikids-dev / aikids-dev-secret, chỉ dùng ở máy dev) |
 | Django admin | http://localhost:8000/django-admin/ |
 
 Tạo tài khoản admin: `docker compose -f infra/docker-compose.yml exec backend python manage.py createsuperuser`
+
+Nạp **dữ liệu demo** (mọi bản ghi có `is_demo=true`, lệnh bị chặn khi `ENVIRONMENT=production`):
+`docker compose -f infra/docker-compose.yml exec backend python manage.py seed_demo_content`
+
+Nhập ảnh/âm thanh thật vào thư viện media (kiểm tra định dạng thật, dung lượng, SVG an toàn; bắt buộc ghi nguồn/giấy phép):
+`python manage.py import_media duong-dan/*.webp --kind image --license "Nguồn / giấy phép"`
 
 ## 2. Chạy không dùng Docker
 
@@ -47,7 +54,7 @@ Không muốn chạy Celery khi dev: đặt `CELERY_TASK_ALWAYS_EAGER=true` và 
 ```bash
 cd backend
 export DATABASE_URL=postgres://aikids:aikids@localhost:5432/aikids   # user cần quyền tạo DB test
-pytest --cov                    # 107 test, độ phủ ~93%
+pytest --cov                    # 211 test, độ phủ ~94%
 ruff check . && ruff format --check .
 DJANGO_SETTINGS_MODULE=config.settings.test python manage.py spectacular --validate --fail-on-warn --file ../docs/api/openapi.yaml
 ```
@@ -69,7 +76,9 @@ curl -H "Authorization: Bearer <access>" $API/me
 curl -b jar -c jar -X POST $API/auth/refresh -H 'X-Requested-With: XMLHttpRequest'
 ```
 
-## 5. API đã có (Sprint 1)
+## 5. API đã có
+
+### Sprint 1 – Tài khoản, xác thực, quyền riêng tư
 
 | Endpoint | Quyền | Ghi chú |
 |---|---|---|
@@ -88,6 +97,26 @@ curl -b jar -c jar -X POST $API/auth/refresh -H 'X-Requested-With: XMLHttpReques
 | `GET /legal/policies/current` | Công khai | Phiên bản Điều khoản / Chính sách |
 | `GET/PATCH /teacher/profile` | Giáo viên | Đổi trường khi đã xác minh ⇒ chờ xác minh lại |
 
+### Sprint 2 – Hồ sơ trẻ, chế độ trẻ, nội dung
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET/POST /children` | Phụ huynh | Tạo cần email đã xác minh + đồng ý `child_data_processing`; tối đa 6 hồ sơ; biệt danh + tháng-năm sinh **hoặc** nhóm tuổi; avatar có sẵn |
+| `GET/PATCH/DELETE /children/{id}` | Phụ huynh | DELETE mặc định xóa mềm (khôi phục 30 ngày), `?permanent=true` xóa ngay |
+| `POST /children/{id}/restore`, `PUT /children/{id}/goals` | Phụ huynh | Khôi phục; lĩnh vực ưu tiên |
+| `GET /avatars` | Đăng nhập | 12 avatar có sẵn (không tải ảnh thật) |
+| `POST /child-sessions` | Phụ huynh | Mở chế độ trẻ, trả child token 4 giờ; cần đã đặt PIN |
+| `POST /auth/parent-gate` | Cookie + PIN | Thoát chế độ trẻ; sai 5 lần khóa 5 phút; mọi child token cũ mất hiệu lực |
+| `GET /child/me`, `/child/categories`, `/child/categories/{code}/items` | Child token | Chỉ nội dung đã xuất bản, đúng nhóm tuổi (±1 nhóm nếu phụ huynh bật) |
+| `GET /child/lessons/{id}`, `/child/games/{id}` | Child token | Hoạt động/cấp độ kèm đáp án (phản hồi tức thì) và bản đồ media để tải trước |
+| `GET /child/emotions` | Child token | 6 cảm xúc, hoạt động phù hợp tuổi, kèm thông báo "không dùng để chẩn đoán" |
+| `GET /home-activities`, `/home-activities/{id}` | Phụ huynh, giáo viên | Lọc `skill`, `category`, `age_group`, `search` |
+| `GET /public/categories`, `/public/stats` | Công khai | Số liệu không tính dữ liệu demo |
+
+Child token chỉ dùng được ở `/child/*` (API khác trả 403); token người lớn không vào được `/child/*`. Child token mất hiệu lực ngay khi phụ huynh đăng xuất, hồ sơ bị tạm ẩn/xóa, hoặc rút đồng ý xử lý dữ liệu trẻ.
+
+**Nội dung học:** 8 kiểu tương tác (`choose_correct`, `listen_choose`, `drag_match`, `counting`, `sorting`, `memory_flip`, `spot_difference`, `jigsaw`), cấu hình kiểm tra bằng JSON Schema + quy tắc chéo (`apps/learning/interactions.py`). 10 loại trò chơi dùng lại các kiểu này. Quy trình duyệt: nháp → chờ duyệt → xuất bản → lưu trữ, người duyệt phải khác người soạn; trước Sprint 3 (Admin API) thao tác trong Django admin bằng các action "Gửi duyệt", "Duyệt và xuất bản".
+
 Mọi lỗi theo định dạng `{"error": {"code","message","details","request_id"}}`. Truy cập đối tượng của người khác trả **404** (có test IDOR).
 
 ## 6. Cấu trúc
@@ -98,6 +127,10 @@ backend/
 ├── apps/core/        # lỗi thống nhất, request id, log JSON, audit log, phân trang, quyền theo vai trò, health
 ├── apps/accounts/    # models, services/ (auth, sessions, consents, data_requests), serializers, views mỏng, tests
 ├── apps/teachers/    # teacher_profiles
+├── apps/children/    # child_profiles, mục tiêu, chế độ trẻ (child token, cổng PIN)
+├── apps/learning/    # lĩnh vực, kỹ năng, media, bài học, 8 kiểu tương tác, hoạt động tại nhà, quy trình duyệt
+├── apps/games/       # games, game_levels
+├── apps/emotions/    # emotions, emotion_activities
 └── templates/emails/ # email tiếng Việt (HTML + text)
 ```
 
@@ -114,7 +147,12 @@ Business logic nằm trong `services/`; view chỉ kiểm tra đầu vào và g�
 | `parent_consents` lưu cả đồng ý Điều khoản/Chính sách của giáo viên | Mọi tài khoản đều phải đồng ý Điều khoản; tên cột `parent_id` giữ nguyên theo thiết kế |
 | `data_requests` thêm `cancelled_at`, `result_expires_at`, `failure_reason` | Theo dõi hủy trong ân hạn, hạn tải file, lỗi xử lý |
 | `child_id` của `parent_consents` và `data_requests` thêm ở Sprint 2 | Bảng `child_profiles` thuộc app `children` (Sprint 2) |
-| Docker Compose chưa có MinIO | Sprint 1 chỉ lưu file xuất dữ liệu trên ổ cục bộ; MinIO + S3 thêm ở Sprint 2 cùng quản lý media (cấu hình S3 đã sẵn qua `USE_S3`) |
+| `child_id` cho `parent_consents` (Sprint 2): chỉ `ai_analysis`, `teacher_sharing` được cấp theo từng trẻ | Các mục đích khác (kể cả `child_data_processing`) áp dụng cho cả tài khoản; ràng buộc duy nhất dùng `NULLS NOT DISTINCT` (PostgreSQL 15+) |
+| `data_requests` chưa có `child_id` | Xóa một trẻ đã có `DELETE /children/{id}`; tệp xuất luôn gồm mọi hồ sơ trẻ của tài khoản. Sẽ thêm nếu cần xuất riêng từng trẻ |
+| `skills`, `media_assets` thêm cột `is_demo` | Dữ liệu demo cần kỹ năng và hình riêng; phải phân biệt được để không lẫn với nội dung thật |
+| `skills` thêm `sort_order`; `emotions` thêm `sort_order`; `ChildLearningGoal` dùng khóa chính kép (child, category) | Thứ tự hiển thị; đúng thiết kế PK `(child_id, category_id)` |
+| Rút đồng ý `child_data_processing` ⇒ mọi hồ sơ trẻ chuyển "tạm ẩn" | Không còn cơ sở xử lý dữ liệu trẻ; mở lại hồ sơ cần đồng ý lại |
+| Thêm `jsonschema` vào requirements | Thiết kế yêu cầu validate cấu hình theo JSON Schema |
 
 ## 8. Lưu ý triển khai
 

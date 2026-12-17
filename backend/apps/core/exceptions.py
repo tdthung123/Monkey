@@ -108,11 +108,15 @@ def api_exception_handler(exc, context):
         details = detail if isinstance(detail, dict) else {"non_field_errors": detail}
     else:
         message = _message_from_detail(detail, _DEFAULT_MESSAGES.get(code, "Lỗi."))
+        reason = getattr(getattr(exc, "detail", None), "code", None)
         if isinstance(exc, exceptions.Throttled) and exc.wait is not None:
             details = {"retry_after_seconds": int(exc.wait)}
         elif isinstance(detail, dict):
             details = {k: v for k, v in detail.items() if k not in ("detail", "messages")}
             details.pop("code", None)
+        if isinstance(reason, str) and reason not in (code, exc.default_code):
+            # Machine-readable sub-reason, e.g. "consent_required", "pin_required".
+            details = {**details, "reason": reason}
 
     response.data = error_body(code, message, details)
     return response

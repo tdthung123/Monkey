@@ -83,3 +83,45 @@ def login_as():
         return client
 
     return _login
+
+
+@pytest.fixture
+def ready_parent(make_user):
+    """Verified parent with child-data consent and a PIN."""
+    from django.contrib.auth.hashers import make_password
+
+    from apps.accounts.services.consents import grant_consent
+
+    user = make_user(email="ready@example.com")
+    grant_consent(user, "child_data_processing", PRIVACY)
+    user.parent_pin_hash = make_password("2580")
+    user.save()
+    return user
+
+
+@pytest.fixture
+def make_child(db):
+    from apps.children.models import ChildProfile
+
+    def _make(parent, **extra):
+        data = {"display_name": "Bin", "age_group": "4-5", "avatar_key": "bear"}
+        data.update(extra)
+        return ChildProfile.objects.create(parent=parent, **data)
+
+    return _make
+
+
+@pytest.fixture
+def child_client(login_as, make_child, ready_parent):
+    """(parent_client, child_client, child) with child mode opened through the API."""
+
+    def _open(child=None):
+        child = child or make_child(ready_parent)
+        parent_client = login_as(ready_parent)
+        response = parent_client.post("/api/v1/child-sessions", {"child_id": str(child.pk)})
+        assert response.status_code == 201, response.content
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION=f"Bearer {response.data['child_token']}")
+        return parent_client, client, child
+
+    return _open

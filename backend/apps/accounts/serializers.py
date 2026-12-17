@@ -154,6 +154,7 @@ class ConsentSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "consent_type",
+            "child_id",
             "consent_type_label",
             "policy_version",
             "status",
@@ -169,6 +170,9 @@ class ConsentSerializer(serializers.ModelSerializer):
 class ConsentGrantSerializer(serializers.Serializer):
     consent_type = serializers.ChoiceField(choices=ConsentType.choices)
     policy_version = serializers.CharField(max_length=20)
+    child_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="Chỉ cho ai_analysis / teacher_sharing"
+    )
 
 
 class PolicyDocumentSerializer(serializers.Serializer):

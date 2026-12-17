@@ -11,8 +11,10 @@ Nền tảng giáo dục miễn phí, không quảng cáo cho trẻ 3–6 tuổi
 
 ## Trạng thái
 
-**Giai đoạn 2 – Sprint 1 (xong):** khởi tạo dự án, cấu hình theo môi trường, PostgreSQL, Redis, Celery, module `core` (lỗi thống nhất, request id, log JSON che dữ liệu nhạy cảm, audit log chỉ thêm, health check), `accounts` (xác thực đầy đủ, phiên đăng nhập, PIN phụ huynh, đồng ý có phiên bản, xuất/xóa dữ liệu), `teachers` (đăng ký giáo viên, hồ sơ). 107 test, độ phủ 93%.
+**Giai đoạn 2 – Sprint 1 (xong):** khởi tạo dự án, cấu hình theo môi trường, PostgreSQL, Redis, Celery, module `core` (lỗi thống nhất, request id, log JSON che dữ liệu nhạy cảm, audit log chỉ thêm, health check), `accounts` (xác thực đầy đủ, phiên đăng nhập, PIN phụ huynh, đồng ý có phiên bản, xuất/xóa dữ liệu), `teachers` (đăng ký giáo viên, hồ sơ). 
 
-**Tiếp theo – Sprint 2:** `children` (hồ sơ trẻ, child session, cổng phụ huynh), `learning`, `games`, `emotions`.
+**Giai đoạn 2 – Sprint 2 (xong):** `children` (hồ sơ trẻ, chế độ trẻ, cổng PIN phụ huynh), `learning` (lĩnh vực, kỹ năng, media, bài học, 8 kiểu tương tác kiểm tra bằng JSON Schema, hoạt động tại nhà, quy trình duyệt), `games`, `emotions`, API khu vực trẻ. Tổng 211 test, độ phủ 94%.
+
+**Tiếp theo – Sprint 3:** `progress` (ghi kết quả idempotent, chấm lại phía server, tiến độ kỹ năng, phiên chơi), `classrooms`/`teachers` (mời, duyệt, thu hồi, giao bài), `notifications`, Admin API.
 
 Hướng dẫn chạy backend: [backend/README.md](backend/README.md).

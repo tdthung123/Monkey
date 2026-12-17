@@ -1,13 +1,24 @@
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from rest_framework.exceptions import PermissionDenied
 from rest_framework_simplejwt.authentication import JWTAuthentication
-from rest_framework_simplejwt.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.exceptions import AuthenticationFailed, InvalidToken
 
 from .models import AuthSession
 from .services.sessions import TOKEN_SCOPE_USER
 
 
 class SessionJWTAuthentication(JWTAuthentication):
+    def get_validated_token(self, raw_token):
+        try:
+            return super().get_validated_token(raw_token)
+        except InvalidToken:
+            from apps.children.auth import is_child_token
+
+            if is_child_token(raw_token):
+                raise PermissionDenied("Chế độ trẻ không truy cập được khu vực này.") from None
+            raise
+
     """Bearer access token bound to a live `auth_sessions` row.
 
     Revoking a session (logout, logout-all, password change/reset, reuse detection)

@@ -445,11 +445,18 @@ class ConsentListCreateView(APIView):
     def post(self, request):
         serializer = s.ConsentGrantSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        child = None
+        child_id = serializer.validated_data.get("child_id")
+        if child_id is not None:
+            from apps.children.selectors import children_of
+
+            child = get_object_or_404(children_of(request.user), pk=child_id)
         consent, created = consent_service.grant_consent(
             request.user,
             serializer.validated_data["consent_type"],
             serializer.validated_data["policy_version"],
             request,
+            child=child,
         )
         return Response(
             s.ConsentSerializer(consent).data,

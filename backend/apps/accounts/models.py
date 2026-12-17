@@ -134,6 +134,8 @@ class ConsentType(models.TextChoices):
 LEGAL_CONSENT_TYPES = {ConsentType.TERMS, ConsentType.PRIVACY_POLICY}
 # Consents only meaningful for parent accounts.
 PARENT_ONLY_CONSENT_TYPES = set(ConsentType.values) - {c.value for c in LEGAL_CONSENT_TYPES}
+# Consents that may be given for one specific child (child_id set) or account-wide.
+CHILD_SCOPED_CONSENT_TYPES = {ConsentType.AI_ANALYSIS, ConsentType.TEACHER_SHARING}
 
 
 class ConsentStatus(models.TextChoices):
@@ -148,10 +150,17 @@ class ParentConsent(UUIDModel):
 
     The FK column keeps the approved name `parent_id`; teachers also store their
     acceptance of the terms/privacy policy here (account-holder consent).
-    `child_id` is added in Sprint 2 together with the `children` app.
+    `child` is NULL for account-wide consents.
     """
 
     parent = models.ForeignKey(User, on_delete=models.CASCADE, related_name="consents")
+    child = models.ForeignKey(
+        "children.ChildProfile",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="consents",
+    )
     consent_type = models.CharField(max_length=40, choices=ConsentType.choices)
     policy_version = models.CharField(max_length=20)
     status = models.CharField(
@@ -176,8 +185,9 @@ class ParentConsent(UUIDModel):
                 name="consent_withdrawn_has_time",
             ),
             models.UniqueConstraint(
-                fields=["parent", "consent_type"],
+                fields=["parent", "child", "consent_type"],
                 condition=Q(status=ConsentStatus.GRANTED),
+                nulls_distinct=False,
                 name="consent_one_active_per_type",
             ),
         ]
