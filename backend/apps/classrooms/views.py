@@ -276,6 +276,7 @@ class TeacherContentListView(TeacherView):
         tags=["teacher"],
         parameters=_CONTENT_FILTERS,
         responses=_ANY,
+        operation_id="teacher_content_list",
         summary="Bài học và trò chơi đã xuất bản để giao cho lớp",
     )
     def get(self, request):
@@ -292,7 +293,10 @@ class TeacherContentListView(TeacherView):
 
 class TeacherContentDetailView(TeacherView):
     @extend_schema(
-        tags=["teacher"], responses=_ANY, summary="Xem trước một bài học / trò chơi trước khi giao"
+        tags=["teacher"],
+        responses=_ANY,
+        operation_id="teacher_content_detail",
+        summary="Xem trước một bài học / trò chơi trước khi giao",
     )
     def get(self, request, kind, content_id):
         if kind not in ("lesson", "game"):

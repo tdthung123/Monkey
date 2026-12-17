@@ -69,7 +69,7 @@ export function AssignmentResultsPage() {
           <p className="mb-3 font-semibold">
             {t('report.completedOf', { done, total: rows.length })}
           </p>
-          <div className="overflow-x-auto rounded-adult border border-line bg-white">
+          <div className="relative overflow-x-auto rounded-adult border border-line bg-white">
             <table className="w-full min-w-[30rem] text-left">
               <thead className="bg-mist text-sm">
                 <tr>

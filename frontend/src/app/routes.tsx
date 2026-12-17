@@ -345,6 +345,139 @@ export const routes: RouteObject[] = [
                   (m) => m.AdminHomePage,
                 ),
               },
+              {
+                path: 'nguoi-dung',
+                lazy: page(
+                  () => import('@/pages/admin/AdminUsersPage'),
+                  (m) => m.AdminUsersPage,
+                ),
+              },
+              {
+                path: 'tre',
+                lazy: page(
+                  () => import('@/pages/admin/AdminChildrenPage'),
+                  (m) => m.AdminChildrenPage,
+                ),
+              },
+              {
+                path: 'duyet',
+                lazy: page(
+                  () => import('@/pages/admin/AdminReviewPage'),
+                  (m) => m.AdminReviewPage,
+                ),
+              },
+              {
+                path: 'linh-vuc',
+                lazy: page(
+                  () => import('@/pages/admin/AdminCatalogPage'),
+                  (m) => m.AdminCatalogPage,
+                ),
+              },
+              {
+                path: 'bai-hoc',
+                lazy: page(
+                  () => import('@/pages/admin/AdminContentListPage'),
+                  (m) => m.AdminLessonsPage,
+                ),
+              },
+              {
+                path: 'bai-hoc/moi',
+                lazy: page(
+                  () => import('@/pages/admin/AdminContentEditPages'),
+                  (m) => m.AdminLessonEditPage,
+                ),
+              },
+              {
+                path: 'bai-hoc/:id',
+                lazy: page(
+                  () => import('@/pages/admin/AdminContentEditPages'),
+                  (m) => m.AdminLessonEditPage,
+                ),
+              },
+              {
+                path: 'tro-choi',
+                lazy: page(
+                  () => import('@/pages/admin/AdminContentListPage'),
+                  (m) => m.AdminGamesPage,
+                ),
+              },
+              {
+                path: 'tro-choi/moi',
+                lazy: page(
+                  () => import('@/pages/admin/AdminContentEditPages'),
+                  (m) => m.AdminGameEditPage,
+                ),
+              },
+              {
+                path: 'tro-choi/:id',
+                lazy: page(
+                  () => import('@/pages/admin/AdminContentEditPages'),
+                  (m) => m.AdminGameEditPage,
+                ),
+              },
+              {
+                path: 'hoat-dong-tai-nha',
+                lazy: page(
+                  () => import('@/pages/admin/AdminContentListPage'),
+                  (m) => m.AdminHomeActivitiesPage,
+                ),
+              },
+              {
+                path: 'hoat-dong-tai-nha/moi',
+                lazy: page(
+                  () => import('@/pages/admin/AdminContentEditPages'),
+                  (m) => m.AdminHomeActivityEditPage,
+                ),
+              },
+              {
+                path: 'hoat-dong-tai-nha/:id',
+                lazy: page(
+                  () => import('@/pages/admin/AdminContentEditPages'),
+                  (m) => m.AdminHomeActivityEditPage,
+                ),
+              },
+              {
+                path: 'cam-xuc',
+                lazy: page(
+                  () => import('@/pages/admin/AdminEmotionsPage'),
+                  (m) => m.AdminEmotionsPage,
+                ),
+              },
+              {
+                path: 'media',
+                lazy: page(
+                  () => import('@/pages/admin/AdminMediaPage'),
+                  (m) => m.AdminMediaPage,
+                ),
+              },
+              {
+                path: 'yeu-cau-du-lieu',
+                lazy: page(
+                  () => import('@/pages/admin/AdminOpsPages'),
+                  (m) => m.AdminDataRequestsPage,
+                ),
+              },
+              {
+                path: 'nhat-ky',
+                lazy: page(
+                  () => import('@/pages/admin/AdminOpsPages'),
+                  (m) => m.AdminAuditPage,
+                ),
+              },
+              {
+                path: 'bao-cao',
+                lazy: page(
+                  () => import('@/pages/admin/AdminOpsPages'),
+                  (m) => m.AdminUsagePage,
+                ),
+              },
+              {
+                path: 'cai-dat',
+                lazy: page(
+                  () => import('@/pages/shared/AccountSettingsPage'),
+                  (m) => m.AccountSettingsPage,
+                ),
+              },
             ],
           },
         ],

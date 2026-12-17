@@ -65,7 +65,7 @@ export function ReportTab({ classroomId }: { classroomId: string }) {
         {!hasWeekly ? (
           <EmptyState title={t('report.noWeeklyTitle')} description={t('report.noWeekly')} />
         ) : (
-          <Card className="p-3 sm:p-4">
+          <Card className="relative p-3 sm:p-4">
             <figure>
               <figcaption className="mb-2 text-sm text-ink-soft">
                 {t('report.weeklyCaption')}
@@ -100,25 +100,27 @@ export function ReportTab({ classroomId }: { classroomId: string }) {
                 </ResponsiveContainer>
               </div>
             </figure>
-            <table className="sr-only">
-              <caption>{t('report.weeklyTitle')}</caption>
-              <thead>
-                <tr>
-                  <th>{t('report.week')}</th>
-                  <th>{t('report.activeChildren')}</th>
-                  <th>{t('report.results')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {weekly.map((w) => (
-                  <tr key={w.label}>
-                    <td>{w.label}</td>
-                    <td>{w.children}</td>
-                    <td>{w.results}</td>
+            <div className="sr-only">
+              <table>
+                <caption>{t('report.weeklyTitle')}</caption>
+                <thead>
+                  <tr>
+                    <th>{t('report.week')}</th>
+                    <th>{t('report.activeChildren')}</th>
+                    <th>{t('report.results')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {weekly.map((w) => (
+                    <tr key={w.label}>
+                      <td>{w.label}</td>
+                      <td>{w.children}</td>
+                      <td>{w.results}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Card>
         )}
       </section>
@@ -173,7 +175,7 @@ export function ReportTab({ classroomId }: { classroomId: string }) {
         {r.skills_to_practice.length === 0 ? (
           <p className="text-ink-soft">{t('report.noSkills')}</p>
         ) : (
-          <div className="overflow-x-auto rounded-adult border border-line bg-white">
+          <div className="relative overflow-x-auto rounded-adult border border-line bg-white">
             <table className="w-full min-w-[32rem] text-left text-sm">
               <thead className="bg-mist">
                 <tr>

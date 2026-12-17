@@ -207,6 +207,12 @@ Business logic nằm trong `services/`; view chỉ kiểm tra đầu vào và g�
 | Câu hỏi trong màn chơi có thể có `prompt_text` (≤120 ký tự) và `prompt_audio_id` (Sprint 5) | Không đổi CSDL (nằm trong JSON `config` của màn chơi, được kiểm tra khi lưu, không ảnh hưởng chấm điểm). Cần để mỗi câu trong trò chơi được đọc to riêng, ví dụ "Hình tròn ở đâu?" |
 | Thẻ bài/trò chơi trong khu vực trẻ có `completed`, màn chơi có `completed`, `/child/me` có `minutes_today` (Sprint 5) | Không đổi CSDL (tính từ `LearningResult`). Cần cho ngôi sao "đã xong" (S-43/S-45) và màn nghỉ khi đủ giới hạn phút mỗi ngày (S-49) |
 | `seed_demo_content` thêm bài "[Demo] Hình và màu" và trò chơi "[Demo] Lật thẻ ghi nhớ" (Sprint 5) | Chỉ dữ liệu demo (`is_demo=true`), để mọi kiểu tương tác có bài chạy thử; lệnh vẫn chạy lại an toàn |
+| API mới `GET /teacher/content` và `GET /teacher/content/{lesson\|game}/{id}` (Sprint 6) | Không đổi CSDL. Giáo viên cần tìm và xem trước bài/trò chơi đã xuất bản để giao bài (S-64); chỉ trả nội dung đã xuất bản |
+| Báo cáo lớp có thêm `weekly`: 8 tuần gần nhất, số trẻ có học và số lượt (Sprint 6) | Không đổi CSDL. Chỉ tính trẻ mà phụ huynh cho phép chia sẻ tiến độ; không xếp hạng |
+| `GET /me` có thêm `admin_groups` (Sprint 6) | Không đổi CSDL. Giao diện quản trị chỉ hiện mục mà nhóm quyền cho phép; backend vẫn kiểm tra quyền ở mỗi request |
+| `GET /admin-api/users` thêm bộ lọc `verification=pending\|verified\|rejected`, mỗi người dùng có thêm `teacher` (trường, tỉnh) (Sprint 6) | Không đổi CSDL. Cần cho hàng chờ xác minh giáo viên |
+| Tải lên media trùng nội dung (cùng SHA-256) trả `200` kèm `reused: true` và tệp sẵn có; tải mới trả `201` kèm `reused: false` (Sprint 6) | Không đổi CSDL. Trước đây trả `201` như tạo mới nhưng mô tả mới bị bỏ qua, dễ gây hiểu nhầm |
+| Lỗi quá giới hạn tần suất (429) có thông điệp tiếng Việt và `details.retry_after_seconds` (Sprint 6) | Không đổi CSDL. Để màn đăng nhập báo đúng số giây phải chờ |
 | Thêm `jsonschema` vào requirements | Thiết kế yêu cầu validate cấu hình theo JSON Schema |
 
 ## 8. Lưu ý triển khai

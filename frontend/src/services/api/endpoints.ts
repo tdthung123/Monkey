@@ -11,7 +11,21 @@ import type {
 
 import { api } from './client';
 import type {
+  AdminCategory,
+  AdminChildAccess,
+  AdminChildRow,
   AdminDashboard,
+  AdminDataRequest,
+  AdminEmotion,
+  AdminEmotionActivity,
+  AdminGameLevel,
+  AdminLessonContent,
+  AdminMedia,
+  AdminSkill,
+  AdminUser,
+  AuditRow,
+  ContentStatus,
+  UsageReport,
   AssignmentInput,
   AssignmentResultRow,
   ClassroomInput,
@@ -264,8 +278,100 @@ export const teacherApi = {
   gamePreview: (gameId: string) => data(api.get<GameDetail>(`/teacher/content/game/${id(gameId)}`)),
 };
 
+type Query = Record<string, string | number | boolean | undefined>;
+const A = '/admin-api';
+
+/** Lessons, games and home activities share list / detail / workflow endpoints. */
+export type ContentKind = 'lessons' | 'games' | 'home-activities';
+export type WorkflowAction = 'submit-review' | 'approve' | 'reject' | 'archive';
+
 export const adminApi = {
-  dashboard: () => data(api.get<AdminDashboard>('/admin-api/dashboard')),
+  dashboard: () => data(api.get<AdminDashboard>(`${A}/dashboard`)),
+  users: (params: Query) => data(api.get<Page<AdminUser>>(`${A}/users`, { params })),
+  user: (userId: string) => data(api.get<AdminUser>(`${A}/users/${id(userId)}`)),
+  setUserActive: (userId: string, isActive: boolean, reason: string) =>
+    data(api.patch<AdminUser>(`${A}/users/${id(userId)}`, { is_active: isActive, reason })),
+  verifyTeacher: (userId: string, decision: 'verify' | 'reject') =>
+    data(api.post<AdminUser>(`${A}/teachers/${id(userId)}/${decision}`)),
+  children: (params: Query) => data(api.get<Page<AdminChildRow>>(`${A}/children`, { params })),
+  childAccess: (childId: string, reason: string) =>
+    data(api.post<AdminChildAccess>(`${A}/children/${id(childId)}/access`, { reason })),
+  categories: () => data(api.get<AdminCategory[]>(`${A}/categories`)),
+  saveCategory: (input: Partial<AdminCategory>, categoryId?: string) =>
+    data(
+      categoryId
+        ? api.patch<AdminCategory>(`${A}/categories/${id(categoryId)}`, input)
+        : api.post<AdminCategory>(`${A}/categories`, input),
+    ),
+  deleteCategory: (categoryId: string) => api.delete(`${A}/categories/${id(categoryId)}`),
+  skills: () => data(api.get<AdminSkill[]>(`${A}/skills`)),
+  saveSkill: (input: Partial<AdminSkill>, skillId?: string) =>
+    data(
+      skillId
+        ? api.patch<AdminSkill>(`${A}/skills/${id(skillId)}`, input)
+        : api.post<AdminSkill>(`${A}/skills`, input),
+    ),
+  deleteSkill: (skillId: string) => api.delete(`${A}/skills/${id(skillId)}`),
+  contentList: <T>(kind: ContentKind, params: Query) =>
+    data(api.get<Page<T>>(`${A}/${kind}`, { params })),
+  content: <T>(kind: ContentKind, objectId: string) =>
+    data(api.get<T>(`${A}/${kind}/${id(objectId)}`)),
+  saveContent: <T>(kind: ContentKind, input: Record<string, unknown>, objectId?: string) =>
+    data(
+      objectId
+        ? api.patch<T>(`${A}/${kind}/${id(objectId)}`, input)
+        : api.post<T>(`${A}/${kind}`, input),
+    ),
+  deleteContent: (kind: ContentKind, objectId: string) =>
+    api.delete(`${A}/${kind}/${id(objectId)}`),
+  workflow: (kind: ContentKind, objectId: string, action: WorkflowAction) =>
+    data(api.post<{ id: string; status: ContentStatus }>(`${A}/${kind}/${id(objectId)}/${action}`)),
+  saveLessonContent: (lessonId: string, input: Partial<AdminLessonContent>, contentId?: string) =>
+    data(
+      contentId
+        ? api.patch<AdminLessonContent>(
+            `${A}/lessons/${id(lessonId)}/contents/${id(contentId)}`,
+            input,
+          )
+        : api.post<AdminLessonContent>(`${A}/lessons/${id(lessonId)}/contents`, input),
+    ),
+  deleteLessonContent: (lessonId: string, contentId: string) =>
+    api.delete(`${A}/lessons/${id(lessonId)}/contents/${id(contentId)}`),
+  saveGameLevel: (gameId: string, input: Partial<AdminGameLevel>, levelId?: string) =>
+    data(
+      levelId
+        ? api.patch<AdminGameLevel>(`${A}/games/${id(gameId)}/levels/${id(levelId)}`, input)
+        : api.post<AdminGameLevel>(`${A}/games/${id(gameId)}/levels`, input),
+    ),
+  deleteGameLevel: (gameId: string, levelId: string) =>
+    api.delete(`${A}/games/${id(gameId)}/levels/${id(levelId)}`),
+  emotions: () => data(api.get<AdminEmotion[]>(`${A}/emotions`)),
+  saveEmotion: (emotionId: string, input: Partial<AdminEmotion>) =>
+    data(api.patch<AdminEmotion>(`${A}/emotions/${id(emotionId)}`, input)),
+  emotionActivities: () => data(api.get<AdminEmotionActivity[]>(`${A}/emotion-activities`)),
+  saveEmotionActivity: (input: AdminEmotionActivity, existing: boolean) =>
+    data(
+      existing
+        ? api.patch<AdminEmotionActivity>(`${A}/emotion-activities/${id(input.lesson)}`, input)
+        : api.post<AdminEmotionActivity>(`${A}/emotion-activities`, input),
+    ),
+  deleteEmotionActivity: (lessonId: string) =>
+    api.delete(`${A}/emotion-activities/${id(lessonId)}`),
+  media: (params: Query) => data(api.get<Page<AdminMedia>>(`${A}/media`, { params })),
+  mediaDetail: (mediaId: string) => data(api.get<AdminMedia>(`${A}/media/${id(mediaId)}`)),
+  uploadMedia: (form: FormData) =>
+    data(api.post<AdminMedia & { reused: boolean }>(`${A}/media`, form)),
+  deleteMedia: (mediaId: string) => api.delete(`${A}/media/${id(mediaId)}`),
+  dataRequests: (params: Query) =>
+    data(api.get<AdminDataRequest[]>(`${A}/data-requests`, { params })),
+  processDataRequest: (requestId: string) =>
+    data(
+      api.post<{ processed: boolean; status: string }>(
+        `${A}/data-requests/${id(requestId)}/process`,
+      ),
+    ),
+  auditLogs: (params: Query) => data(api.get<Page<AuditRow>>(`${A}/audit-logs`, { params })),
+  usage: () => data(api.get<UsageReport>(`${A}/reports/usage`)),
 };
 
 export const childApi = {

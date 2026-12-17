@@ -59,6 +59,7 @@ class ParentRegisterSerializer(_SignupBase):
 class UserSerializer(serializers.ModelSerializer):
     has_parent_pin = serializers.BooleanField(read_only=True)
     deletion_scheduled_at = serializers.DateTimeField(source="deleted_at", read_only=True)
+    admin_groups = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -72,9 +73,16 @@ class UserSerializer(serializers.ModelSerializer):
             "is_email_verified",
             "has_parent_pin",
             "deletion_scheduled_at",
+            "admin_groups",
             "created_at",
         ]
         read_only_fields = fields
+
+    def get_admin_groups(self, obj) -> list[str]:
+        """Internal admin groups, so the admin UI shows only what the account may use."""
+        from apps.admin_api.groups import groups_of
+
+        return sorted(groups_of(obj))
 
 
 class MeUpdateSerializer(serializers.ModelSerializer):

@@ -1,6 +1,7 @@
 """Admin API (doc 10, 10.10). Every view checks the admin role and an internal group
 (FR-ADM-10); sensitive reads and every change are written to the audit log."""
 
+import hashlib
 from datetime import timedelta
 
 from django.db import transaction
@@ -111,6 +112,7 @@ class UserListView(AdminGeneric, generics.ListAPIView):
         parameters=[
             OpenApiParameter("role", str, enum=list(Role.values)),
             OpenApiParameter("is_active", OpenApiTypes.BOOL),
+            OpenApiParameter("verification", str, enum=list(VerificationStatus.values)),
             OpenApiParameter("search", str),
         ],
         summary="Tìm tài khoản",
@@ -125,6 +127,10 @@ class UserListView(AdminGeneric, generics.ListAPIView):
             qs = qs.filter(role=params["role"])
         if params.get("is_active") in ("true", "false"):
             qs = qs.filter(is_active=params["is_active"] == "true")
+        if params.get("verification") in VerificationStatus.values:
+            qs = qs.filter(
+                role=Role.TEACHER, teacher_profile__verification_status=params["verification"]
+            )
         if params.get("search"):
             term = params["search"].strip()
             qs = qs.filter(Q(email__icontains=term) | Q(full_name__icontains=term))
@@ -631,16 +637,26 @@ class MediaListView(AdminView):
         upload = data["file"]
         if upload.size > 5 * 1024 * 1024:
             raise ConflictError("Tệp quá lớn.")
+        raw = upload.read()
+        reused = MediaAsset.objects.filter(checksum_sha256=hashlib.sha256(raw).hexdigest()).exists()
         asset = store_media(
-            upload.read(),
+            raw,
             kind=data["kind"],
             license_note=data["license_note"],
             alt_text=data.get("alt_text", ""),
             duration_ms=data.get("duration_ms"),
             uploaded_by=request.user,
         )
+        if reused:
+            # Same bytes already in the library: store_media returns the existing
+            # asset unchanged, so tell the client instead of pretending it is new.
+            return Response(
+                {**s.MediaSerializer(asset).data, "reused": True}, status=status.HTTP_200_OK
+            )
         log_action("media.upload", actor=request.user, request=request, target=asset)
-        return Response(s.MediaSerializer(asset).data, status=status.HTTP_201_CREATED)
+        return Response(
+            {**s.MediaSerializer(asset).data, "reused": False}, status=status.HTTP_201_CREATED
+        )
 
 
 class MediaDetailView(AdminView):

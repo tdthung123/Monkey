@@ -13,8 +13,12 @@ export interface User {
   is_email_verified: boolean;
   has_parent_pin: boolean;
   deletion_scheduled_at: string | null;
+  /** Internal admin groups (super_admin, support, content_editor, content_reviewer). */
+  admin_groups: AdminGroup[];
   created_at: string;
 }
+
+export type AdminGroup = 'super_admin' | 'support' | 'content_editor' | 'content_reviewer';
 
 export interface TokenResponse {
   access: string;
@@ -440,4 +444,201 @@ export interface TeacherContentItem {
   max_age_months: number;
   difficulty?: number;
   game_type?: string;
+}
+
+// ---- Admin (Sprint 6) ----
+export type ContentStatus = 'draft' | 'in_review' | 'published' | 'archived';
+export type Translations = Record<string, Record<string, unknown>>;
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  full_name: string;
+  role: Role;
+  is_active: boolean;
+  is_email_verified: boolean;
+  verification_status: VerificationStatus | null;
+  teacher: { school_name: string; province: string } | null;
+  groups: AdminGroup[];
+  created_at: string;
+  last_login: string | null;
+  deleted_at: string | null;
+}
+
+export interface AdminChildRow {
+  id: string;
+  age_group: AgeGroup;
+  status: string;
+  is_demo: boolean;
+  deleted: boolean;
+}
+
+export interface AdminChildAccess {
+  id: string;
+  display_name: string;
+  age_group: AgeGroup;
+  status: string;
+  parent: { id: string; email: string };
+  created_at: string;
+  results: number;
+  teacher_permissions: number;
+}
+
+export interface AdminCategory {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  icon_key: string;
+  color_token: string;
+  sort_order: number;
+  is_active: boolean;
+  translations: Translations;
+}
+
+export interface AdminSkill {
+  id: string;
+  category: string;
+  code: string;
+  name: string;
+  description: string;
+  min_age_months: number;
+  max_age_months: number;
+  is_assessable: boolean;
+  sort_order: number;
+  curriculum_items: string[];
+  is_demo: boolean;
+  translations: Translations;
+}
+
+interface Publishable {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  instruction_text: string;
+  skill: string;
+  min_age_months: number;
+  max_age_months: number;
+  translations: Translations;
+  status: ContentStatus;
+  version: number;
+  published_at: string | null;
+  created_by: string | null;
+  reviewed_by: string | null;
+  is_demo: boolean;
+}
+
+export interface AdminLessonContent {
+  id: string;
+  position: number;
+  interaction_type: string;
+  skill: string | null;
+  prompt_text: string;
+  prompt_audio: string | null;
+  config: Record<string, unknown>;
+  translations: Translations;
+}
+
+export interface AdminLesson extends Publishable {
+  difficulty: number;
+  cover_image: string | null;
+  instruction_audio: string | null;
+  contents: AdminLessonContent[];
+}
+
+export interface AdminGameLevel {
+  id: string;
+  level_number: number;
+  difficulty: number;
+  items_count: number;
+  config: Record<string, unknown>;
+}
+
+export interface AdminGame extends Publishable {
+  game_type: string;
+  cover_image: string | null;
+  instruction_audio: string | null;
+  levels: AdminGameLevel[];
+}
+
+export interface AdminHomeActivity {
+  id: string;
+  skill: string;
+  title: string;
+  description: string;
+  steps: string[];
+  materials: string[];
+  safety_note: string;
+  duration_minutes: number;
+  image: string | null;
+  min_age_months: number;
+  max_age_months: number;
+  translations: Translations;
+  status: ContentStatus;
+  published_at: string | null;
+  created_by: string | null;
+  reviewed_by: string | null;
+  is_demo: boolean;
+}
+
+export interface AdminEmotion {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  image: string | null;
+  audio: string | null;
+  sort_order: number;
+  translations: Translations;
+}
+
+export interface AdminEmotionActivity {
+  lesson: string;
+  emotion: string;
+  activity_kind: 'story' | 'situation' | 'recognition' | 'behavior_tip';
+  positive_behavior_tip: string;
+}
+
+export interface AdminMedia {
+  id: string;
+  kind: 'image' | 'audio';
+  mime_type: string;
+  size_bytes: number;
+  duration_ms: number | null;
+  alt_text: string;
+  license_note: string;
+  is_demo: boolean;
+  url: string;
+  created_at: string;
+  used_by?: Array<{ type: string; id: string; title: string }>;
+}
+
+export interface AdminDataRequest {
+  id: string;
+  requested_by_id: string | null;
+  request_type: 'export' | 'delete';
+  status: 'pending' | 'processing' | 'completed' | 'cancelled' | 'failed';
+  created_at: string;
+  due_at: string;
+  completed_at: string | null;
+  failure_reason: string;
+}
+
+export interface AuditRow {
+  id: number;
+  actor_id: string | null;
+  actor_role: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  child_id: string | null;
+  request_id: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface UsageReport {
+  activity: Array<{ day: string; results: number; active_children: number }>;
+  signups: Array<{ day: string; role: Role; count: number }>;
 }

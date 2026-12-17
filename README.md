@@ -23,6 +23,8 @@ Nền tảng giáo dục miễn phí, không quảng cáo cho trẻ 3–6 tuổi
 
 **Giai đoạn 3 – Sprint 5 (xong phần mã, chờ thử trên máy thật):** chế độ trẻ đầy đủ (trang chủ, chủ đề, danh sách bài có sao, bài học, trò chơi chọn màn, cảm xúc, bộ sưu tập, màn nghỉ, bài cô giao), 8 trình chạy, kéo-thả bằng cảm ứng hoặc chạm 2 lần, âm thanh, hàng đợi offline. 53 test frontend, 286 test backend; đã chạy thử trong Chromium giả lập iPad và Android.
 
-**Tiếp theo – Sprint 6:** giao diện phụ huynh/giáo viên/admin đầy đủ (tạo hồ sơ trẻ, PIN, đồng ý, lớp học, lời mời, quản lý nội dung).
+**Giai đoạn 3 – Sprint 6 (xong):** giao diện phụ huynh (bắt đầu, hồ sơ trẻ, tiến độ có biểu đồ, giáo viên và quyền chia sẻ, quyền riêng tư), giáo viên (lớp, mã lớp, mời, giao bài có chạy thử, báo cáo), quản trị (người dùng, xác minh, nội dung và quy trình duyệt, media, yêu cầu dữ liệu, nhật ký, báo cáo). 57 test frontend, 289 test backend; đã chạy thử cả 3 khu vực trên trình duyệt ở cỡ điện thoại và máy tính.
+
+**Tiếp theo – Sprint 7:** AI gợi ý theo luật (rule-based) và ô "Hôm nay học gì".
 
 Hướng dẫn chạy backend: [backend/README.md](backend/README.md).

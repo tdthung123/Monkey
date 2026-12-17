@@ -211,7 +211,7 @@ function ChartTab({ childId }: { childId: string }) {
         <EmptyState title={t('progress.noDataTitle')} description={t('progress.noData')} />
       )}
       {series.isSuccess && !empty && (
-        <Card className="p-3 sm:p-4">
+        <Card className="relative p-3 sm:p-4">
           <figure>
             <figcaption className="mb-2 text-sm text-ink-soft">
               {t('progress.chartCaption')}
@@ -247,25 +247,27 @@ function ChartTab({ childId }: { childId: string }) {
             </div>
           </figure>
           {/* Same numbers as a table for screen readers and printing. */}
-          <table className="sr-only">
-            <caption>{t('progress.chartCaption')}</caption>
-            <thead>
-              <tr>
-                <th>{t('progress.when')}</th>
-                <th>{t('progress.minutes')}</th>
-                <th>{t('progress.accuracy')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((d) => (
-                <tr key={d.label}>
-                  <td>{d.label}</td>
-                  <td>{d.minutes}</td>
-                  <td>{d.accuracy === null ? '–' : `${d.accuracy}%`}</td>
+          <div className="sr-only">
+            <table>
+              <caption>{t('progress.chartCaption')}</caption>
+              <thead>
+                <tr>
+                  <th>{t('progress.when')}</th>
+                  <th>{t('progress.minutes')}</th>
+                  <th>{t('progress.accuracy')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {data.map((d) => (
+                  <tr key={d.label}>
+                    <td>{d.label}</td>
+                    <td>{d.minutes}</td>
+                    <td>{d.accuracy === null ? '–' : `${d.accuracy}%`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Card>
       )}
     </div>
