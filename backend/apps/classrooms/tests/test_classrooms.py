@@ -371,6 +371,10 @@ class TestAssignments:
         report = tclient.get(f"/api/v1/teacher/classrooms/{classroom.pk}/report").data
         assert report["assignments"][0]["completed"] == 1
         assert report["active_last_30_days"] == 1
+        assert len(report["weekly"]) == 8
+        assert report["weekly"][-1]["active_children"] == 1
+        assert report["weekly"][-1]["results"] == 1
+        assert sum(w["results"] for w in report["weekly"][:-1]) == 0
         assert report["skills_to_practice"][0]["children_by_level"]["insufficient"] == 1
         closed = tclient.patch(
             f"/api/v1/teacher/assignments/{assignment_id}", {"status": "closed"}, format="json"
@@ -452,3 +456,38 @@ class TestNotifications:
         old.save()
         notify(ready_parent, "assignment_new", "Mới")
         assert purge_read() == 1
+
+
+class TestTeacherContent:
+    def test_list_filters_and_preview(self, tclient, lesson):
+        data = tclient.get("/api/v1/teacher/content", {"type": "lesson"}).data
+        ids = [i["id"] for i in data["items"]]
+        assert str(lesson.pk) in ids
+        item = next(i for i in data["items"] if i["id"] == str(lesson.pk))
+        assert item["category"] == "math" and item["type"] == "lesson"
+        letters = tclient.get("/api/v1/teacher/content", {"category": "letters"}).data["items"]
+        assert str(lesson.pk) not in [i["id"] for i in letters]
+        assert all(i["category"] == "letters" for i in letters)
+        assert str(lesson.pk) not in [
+            i["id"] for i in tclient.get("/api/v1/teacher/content", {"search": "zzz"}).data["items"]
+        ]
+        assert str(lesson.pk) in [
+            i["id"] for i in tclient.get("/api/v1/teacher/content", {"search": "đếm"}).data["items"]
+        ]
+        preview = tclient.get(f"/api/v1/teacher/content/lesson/{lesson.pk}")
+        assert preview.status_code == 200
+        assert len(preview.data["activities"]) == 1
+        assert tclient.get(f"/api/v1/teacher/content/game/{lesson.pk}").status_code == 404
+        assert tclient.get(f"/api/v1/teacher/content/other/{lesson.pk}").status_code == 404
+
+    def test_draft_content_is_hidden(self, tclient, lesson):
+        lesson.status = ContentStatus.DRAFT
+        lesson.save(update_fields=["status"])
+        ids = [i["id"] for i in tclient.get("/api/v1/teacher/content").data["items"]]
+        assert str(lesson.pk) not in ids
+        assert tclient.get(f"/api/v1/teacher/content/lesson/{lesson.pk}").status_code == 404
+
+    def test_parent_and_unverified_teacher_are_refused(self, ready_parent, login_as, teacher):
+        assert login_as(ready_parent).get("/api/v1/teacher/content").status_code == 403
+        TeacherProfile.objects.update_or_create(user=teacher, defaults={"school_name": "X"})
+        assert login_as(teacher).get("/api/v1/teacher/content").status_code == 403

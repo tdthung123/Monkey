@@ -1,4 +1,4 @@
-import { LogOut, Menu, X, type LucideIcon } from 'lucide-react';
+import { Ellipsis, LogOut, Menu, X, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
@@ -15,6 +15,8 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   end?: boolean;
+  /** Shown in the mobile bottom bar; the rest sit behind "More". */
+  primary?: boolean;
 }
 
 /**
@@ -54,7 +56,7 @@ export function AppShell({
       </aside>
 
       {/* Mobile / tablet drawer */}
-      {mobileNav === 'drawer' && drawerOpen && (
+      {drawerOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div
             className="absolute inset-0 bg-ink/40"
@@ -116,7 +118,9 @@ export function AppShell({
         </main>
       </div>
 
-      {mobileNav === 'bottom' && <BottomNav nav={nav} />}
+      {mobileNav === 'bottom' && (
+        <BottomNav nav={nav} drawerOpen={drawerOpen} onMore={() => setDrawerOpen(true)} />
+      )}
     </div>
   );
 }
@@ -174,15 +178,25 @@ function SidebarContent({
   );
 }
 
-function BottomNav({ nav }: { nav: NavItem[] }) {
+function BottomNav({
+  nav,
+  drawerOpen,
+  onMore,
+}: {
+  nav: NavItem[];
+  drawerOpen: boolean;
+  onMore: () => void;
+}) {
   const { t } = useTranslation();
+  const primary = nav.filter((item) => item.primary);
+  const hasMore = primary.length < nav.length;
   return (
     <nav
       aria-label={t('nav.main')}
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="mx-auto flex max-w-lg">
-        {nav.map((item) => (
+        {primary.map((item) => (
           <li key={item.to} className="flex-1">
             <NavLink
               to={item.to}
@@ -199,6 +213,20 @@ function BottomNav({ nav }: { nav: NavItem[] }) {
             </NavLink>
           </li>
         ))}
+        {hasMore && (
+          <li className="flex-1">
+            <button
+              type="button"
+              onClick={onMore}
+              aria-expanded={drawerOpen}
+              aria-controls="app-drawer"
+              className="flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold text-ink-soft"
+            >
+              <Ellipsis className="size-6" aria-hidden />
+              {t('nav.more')}
+            </button>
+          </li>
+        )}
       </ul>
     </nav>
   );

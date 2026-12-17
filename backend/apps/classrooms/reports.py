@@ -6,11 +6,13 @@ from datetime import timedelta
 from django.utils import timezone
 
 from apps.progress.models import LearningResult, ResultStatus, SkillLevel, SkillProgress
+from apps.progress.reports import _bucket, _local_date, day_bounds
 
 from .models import AssignmentStatus, MemberStatus, PermissionStatus
 from .services import eligible_children
 
 ACTIVE_WINDOW_DAYS = 30
+WEEKS_IN_REPORT = 8
 
 
 def assignment_results(assignment) -> list[dict]:
@@ -78,6 +80,7 @@ def classroom_report(classroom) -> dict:
     ]
     return {
         "classroom_id": str(classroom.pk),
+        "weekly": _weekly_participation(progress_ids),
         "members": len(members),
         "members_sharing_progress": len(progress_ids),
         "active_last_30_days": len(active),
@@ -85,3 +88,28 @@ def classroom_report(classroom) -> dict:
         # Counts per level only: no child is named or ranked here.
         "skills_to_practice": skills,
     }
+
+
+def _weekly_participation(child_ids: list) -> list[dict]:
+    """Children active and lessons/games completed per week (Monday start), class totals only."""
+    this_week = _bucket(timezone.localdate(), "week")
+    weeks = [this_week - timedelta(weeks=n) for n in range(WEEKS_IN_REPORT - 1, -1, -1)]
+    start, end = day_bounds(weeks[0], timezone.localdate())
+    rows = {w: {"children": set(), "results": 0} for w in weeks}
+    for child_id, completed_at in LearningResult.objects.filter(
+        child_id__in=child_ids,
+        status=ResultStatus.COMPLETED,
+        completed_at__gte=start,
+        completed_at__lt=end,
+    ).values_list("child_id", "completed_at"):
+        row = rows[_bucket(_local_date(completed_at), "week")]
+        row["children"].add(child_id)
+        row["results"] += 1
+    return [
+        {
+            "week_start": week.isoformat(),
+            "active_children": len(rows[week]["children"]),
+            "results": rows[week]["results"],
+        }
+        for week in weeks
+    ]

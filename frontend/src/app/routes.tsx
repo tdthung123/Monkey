@@ -129,6 +129,97 @@ export const routes: RouteObject[] = [
                   (m) => m.ChooseChildPage,
                 ),
               },
+              {
+                path: 'bat-dau',
+                lazy: page(
+                  () => import('@/pages/parent/OnboardingPage'),
+                  (m) => m.OnboardingPage,
+                ),
+              },
+              {
+                path: 'tre',
+                lazy: page(
+                  () => import('@/pages/parent/ChildrenPage'),
+                  (m) => m.ChildrenPage,
+                ),
+              },
+              {
+                path: 'tre/them',
+                lazy: page(
+                  () => import('@/pages/parent/ChildEditPages'),
+                  (m) => m.ChildNewPage,
+                ),
+              },
+              {
+                path: 'tre/:childId',
+                lazy: page(
+                  () => import('@/pages/parent/ChildProgressPage'),
+                  (m) => m.ChildProgressPage,
+                ),
+              },
+              {
+                path: 'tre/:childId/sua',
+                lazy: page(
+                  () => import('@/pages/parent/ChildEditPages'),
+                  (m) => m.ChildEditPage,
+                ),
+              },
+              {
+                path: 'tre/:childId/luot-hoc/:resultId',
+                lazy: page(
+                  () => import('@/pages/parent/ChildProgressPage'),
+                  (m) => m.ResultPage,
+                ),
+              },
+              {
+                path: 'hoat-dong',
+                lazy: page(
+                  () => import('@/pages/shared/HomeActivitiesPages'),
+                  (m) => m.ParentHomeActivitiesPage,
+                ),
+              },
+              {
+                path: 'hoat-dong/:activityId',
+                lazy: page(
+                  () => import('@/pages/shared/HomeActivitiesPages'),
+                  (m) => m.ParentHomeActivityDetailPage,
+                ),
+              },
+              {
+                path: 'giao-vien',
+                lazy: page(
+                  () => import('@/pages/parent/TeachersPage'),
+                  (m) => m.TeachersPage,
+                ),
+              },
+              {
+                path: 'loi-moi',
+                lazy: page(
+                  () => import('@/pages/parent/TeachersPage'),
+                  (m) => m.TeachersPage,
+                ),
+              },
+              {
+                path: 'thong-bao',
+                lazy: page(
+                  () => import('@/pages/shared/NotificationsPage'),
+                  (m) => m.NotificationsPage,
+                ),
+              },
+              {
+                path: 'cai-dat',
+                lazy: page(
+                  () => import('@/pages/shared/AccountSettingsPage'),
+                  (m) => m.AccountSettingsPage,
+                ),
+              },
+              {
+                path: 'quyen-rieng-tu',
+                lazy: page(
+                  () => import('@/pages/parent/PrivacyDataPage'),
+                  (m) => m.PrivacyDataPage,
+                ),
+              },
             ],
           },
         ],
@@ -157,7 +248,84 @@ export const routes: RouteObject[] = [
                       (m) => m.TeacherHomePage,
                     ),
                   },
+                  {
+                    path: 'lop/:classroomId',
+                    lazy: page(
+                      () => import('@/pages/teacher/ClassroomPage'),
+                      (m) => m.ClassroomPage,
+                    ),
+                  },
+                  {
+                    path: 'lop/:classroomId/giao-bai',
+                    lazy: page(
+                      () => import('@/pages/teacher/AssignPage'),
+                      (m) => m.AssignPage,
+                    ),
+                  },
+                  {
+                    path: 'lop/:classroomId/bai-giao/:assignmentId',
+                    lazy: page(
+                      () => import('@/pages/teacher/AssignmentResultsPage'),
+                      (m) => m.AssignmentResultsPage,
+                    ),
+                  },
+                  {
+                    path: 'lop/:classroomId/tre/:childId',
+                    lazy: page(
+                      () => import('@/pages/teacher/StudentProgressPages'),
+                      (m) => m.StudentProgressPage,
+                    ),
+                  },
+                  {
+                    path: 'lop/:classroomId/tre/:childId/luot-hoc/:resultId',
+                    lazy: page(
+                      () => import('@/pages/teacher/StudentProgressPages'),
+                      (m) => m.StudentResultPage,
+                    ),
+                  },
+                  {
+                    path: 'hoat-dong',
+                    lazy: page(
+                      () => import('@/pages/shared/HomeActivitiesPages'),
+                      (m) => m.TeacherHomeActivitiesPage,
+                    ),
+                  },
+                  {
+                    path: 'hoat-dong/:activityId',
+                    lazy: page(
+                      () => import('@/pages/shared/HomeActivitiesPages'),
+                      (m) => m.TeacherHomeActivityDetailPage,
+                    ),
+                  },
+                  {
+                    path: 'thong-bao',
+                    lazy: page(
+                      () => import('@/pages/shared/NotificationsPage'),
+                      (m) => m.NotificationsPage,
+                    ),
+                  },
+                  {
+                    path: 'ho-so',
+                    lazy: page(
+                      () => import('@/pages/teacher/TeacherProfilePage'),
+                      (m) => m.TeacherProfilePage,
+                    ),
+                  },
+                  {
+                    path: 'cai-dat',
+                    lazy: page(
+                      () => import('@/pages/shared/AccountSettingsPage'),
+                      (m) => m.AccountSettingsPage,
+                    ),
+                  },
                 ],
+              },
+              {
+                path: 'lop/:classroomId/in-ma-lop',
+                lazy: page(
+                  () => import('@/pages/teacher/ClassroomPage'),
+                  (m) => m.PrintJoinCodePage,
+                ),
               },
             ],
           },
