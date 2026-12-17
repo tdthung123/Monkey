@@ -7,7 +7,7 @@ Nền tảng giáo dục miễn phí, không quảng cáo cho trẻ 3–6 tuổi
 | `docs/` | 12 tài liệu thiết kế Giai đoạn 1 (đã duyệt) + `docs/api/openapi.yaml` sinh tự động |
 | `backend/` | Django 5.2 LTS + DRF + PostgreSQL (Giai đoạn 2) |
 | `infra/` | Docker Compose cho môi trường dev, SQL phân quyền bảng audit |
-| `frontend/` | React (Giai đoạn 3, chưa bắt đầu) |
+| `frontend/` | React + Vite + TypeScript (xem `frontend/README.md`) |
 
 ## Trạng thái
 
@@ -19,6 +19,8 @@ Nền tảng giáo dục miễn phí, không quảng cáo cho trẻ 3–6 tuổi
 
 **Nguồn kiến thức (sau Sprint 2):** kỹ năng gắn với Chương trình giáo dục mầm non (01/VBHN-BGDĐT), xem `docs/13-curriculum-mapping.md`. Tổng 218 test.
 
-**Tiếp theo – Sprint 4 (Frontend):** design system, trang công khai, đăng nhập, layout 4 vai trò, xử lý token và lỗi.
+**Giai đoạn 3 – Sprint 4 (xong):** frontend React: design system, 6 trang công khai, đăng ký/đăng nhập/xác minh email/quên và đặt lại mật khẩu, layout 4 vai trò (phụ huynh, giáo viên, admin, trẻ) có bảo vệ route, access token trong bộ nhớ + tự làm mới qua cookie, xử lý lỗi thống nhất, tiếng Việt và tiếng Anh. 37 test frontend; đã chạy thử với backend thật ở 3 cỡ màn hình (375, 768, 1280 px).
+
+**Tiếp theo – Sprint 5:** chế độ trẻ đầy đủ, 8 thành phần trình chạy, trò chơi, âm thanh, kéo-thả, hàng đợi offline.
 
 Hướng dẫn chạy backend: [backend/README.md](backend/README.md).

@@ -1,0 +1,420 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "close": "Close",
+    "skipToContent": "Skip to main content"
+  },
+  "language": {
+    "vi": "Tiếng Việt",
+    "en": "English",
+    "switchTo": "Switch to {{language}}"
+  },
+  "nav": {
+    "home": "AI Kids home",
+    "main": "Main navigation",
+    "forParents": "For parents",
+    "forTeachers": "For teachers",
+    "faq": "FAQ",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "login": "Log in",
+    "register": "Sign up free",
+    "logout": "Log out",
+    "goToApp": "Go to my area",
+    "goToChild": "Back to the kids' corner",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "footer": {
+    "tagline": "A learning platform for children aged 3–6: free, ad-free and safe for children.",
+    "product": "Product",
+    "legal": "Legal"
+  },
+  "area": {
+    "parent": "Parent area",
+    "teacher": "Teacher area",
+    "admin": "Administration"
+  },
+  "parentNav": {
+    "overview": "Overview",
+    "childMode": "Let my child learn"
+  },
+  "teacherNav": {
+    "overview": "Overview"
+  },
+  "adminNav": {
+    "dashboard": "Dashboard"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "Cannot reach the server. Check your connection and try again.",
+    "timeout": "The server took too long to answer. Please try again.",
+    "server": "The system is having trouble. Please try again in a few minutes.",
+    "maintenance": "The system is under maintenance. Please come back later.",
+    "unauthorized": "Please log in to continue.",
+    "forbidden": "You are not allowed to do this.",
+    "notFound": "Not found.",
+    "rateLimited": "Too many attempts. Please try again in a few minutes.",
+    "requestId": "Request ID (include it when contacting support)"
+  },
+  "errorPage": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you are looking for does not exist or has moved.",
+    "serverTitle": "Something went wrong",
+    "serverBody": "Sorry, an unexpected error occurred. Please reload the page.",
+    "maintenanceTitle": "Under maintenance",
+    "maintenanceBody": "AI Kids is being upgraded and will be back soon.",
+    "home": "Back to home"
+  },
+  "auth": {
+    "sessionExpired": "Your session has expired. Please log in again."
+  },
+  "form": {
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat the new password",
+    "fullName": "Full name",
+    "phoneOptional": "Phone number (optional)",
+    "school": "Preschool",
+    "provinceOptional": "Province/city (optional)",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "required": "Please fill in this field.",
+    "emailInvalid": "Please enter a valid email.",
+    "fullNameRequired": "Please enter your name.",
+    "schoolRequired": "Please enter your school.",
+    "phoneInvalid": "Invalid phone number (8–20 digits).",
+    "passwordMin_one": "The password needs at least {{count}} character.",
+    "passwordMin_other": "The password needs at least {{count}} characters.",
+    "passwordHint_one": "At least {{count}} character; avoid common passwords.",
+    "passwordHint_other": "At least {{count}} characters; avoid common passwords.",
+    "passwordMismatch": "The passwords do not match.",
+    "acceptTermsRequired": "You need to accept the Terms of use.",
+    "acceptPrivacyRequired": "You need to accept the Privacy policy."
+  },
+  "login": {
+    "title": "Log in",
+    "description": "For parents, teachers and administrators.",
+    "forgot": "Forgot your password?",
+    "submit": "Log in",
+    "noAccount": "No account yet?",
+    "registerParent": "Sign up as a parent",
+    "registerTeacher": "I am a teacher – create a teacher account"
+  },
+  "register": {
+    "parentTitle": "Create a parent account",
+    "parentDescription": "Free. Children do not need their own account: you create your child's profile after signing up.",
+    "teacherTitle": "Create a teacher account",
+    "teacherDescription": "For preschool teachers who want to follow their class, with parents' consent.",
+    "teacherReviewNote": "After you confirm your email, an administrator verifies your teacher details before you can create classes.",
+    "acceptTerms": "I have read and accept the <link>Terms of use</link> (version {{version}}).",
+    "acceptPrivacy": "I have read and accept the <link>Privacy policy</link> (version {{version}}).",
+    "submit": "Create account",
+    "haveAccount": "Already have an account?"
+  },
+  "checkEmail": {
+    "title": "Check your inbox",
+    "body": "We sent a verification link to the email you signed up with. Open it and click the link to finish.",
+    "bodyWithEmail": "We sent a verification link to {{email}}. Open it and click the link to finish.",
+    "spamHint": "No email? Check your Spam/Promotions folder, or send it again in a few minutes.",
+    "toLogin": "Back to log in"
+  },
+  "verify": {
+    "title": "Email verification",
+    "checking": "Verifying…",
+    "success": "Your email is verified. Thank you!",
+    "missingToken": "The verification link is incomplete. Please open the link from the email again.",
+    "failedHint": "You can log in and press \"Resend verification email\" to get a new link.",
+    "banner": "{{email}} is not verified yet. Open the link in the email to use every feature.",
+    "resend": "Resend verification email",
+    "resent": "If the email exists and is not verified yet, we sent the link again.",
+    "resentShort": "Sent again"
+  },
+  "forgot": {
+    "title": "Forgot password",
+    "description": "Enter the email you signed up with and we will send a reset link.",
+    "submit": "Send link",
+    "sent": "If this email is registered, you will receive a reset link within a few minutes. The link works only once."
+  },
+  "reset": {
+    "title": "Reset password",
+    "description": "Choose a new password. Every device signed in to this account will be logged out.",
+    "submit": "Save new password",
+    "done": "Your password was changed. You can now log in with it.",
+    "invalidLink": "The password reset link is invalid or incomplete.",
+    "requestNew": "Request a new link"
+  },
+  "teacherPending": {
+    "title": "Your account is awaiting verification",
+    "body": "An administrator is checking your teacher details. Once verified, you can create classes and invite parents to connect.",
+    "rejectedTitle": "We could not verify your account",
+    "rejectedBody": "An administrator could not verify your teacher details. Please contact support (see the FAQ page) for help.",
+    "check": "Check again"
+  },
+  "parent": {
+    "greeting": "Hello, {{name}}",
+    "overviewDescription": "Your children's profiles.",
+    "noChildrenTitle": "No child profile yet",
+    "noChildrenDescription": "Creating a child profile (nickname, age group, avatar) and setting the parent PIN arrive in the next update.",
+    "paused": "Paused"
+  },
+  "chooseChild": {
+    "title": "Let my child learn",
+    "description": "Pick a child to open child mode. To leave it, an adult enters the parent PIN.",
+    "cannotOpen": "Child mode could not be opened",
+    "pinRequired": "Set a parent PIN before opening child mode.",
+    "consentRequired": "Allow the processing of your child's learning data before opening child mode."
+  },
+  "ageGroup": {
+    "label": "{{group}} years",
+    "unknown": "No age group yet"
+  },
+  "teacher": {
+    "title": "Classes overview",
+    "classrooms": "My classes",
+    "noClassroomsTitle": "No class yet",
+    "noClassroomsDescription": "Creating classes, inviting parents and assigning activities arrive in the next update.",
+    "members_one": "{{count}} child connected",
+    "members_other": "{{count}} children connected",
+    "classroomStatus": {
+      "active": "Active",
+      "archived": "Archived"
+    }
+  },
+  "admin": {
+    "title": "Dashboard",
+    "description": "Real figures from the system (demo content excluded).",
+    "usersSection": "Users",
+    "parents": "Parents",
+    "teachers": "Teachers",
+    "children": "Child profiles",
+    "results7d": "Activities completed, last 7 days",
+    "todoSection": "To handle",
+    "teachersPending": "Teachers awaiting verification",
+    "dataRequests": "Open data requests",
+    "inReview": "Content awaiting review",
+    "contentSection": "Published content",
+    "lessons": "Lessons",
+    "games": "Games",
+    "homeActivities": "Home activities"
+  },
+  "child": {
+    "hello": "Hello {{name}}!",
+    "topics": "Topics",
+    "exit": "Exit (for grown-ups)",
+    "loadError": "Oops, it did not load. Let's try again!",
+    "tryAgain": "Try again"
+  },
+  "gate": {
+    "title": "For grown-ups",
+    "explain": "Enter the parent PIN to leave child mode.",
+    "digitsEntered_one": "{{count}} digit entered",
+    "digitsEntered_other": "{{count}} digits entered",
+    "delete": "Delete the last digit",
+    "ok": "OK",
+    "backToChild": "Back to learning",
+    "forgotPin": "Forgot the PIN? Log in again with your password"
+  },
+  "home": {
+    "badge": "For children aged 3–6",
+    "title": "Joyful learning every day, with parents alongside",
+    "subtitle": "Short lessons and games across 6 learning areas, following Vietnam's official Preschool Education Programme. Suggestions come with clear reasons so parents and teachers understand each child better.",
+    "ctaParent": "Sign up as a parent",
+    "ctaTeacher": "For teachers",
+    "promiseFreeTitle": "Free",
+    "promiseFreeBody": "Every learning feature is free: no paid plan, no in-app purchases.",
+    "promiseNoAdsTitle": "No ads",
+    "promiseNoAdsBody": "No advertising, no selling of data, no sending children to outside websites.",
+    "promiseSafeTitle": "Safe for children",
+    "promiseSafeBody": "Children have no account of their own. Parents decide who sees the data, and can export or delete it at any time.",
+    "areasTitle": "6 learning areas",
+    "areasSubtitle": "Each area has short lessons and games suited to each age group.",
+    "statLessons": "Lessons",
+    "statGames": "Games",
+    "statHomeActivities": "Home activities",
+    "sourcesTitle": "Grounded content",
+    "sourcesSubtitle": "Every skill in AI Kids is linked to a specific section of an official programme document currently in force. Content is published only when its skill has such a source.",
+    "sourceMeta_one": "{{issuer}} · issued {{date}} · {{count}} referenced item",
+    "sourceMeta_other": "{{issuer}} · issued {{date}} · {{count}} referenced items",
+    "sourceLink": "Read the original document",
+    "forParentsTitle": "Parents",
+    "forParentsBody": "Create a profile for each child, see which skills they practised and get home-activity ideas with the reasons behind them.",
+    "forTeachersTitle": "Preschool teachers",
+    "forTeachersBody": "Invite parents to connect, assign activities to your class and follow progress within the scope each parent allows.",
+    "learnMore": "Learn more →"
+  },
+  "forParents": {
+    "title": "For parents",
+    "intro": "AI Kids helps children discover letters, numbers, colours, the world around them, thinking skills and emotions through short activities. Parents always stay in charge.",
+    "sections": [
+      {
+        "title": "How it works",
+        "items": [
+          "A parent signs up and confirms their email. Children do not need an account.",
+          "Create a profile with just a nickname and birth month (or an age group) and pick a ready-made avatar. No full name or real photo needed.",
+          "Set a parent PIN. Your child learns in a fullscreen child mode; leaving it requires the PIN.",
+          "Each activity is saved so you can see which skills your child practised, and you can set a suggested daily time."
+        ]
+      },
+      {
+        "title": "How the AI uses your child's data",
+        "paragraphs": [
+          "The \"AI\" in AI Kids is a transparent set of analysis rules running on our own servers; your child's data is not sent to outside AI services."
+        ],
+        "items": [
+          "It uses only in-app learning results: right/wrong, attempts, hints used, skills practised, age group and the goals you chose.",
+          "It comments only with enough data (at least 3 sessions and 10 questions for a skill within 30 days); otherwise it says \"Not enough data yet\".",
+          "Every suggestion comes with a reason and a confidence level. The AI does not diagnose and never labels a child negatively.",
+          "Emotion activities are never used to assess abilities.",
+          "You can turn AI analysis off for each child at any time."
+        ]
+      },
+      {
+        "title": "Your rights over the data",
+        "items": [
+          "See and withdraw the consents you gave.",
+          "Choose which teacher may see your child's data, how much, and revoke it whenever you want.",
+          "Ask for a full export, or delete a child profile and your account."
+        ]
+      }
+    ]
+  },
+  "forTeachers": {
+    "title": "For preschool teachers",
+    "intro": "Follow your pupils' practice and assign suitable activities, always with parents' consent.",
+    "cta": "Create a teacher account",
+    "sections": [
+      {
+        "title": "How connecting works",
+        "items": [
+          "Sign up as a teacher and confirm your email; an administrator verifies your teacher details.",
+          "Create a class, then invite parents by email or share the class code for them to enter.",
+          "Parents see your name, class and school, and choose which child to share and the scope: progress, detailed results, assigned activities.",
+          "Teachers see a child only after a parent accepts, and cannot search for children."
+        ]
+      },
+      {
+        "title": "Parents stay in control",
+        "items": [
+          "Parents can change the scope or revoke access at any time; it takes effect on the next request.",
+          "Class reports are aggregated, with no public ranking or comparison between children.",
+          "Every time a teacher views a child's data, it is logged."
+        ]
+      }
+    ]
+  },
+  "legal": {
+    "version": "Version {{version}}",
+    "draftNotice": "This is a summary of the commitments in the approved design. The full legal text is being written and will be reviewed by a legal expert under Vietnamese law (Personal Data Protection Law 2025, Decree 356/2025/ND-CP, Law on Children 2016) before public launch."
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "sections": [
+      {
+        "title": "Data we collect",
+        "items": [
+          "Parent/teacher account: name, email, password (stored hashed, unreadable by anyone), phone number if you enter it; for teachers also school and province.",
+          "Child profile: nickname, birth month or age group, an avatar from our set, preferred areas, suggested daily time. We do not collect full name, exact birth date, gender or real photos.",
+          "In-app learning results: activities done, right/wrong, attempts, time.",
+          "Technical data for security: login sessions, activity logs; IP addresses are hashed before storage."
+        ]
+      },
+      {
+        "title": "What we use it for",
+        "items": [
+          "Running your account and your child's learning mode.",
+          "Letting parents (and teachers they allow) see progress.",
+          "Giving learning suggestions with transparent rules, only with parental consent.",
+          "No advertising, no selling or sharing of data with third parties for commercial purposes."
+        ]
+      },
+      {
+        "title": "Consent",
+        "paragraphs": [
+          "A child's data is processed only with parental consent. Each consent (learning data processing, AI analysis, sharing with teachers, feature emails) is recorded with the policy version and can be withdrawn separately."
+        ]
+      },
+      {
+        "title": "Your rights",
+        "items": [
+          "See and correct your information; withdraw consent.",
+          "Request a data export (JSON/CSV file, handled within 72 hours).",
+          "Delete a child profile or your account: hidden immediately, permanently deleted after 30 days (or immediately if you choose). Deleted data disappears from backups when old backups expire (at most 90 days)."
+        ]
+      },
+      {
+        "title": "Protecting data",
+        "items": [
+          "Encrypted in transit (HTTPS) and at rest (disks, backups).",
+          "Strict access control: only the owning parent and teachers they allow can open a child profile; administrators see details only with a stated reason, and it is logged."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of use",
+    "sections": [
+      {
+        "title": "The service",
+        "paragraphs": [
+          "AI Kids is a free, ad-free learning platform for children aged 3–6, used through a parent's or a teacher's account."
+        ]
+      },
+      {
+        "title": "Accounts",
+        "items": [
+          "Account holders must be adults. Children do not create accounts; parents create and manage their child's profile.",
+          "You are responsible for keeping your password and parent PIN secret.",
+          "Teacher accounts must be verified by an administrator before class features can be used."
+        ]
+      },
+      {
+        "title": "Acceptable use",
+        "items": [
+          "Do not access a child's data without the parent's permission.",
+          "Do not use the service to advertise to, collect information from or contact children.",
+          "We may lock accounts that break these rules to protect children."
+        ]
+      },
+      {
+        "title": "Content and suggestions",
+        "paragraphs": [
+          "Learning content follows the current Preschool Education Programme and is reviewed before publication. AI suggestions are for guidance only and do not replace a teacher's or specialist's judgement."
+        ]
+      }
+    ]
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "items": [
+      {
+        "q": "Is AI Kids really free?",
+        "a": "Yes. Every learning feature is free, with no ads and no in-app purchases."
+      },
+      {
+        "q": "Does my child need an account?",
+        "a": "No. A parent signs up, creates a profile for the child (just a nickname and birth month or age group) and opens child mode on the family device."
+      },
+      {
+        "q": "How do I stop my child from leaving child mode?",
+        "a": "Child mode is fullscreen with no outside links. Leaving it requires the parent PIN; reloading the page keeps child mode on."
+      },
+      {
+        "q": "Can teachers see my child's data?",
+        "a": "Only after you accept their invitation and choose what to share. You can revoke access at any time, with immediate effect."
+      },
+      {
+        "q": "Are the AI suggestions a professional assessment?",
+        "a": "No. They are based on practice results in the app, always come with a reason and appear only when there is enough data. The AI does not diagnose and does not replace a teacher's or specialist's opinion."
+      },
+      {
+        "q": "How do I delete my data?",
+        "a": "In Privacy & data, a parent can request an export, delete a child profile or delete the account. Data is hidden immediately and permanently deleted after 30 days."
+      }
+    ],
+    "contactTitle": "Contact support",
+    "contactNotConfigured": "The official support email address will be published before launch."
+  }
+}

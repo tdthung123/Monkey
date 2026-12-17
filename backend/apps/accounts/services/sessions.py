@@ -10,6 +10,7 @@ import logging
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
+from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
 from rest_framework_simplejwt.exceptions import TokenError
@@ -166,6 +167,29 @@ def session_from_refresh(raw_token: str) -> AuthSession | None:
     return AuthSession.objects.filter(
         pk=token.get("sid"), user_id=token.get("user_id"), refresh_jti=token["jti"]
     ).first()
+
+
+# ---------------------------------------------------------------------------------------
+# Child mode marker (UC-16 / UC-37)
+# ---------------------------------------------------------------------------------------
+# While a parent login session has child mode open, the refresh cookie must not hand out
+# parent tokens again (a reload in the child's browser would otherwise skip the PIN gate).
+# The children app sets the marker when it issues a child token and clears it when the
+# PIN gate is passed; it expires with the child token.
+def _child_mode_key(session_id) -> str:
+    return f"child-mode-open:{session_id}"
+
+
+def mark_child_mode_open(session_id, ttl_seconds: int) -> None:
+    cache.set(_child_mode_key(session_id), 1, ttl_seconds)
+
+
+def clear_child_mode(session_id) -> None:
+    cache.delete(_child_mode_key(session_id))
+
+
+def child_mode_open(session_id) -> bool:
+    return cache.get(_child_mode_key(session_id)) is not None
 
 
 def cleanup_sessions(retention_days: int) -> int:

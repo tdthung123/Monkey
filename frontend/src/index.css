@@ -1,0 +1,88 @@
+@import 'tailwindcss';
+
+/* Design tokens (doc 11 §11.1). Pastels are backgrounds only; text and icons on them use
+   the dark shades so contrast stays at WCAG AA (>= 4.5:1). */
+@theme {
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-child: 'Nunito', 'Be Vietnam Pro', system-ui, sans-serif;
+
+  --color-ink: #1f2937;
+  --color-ink-soft: #4b5563;
+  --color-line: #e5e7eb;
+  --color-cream: #fffdf8;
+  --color-mist: #f7f8fa;
+
+  --color-sky: #a7d8f0;
+  --color-sky-50: #eef8fd;
+  --color-mint: #b8e6c1;
+  --color-mint-50: #eff9f1;
+  --color-sun: #ffe8a3;
+  --color-sun-50: #fff8e1;
+  --color-peach: #ffc9a3;
+  --color-peach-50: #fff2e8;
+  --color-lavender: #e3d9f7;
+  --color-rose: #fad4de;
+
+  /* Accent for actions and links (white text on it: 8.1:1). */
+  --color-brand: #1d5b79;
+  --color-brand-dark: #164863;
+  --color-brand-50: #e8f2f7;
+
+  /* Feedback, adult area. Error is a soft red (doc 11). */
+  --color-success: #166534;
+  --color-success-50: #ecfdf3;
+  --color-warning: #8a4b00;
+  --color-warning-50: #fff7e6;
+  --color-danger: #b42318;
+  --color-danger-50: #fef3f2;
+
+  --radius-adult: 0.875rem; /* 14px, within 12–16px */
+  --radius-child: 1.75rem; /* 28px, within 24–32px */
+
+  --text-child: 1.5rem; /* >= 24px */
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-cream font-sans text-base text-ink antialiased;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-brand;
+  }
+}
+
+/* Motion <= 400ms and off for users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
