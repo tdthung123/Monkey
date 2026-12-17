@@ -109,13 +109,16 @@ curl -b jar -c jar -X POST $API/auth/refresh -H 'X-Requested-With: XMLHttpReques
 | `POST /auth/parent-gate` | Cookie + PIN | Thoát chế độ trẻ; sai 5 lần khóa 5 phút; mọi child token cũ mất hiệu lực |
 | `GET /child/me`, `/child/categories`, `/child/categories/{code}/items` | Child token | Chỉ nội dung đã xuất bản, đúng nhóm tuổi (±1 nhóm nếu phụ huynh bật) |
 | `GET /child/lessons/{id}`, `/child/games/{id}` | Child token | Hoạt động/cấp độ kèm đáp án (phản hồi tức thì) và bản đồ media để tải trước |
-| `GET /child/emotions` | Child token | 6 cảm xúc, hoạt động phù hợp tuổi, kèm thông báo "không dùng để chẩn đoán" |
+| `GET /child/emotions` | Child token | 5 cảm xúc theo Chương trình GDMN, hoạt động phù hợp tuổi, kèm thông báo "không dùng để chẩn đoán" |
 | `GET /home-activities`, `/home-activities/{id}` | Phụ huynh, giáo viên | Lọc `skill`, `category`, `age_group`, `search` |
 | `GET /public/categories`, `/public/stats` | Công khai | Số liệu không tính dữ liệu demo |
+| `GET /public/curriculum` | Công khai | Văn bản chương trình làm căn cứ, các mục nội dung và kỹ năng gắn với từng mục (không gồm kỹ năng demo) |
 
 Child token chỉ dùng được ở `/child/*` (API khác trả 403); token người lớn không vào được `/child/*`. Child token mất hiệu lực ngay khi phụ huynh đăng xuất, hồ sơ bị tạm ẩn/xóa, hoặc rút đồng ý xử lý dữ liệu trẻ.
 
 **Nội dung học:** 8 kiểu tương tác (`choose_correct`, `listen_choose`, `drag_match`, `counting`, `sorting`, `memory_flip`, `spot_difference`, `jigsaw`), cấu hình kiểm tra bằng JSON Schema + quy tắc chéo (`apps/learning/interactions.py`). 10 loại trò chơi dùng lại các kiểu này. Quy trình duyệt: nháp → chờ duyệt → xuất bản → lưu trữ, người duyệt phải khác người soạn; trước Sprint 3 (Admin API) thao tác trong Django admin bằng các action "Gửi duyệt", "Duyệt và xuất bản".
+
+**Nguồn kiến thức:** mỗi kỹ năng phải gắn ít nhất một mục của Chương trình giáo dục mầm non đang có hiệu lực (01/VBHN-BGDĐT, 13/4/2021). Bài học, trò chơi, hoạt động tại nhà của kỹ năng chưa có nguồn không gửi duyệt và không xuất bản được. Danh mục 26 mục chương trình và 21 kỹ năng được nạp bằng migration (không phải dữ liệu demo). Bảng ánh xạ và mức độ kiểm chứng: `docs/13-curriculum-mapping.md`.
 
 Mọi lỗi theo định dạng `{"error": {"code","message","details","request_id"}}`. Truy cập đối tượng của người khác trả **404** (có test IDOR).
 
@@ -152,6 +155,8 @@ Business logic nằm trong `services/`; view chỉ kiểm tra đầu vào và g�
 | `skills`, `media_assets` thêm cột `is_demo` | Dữ liệu demo cần kỹ năng và hình riêng; phải phân biệt được để không lẫn với nội dung thật |
 | `skills` thêm `sort_order`; `emotions` thêm `sort_order`; `ChildLearningGoal` dùng khóa chính kép (child, category) | Thứ tự hiển thị; đúng thiết kế PK `(child_id, category_id)` |
 | Rút đồng ý `child_data_processing` ⇒ mọi hồ sơ trẻ chuyển "tạm ẩn" | Không còn cơ sở xử lý dữ liệu trẻ; mở lại hồ sơ cần đồng ý lại |
+| Thêm bảng `curriculum_sources`, `curriculum_items` và bảng nối `skill_curriculum_items` | Yêu cầu của chủ sản phẩm (17/12/2026): kiến thức phải có thật và có nguồn rõ ràng. Lưu văn bản nguồn (số hiệu, ngày, tình trạng hiệu lực, đường dẫn, ngày truy cập) và từng mục nội dung; quy trình duyệt chặn nội dung của kỹ năng chưa có nguồn |
+| Bỏ cảm xúc `worried` (Lo lắng), còn 5 cảm xúc | Chương trình GDMN không nêu "lo lắng"; chủ sản phẩm chọn bỏ (17/12/2026). Migration từ chối chạy nếu còn hoạt động gắn với cảm xúc này |
 | Thêm `jsonschema` vào requirements | Thiết kế yêu cầu validate cấu hình theo JSON Schema |
 
 ## 8. Lưu ý triển khai

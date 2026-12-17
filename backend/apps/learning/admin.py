@@ -5,7 +5,16 @@ from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 
 from . import services
-from .models import HomeActivity, LearningCategory, Lesson, LessonContent, MediaAsset, Skill
+from .models import (
+    CurriculumItem,
+    CurriculumSource,
+    HomeActivity,
+    LearningCategory,
+    Lesson,
+    LessonContent,
+    MediaAsset,
+    Skill,
+)
 
 
 class WorkflowAdminMixin:
@@ -64,6 +73,20 @@ class SkillAdmin(admin.ModelAdmin):
     )
     list_filter = ("category", "is_assessable", "is_demo")
     search_fields = ("code", "name")
+    filter_horizontal = ("curriculum_items",)
+
+
+@admin.register(CurriculumSource)
+class CurriculumSourceAdmin(admin.ModelAdmin):
+    list_display = ("document_number", "title", "issued_on", "status", "accessed_on")
+    list_filter = ("status",)
+
+
+@admin.register(CurriculumItem)
+class CurriculumItemAdmin(admin.ModelAdmin):
+    list_display = ("code", "title", "domain", "source", "min_age_months", "max_age_months")
+    list_filter = ("source", "domain")
+    search_fields = ("code", "title", "section_ref")
 
 
 @admin.register(MediaAsset)

@@ -88,7 +88,6 @@ def test_emotions(child_client, demo):
         "angry",
         "scared",
         "surprised",
-        "worried",
     ]
     happy = data["emotions"][0]
     assert happy["activities"][0]["activity_kind"] == "story"

@@ -13,7 +13,12 @@ from apps.games.selectors import published_games
 
 from . import presenters
 from .models import ContentStatus, LearningCategory
-from .selectors import active_categories, published_home_activities, published_lessons
+from .selectors import (
+    active_categories,
+    curriculum_sources,
+    published_home_activities,
+    published_lessons,
+)
 
 _ANY = OpenApiTypes.OBJECT
 MAX_ITEMS_PER_CATEGORY = 100
@@ -152,3 +157,18 @@ class PublicStatsView(APIView):
                 "home_activities": HomeActivity.objects.filter(published, is_demo=False).count(),
             }
         )
+
+
+class PublicCurriculumView(APIView):
+    """Official sources the learning content is grounded in, with the skills citing them."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        tags=["public"],
+        responses=_ANY,
+        summary="Văn bản chương trình làm căn cứ cho kỹ năng và nội dung",
+    )
+    def get(self, request):
+        return Response([presenters.curriculum_source(s) for s in curriculum_sources()])

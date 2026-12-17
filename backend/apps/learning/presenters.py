@@ -48,6 +48,38 @@ def skill_ref(skill) -> dict:
     return {"code": skill.code, "name": localized(skill, "name")}
 
 
+def curriculum_source(source) -> dict:
+    return {
+        "code": source.code,
+        "title": source.title,
+        "document_number": source.document_number,
+        "issuer": source.issuer,
+        "issued_on": source.issued_on.isoformat(),
+        "status": source.status,
+        "url": source.url,
+        "accessed_on": source.accessed_on.isoformat(),
+        "notes": source.notes,
+        "items": [
+            {
+                "code": item.code,
+                "domain": item.domain,
+                "domain_name": item.get_domain_display(),
+                "section_ref": item.section_ref,
+                "title": item.title,
+                # Our paraphrase, not the document's wording.
+                "summary": item.summary,
+                "min_age_months": item.min_age_months,
+                "max_age_months": item.max_age_months,
+                "skills": [
+                    {**skill_ref(skill), "category": skill.category.code}
+                    for skill in item.skills.all()
+                ],
+            }
+            for item in source.items.all()
+        ],
+    }
+
+
 def _content_card(obj, kind: str) -> dict:
     return {
         "type": kind,

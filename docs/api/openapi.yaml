@@ -912,6 +912,24 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/public/curriculum:
+    get:
+      operationId: public_curriculum_retrieve
+      description: Official sources the learning content is grounded in, with the
+        skills citing them.
+      summary: Văn bản chương trình làm căn cứ cho kỹ năng và nội dung
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/public/stats:
     get:
       operationId: public_stats_retrieve

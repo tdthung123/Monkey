@@ -70,6 +70,86 @@ class AgeRangeMixin(models.Model):
         ]
 
 
+class CurriculumDomain(models.TextChoices):
+    """The 5 developmental areas of the national preschool curriculum (Chương trình GDMN)."""
+
+    PHYSICAL = "physical", "Phát triển thể chất"
+    COGNITIVE = "cognitive", "Phát triển nhận thức"
+    LANGUAGE = "language", "Phát triển ngôn ngữ"
+    SOCIO_EMOTIONAL = "socio_emotional", "Phát triển tình cảm và kỹ năng xã hội"
+    AESTHETIC = "aesthetic", "Phát triển thẩm mỹ"
+
+
+class SourceStatus(models.TextChoices):
+    IN_FORCE = "in_force", "Đang có hiệu lực"
+    PILOT = "pilot", "Thí điểm"
+    REPEALED = "repealed", "Hết hiệu lực"
+
+
+# Sources a skill may be backed by when content is reviewed or published.
+CITABLE_SOURCE_STATUSES = (SourceStatus.IN_FORCE,)
+
+
+class CurriculumSource(UUIDModel):
+    """An official document that learning content is grounded in (catalogue data)."""
+
+    code = models.CharField(max_length=40, unique=True)
+    title = models.CharField(max_length=255)
+    document_number = models.CharField(max_length=60)
+    issuer = models.CharField(max_length=120)
+    issued_on = models.DateField()
+    status = models.CharField(max_length=10, choices=SourceStatus.choices)
+    url = models.URLField(max_length=500)
+    accessed_on = models.DateField()
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "curriculum_sources"
+        ordering = ["-issued_on", "code"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(status__in=SourceStatus.values), name="curriculum_source_status_valid"
+            )
+        ]
+        verbose_name = "văn bản nguồn"
+        verbose_name_plural = "văn bản nguồn"
+
+    def __str__(self):
+        return f"{self.document_number} – {self.title}"
+
+
+class CurriculumItem(UUIDModel, AgeRangeMixin):
+    """One content heading of a source document, cited by skills (catalogue data).
+
+    `title` is the heading as written in the document; `summary` is our short
+    paraphrase of the age-specific content and is labelled as such in the API."""
+
+    source = models.ForeignKey(CurriculumSource, on_delete=models.RESTRICT, related_name="items")
+    code = models.CharField(max_length=60, unique=True)
+    domain = models.CharField(max_length=20, choices=CurriculumDomain.choices)
+    section_ref = models.CharField(max_length=255)
+    title = models.CharField(max_length=255)
+    summary = models.TextField(blank=True)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        db_table = "curriculum_items"
+        ordering = ["source", "sort_order", "code"]
+        constraints = [
+            *AgeRangeMixin.age_constraints("curriculum_item"),
+            models.CheckConstraint(
+                condition=Q(domain__in=CurriculumDomain.values),
+                name="curriculum_item_domain_valid",
+            ),
+        ]
+        indexes = [models.Index(fields=["source", "domain"], name="curriculum_item_domain_ix")]
+        verbose_name = "mục chương trình"
+        verbose_name_plural = "mục chương trình"
+
+    def __str__(self):
+        return f"{self.section_ref}: {self.title}"
+
+
 class Skill(UUIDModel, AgeRangeMixin):
     category = models.ForeignKey(LearningCategory, on_delete=models.RESTRICT, related_name="skills")
     code = models.CharField(max_length=50, unique=True)
@@ -80,6 +160,11 @@ class Skill(UUIDModel, AgeRangeMixin):
     sort_order = models.PositiveSmallIntegerField(default=0)
     is_demo = models.BooleanField(default=False)
     translations = models.JSONField(default=dict, blank=True)
+    # Where the skill comes from in the official curriculum (no content is published
+    # for a skill without at least one in-force reference).
+    curriculum_items = models.ManyToManyField(
+        CurriculumItem, related_name="skills", blank=True, db_table="skill_curriculum_items"
+    )
 
     class Meta:
         db_table = "skills"

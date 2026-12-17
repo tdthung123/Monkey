@@ -11,6 +11,7 @@ from apps.learning.interactions import collect_media_ids, validate_config
 from apps.learning.media import sniff_mime, store_media
 from apps.learning.models import (
     ContentStatus,
+    CurriculumItem,
     HomeActivity,
     LearningCategory,
     Lesson,
@@ -209,9 +210,11 @@ class TestMedia:
 # --------------------------------------------------------------------------------------
 @pytest.fixture
 def skill(db):
-    return Skill.objects.create(
+    skill = Skill.objects.create(
         category=LearningCategory.objects.get(code="math"), code="count_1_5", name="Đếm đến 5"
     )
+    skill.curriculum_items.add(CurriculumItem.objects.get(code="gdmn_mg_2b_so_luong_dem"))
+    return skill
 
 
 @pytest.fixture

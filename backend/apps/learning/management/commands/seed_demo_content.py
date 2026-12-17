@@ -14,6 +14,7 @@ from apps.games.models import Game, GameLevel, GameType
 from apps.learning.media import store_media
 from apps.learning.models import (
     ContentStatus,
+    CurriculumItem,
     HomeActivity,
     InteractionType,
     LearningCategory,
@@ -103,6 +104,16 @@ class Command(BaseCommand):
             is_assessable=False,
             is_demo=True,
         )
+
+        # Demo skills cite the same curriculum items as their catalogue counterparts.
+        refs = {
+            colors: ["gdmn_mg_2a_do_vat", "gdmn_mg_5b_am_nhac_tao_hinh"],
+            shapes: ["gdmn_mg_2b_hinh_dang"],
+            counting: ["gdmn_mg_2b_so_luong_dem"],
+            feelings: ["gdmn_mg_4a_cam_xuc"],
+        }
+        for demo_skill, codes in refs.items():
+            demo_skill.curriculum_items.set(CurriculumItem.objects.filter(code__in=codes))
 
         def img(shape, color):
             return str(images[(shape, color)].pk)

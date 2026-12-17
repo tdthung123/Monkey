@@ -1,4 +1,6 @@
-"""The 6 basic emotions of Module 5 (FR-EMO-01). Catalogue data, not demo data."""
+"""The basic emotions of Module 5 (FR-EMO-01). Catalogue data, not demo data.
+
+"worried" was removed in 0003 (not in the national preschool curriculum)."""
 
 from django.db import migrations
 
