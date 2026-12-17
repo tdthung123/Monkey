@@ -116,8 +116,11 @@ def api_exception_handler(exc, context):
     else:
         message = _message_from_detail(detail, _DEFAULT_MESSAGES.get(code, "Lỗi."))
         reason = getattr(getattr(exc, "detail", None), "code", None)
-        if isinstance(exc, exceptions.Throttled) and exc.wait is not None:
-            details = {"retry_after_seconds": int(exc.wait)}
+        if isinstance(exc, exceptions.Throttled):
+            # DRF's own text is English ("Request was throttled..."): keep ours.
+            message = _DEFAULT_MESSAGES["rate_limited"]
+            if exc.wait is not None:
+                details = {"retry_after_seconds": int(exc.wait)}
         elif isinstance(detail, dict):
             details = {k: v for k, v in detail.items() if k not in ("detail", "messages")}
             details.pop("code", None)

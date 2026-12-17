@@ -4,6 +4,8 @@ Django 5.2 LTS, Django REST Framework, SimpleJWT, drf-spectacular, PostgreSQL 17
 
 ## 1. Chạy bằng Docker Compose (khuyến nghị)
 
+Windows: xem hướng dẫn từng bước ở [docs/huong-dan-chay-tren-windows.md](../docs/huong-dan-chay-tren-windows.md) (có script `infra/setup-windows.ps1` tự tạo `backend/.env`).
+
 ```bash
 cp backend/.env.example backend/.env
 # Điền 3 giá trị bí mật (mỗi lần chạy lệnh sinh một chuỗi khác nhau):
@@ -21,7 +23,7 @@ docker compose -f infra/docker-compose.yml up --build
 | OpenAPI | http://localhost:8000/api/v1/schema/ |
 | Health | http://localhost:8000/health/live, `/health/ready` |
 | Mailpit (xem email xác minh, đặt lại mật khẩu) | http://localhost:8025 |
-| MinIO (lưu ảnh/âm thanh, tệp xuất dữ liệu) | http://localhost:9001 (aikids-dev / aikids-dev-secret, chỉ dùng ở máy dev) |
+| Ảnh/âm thanh đã tải lên | Lưu trong `backend/media`, xem qua http://localhost:5173/media/… (không dùng MinIO ở máy dev nữa) |
 | Django admin | http://localhost:8000/django-admin/ |
 
 Tạo tài khoản admin: `docker compose -f infra/docker-compose.yml exec backend python manage.py createsuperuser`
@@ -207,6 +209,12 @@ Business logic nằm trong `services/`; view chỉ kiểm tra đầu vào và g�
 | Câu hỏi trong màn chơi có thể có `prompt_text` (≤120 ký tự) và `prompt_audio_id` (Sprint 5) | Không đổi CSDL (nằm trong JSON `config` của màn chơi, được kiểm tra khi lưu, không ảnh hưởng chấm điểm). Cần để mỗi câu trong trò chơi được đọc to riêng, ví dụ "Hình tròn ở đâu?" |
 | Thẻ bài/trò chơi trong khu vực trẻ có `completed`, màn chơi có `completed`, `/child/me` có `minutes_today` (Sprint 5) | Không đổi CSDL (tính từ `LearningResult`). Cần cho ngôi sao "đã xong" (S-43/S-45) và màn nghỉ khi đủ giới hạn phút mỗi ngày (S-49) |
 | `seed_demo_content` thêm bài "[Demo] Hình và màu" và trò chơi "[Demo] Lật thẻ ghi nhớ" (Sprint 5) | Chỉ dữ liệu demo (`is_demo=true`), để mọi kiểu tương tác có bài chạy thử; lệnh vẫn chạy lại an toàn |
+| API mới `GET /teacher/content` và `GET /teacher/content/{lesson\|game}/{id}` (Sprint 6) | Không đổi CSDL. Giáo viên cần tìm và xem trước bài/trò chơi đã xuất bản để giao bài (S-64); chỉ trả nội dung đã xuất bản |
+| Báo cáo lớp có thêm `weekly`: 8 tuần gần nhất, số trẻ có học và số lượt (Sprint 6) | Không đổi CSDL. Chỉ tính trẻ mà phụ huynh cho phép chia sẻ tiến độ; không xếp hạng |
+| `GET /me` có thêm `admin_groups` (Sprint 6) | Không đổi CSDL. Giao diện quản trị chỉ hiện mục mà nhóm quyền cho phép; backend vẫn kiểm tra quyền ở mỗi request |
+| `GET /admin-api/users` thêm bộ lọc `verification=pending\|verified\|rejected`, mỗi người dùng có thêm `teacher` (trường, tỉnh) (Sprint 6) | Không đổi CSDL. Cần cho hàng chờ xác minh giáo viên |
+| Tải lên media trùng nội dung (cùng SHA-256) trả `200` kèm `reused: true` và tệp sẵn có; tải mới trả `201` kèm `reused: false` (Sprint 6) | Không đổi CSDL. Trước đây trả `201` như tạo mới nhưng mô tả mới bị bỏ qua, dễ gây hiểu nhầm |
+| Lỗi quá giới hạn tần suất (429) có thông điệp tiếng Việt và `details.retry_after_seconds` (Sprint 6) | Không đổi CSDL. Để màn đăng nhập báo đúng số giây phải chờ |
 | Thêm `jsonschema` vào requirements | Thiết kế yêu cầu validate cấu hình theo JSON Schema |
 
 ## 8. Lưu ý triển khai

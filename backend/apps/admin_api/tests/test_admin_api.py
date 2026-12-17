@@ -43,6 +43,8 @@ def test_non_admin_and_wrong_group_are_refused(ready_parent, login_as, make_admi
     assert editor.get(f"{B}/audit-logs").status_code == 403
     _, nobody = make_admin()
     assert nobody.get(f"{B}/dashboard").status_code == 403
+    assert editor.get("/api/v1/me").data["admin_groups"] == ["content_editor"]
+    assert login_as(ready_parent).get("/api/v1/me").data["admin_groups"] == []
 
 
 class TestUsersAndChildren:
@@ -69,6 +71,9 @@ class TestUsersAndChildren:
         _, client = make_admin("support")
         tclient = login_as(teacher)
         assert tclient.get("/api/v1/teacher/classrooms").status_code == 403
+        pending = client.get(f"{B}/users?verification=pending").data["results"]
+        assert [u["id"] for u in pending] == [str(teacher.pk)]
+        assert pending[0]["teacher"]["school_name"]
         response = client.post(f"{B}/teachers/{teacher.pk}/verify")
         assert response.data["verification_status"] == "verified"
         assert TeacherProfile.objects.get(user=teacher).verified_by is not None
@@ -215,6 +220,19 @@ class TestContent:
             format="multipart",
         )
         assert ok.status_code == 201, ok.content
+        assert ok.data["reused"] is False
+        again = editor.post(
+            f"{B}/media",
+            {
+                "file": SimpleUploadedFile("c.png", PNG, content_type="image/png"),
+                "kind": "image",
+                "license_note": "Khác",
+                "alt_text": "Mô tả khác",
+            },
+            format="multipart",
+        )
+        assert again.status_code == 200
+        assert again.data["reused"] is True and again.data["id"] == ok.data["id"]
         fake = editor.post(
             f"{B}/media",
             {

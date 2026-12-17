@@ -1474,6 +1474,14 @@ paths:
         name: search
         schema:
           type: string
+      - in: query
+        name: verification
+        schema:
+          type: string
+          enum:
+          - pending
+          - rejected
+          - verified
       tags:
       - admin
       security:
@@ -1663,7 +1671,8 @@ paths:
     post:
       operationId: auth_refresh_create
       summary: 'Làm mới access token bằng cookie refresh (xoay vòng). Yêu cầu header
-        X-Requested-With: XMLHttpRequest.'
+        X-Requested-With: XMLHttpRequest. Trả 409 (reason=child_mode_active) khi phiên
+        đang mở chế độ trẻ.'
       tags:
       - auth
       responses:
@@ -3416,6 +3425,78 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/teacher/content:
+    get:
+      operationId: teacher_content_list
+      description: 'Published lessons and games a teacher can assign (S-66). Not in
+        doc 10: see README.'
+      summary: Bài học và trò chơi đã xuất bản để giao cho lớp
+      parameters:
+      - in: query
+        name: age_group
+        schema:
+          type: string
+          enum:
+          - 3-4
+          - 4-5
+          - 5-6
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: Mã lĩnh vực
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Tìm trong tiêu đề
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - game
+          - lesson
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/teacher/content/{kind}/{content_id}:
+    get:
+      operationId: teacher_content_detail
+      summary: Xem trước một bài học / trò chơi trước khi giao
+      parameters:
+      - in: path
+        name: content_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - teacher
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/teacher/invitations/{invitation_id}/cancel:
     post:
       operationId: teacher_invitations_cancel_create
@@ -3881,12 +3962,16 @@ components:
         daily_minutes_limit:
           type: integer
           nullable: true
+        minutes_today:
+          type: integer
+          description: Số phút đã học hôm nay (giờ địa phương)
       required:
       - age_group
       - avatar_key
       - daily_minutes_limit
       - display_name
       - id
+      - minutes_today
     ChildProfile:
       type: object
       properties:
@@ -6105,11 +6190,19 @@ components:
           type: string
           format: date-time
           readOnly: true
+        admin_groups:
+          type: array
+          items:
+            type: string
+          description: Internal admin groups, so the admin UI shows only what the
+            account may use.
+          readOnly: true
         created_at:
           type: string
           format: date-time
           readOnly: true
       required:
+      - admin_groups
       - created_at
       - deletion_scheduled_at
       - email
@@ -6148,6 +6241,12 @@ components:
           type: string
           nullable: true
           readOnly: true
+        teacher:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          description: School details the support team checks before verifying (S-82).
+          readOnly: true
         groups:
           type: array
           items:
@@ -6179,6 +6278,7 @@ components:
       - is_email_verified
       - last_login
       - role
+      - teacher
       - verification_status
     VerificationStatusEnum:
       enum:

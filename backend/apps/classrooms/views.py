@@ -1,4 +1,5 @@
 from django.db.models import Count, Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -6,8 +7,12 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.children.models import AGE_GROUP_MONTHS
 from apps.children.selectors import children_of
 from apps.core.permissions import IsParent
+from apps.games.selectors import published_games
+from apps.learning import presenters
+from apps.learning.selectors import published_lessons
 from apps.learning.views import ChildAreaView
 
 from . import reports, services
@@ -242,6 +247,68 @@ class ClassroomReportView(TeacherView):
     @extend_schema(tags=["teacher"], responses=_ANY, summary="Báo cáo lớp (tổng hợp)")
     def get(self, request, classroom_id):
         return Response(reports.classroom_report(self.classroom(classroom_id)))
+
+
+MAX_CONTENT_RESULTS = 100
+_CONTENT_FILTERS = [
+    OpenApiParameter("type", str, enum=["lesson", "game"]),
+    OpenApiParameter("category", str, description="Mã lĩnh vực"),
+    OpenApiParameter("age_group", str, enum=["3-4", "4-5", "5-6"]),
+    OpenApiParameter("search", str, description="Tìm trong tiêu đề"),
+]
+
+
+def _content_queryset(kind: str, params):
+    age_group = params.get("age_group")
+    lo, hi = AGE_GROUP_MONTHS.get(age_group, (0, 10_000))
+    qs = published_lessons(lo, hi) if kind == "lesson" else published_games(lo, hi)
+    if params.get("category"):
+        qs = qs.filter(skill__category__code=params["category"])
+    if params.get("search"):
+        qs = qs.filter(title__icontains=params["search"].strip()[:80])
+    return qs.order_by("skill__category__sort_order", "title")
+
+
+class TeacherContentListView(TeacherView):
+    """Published lessons and games a teacher can assign (S-66). Not in doc 10: see README."""
+
+    @extend_schema(
+        tags=["teacher"],
+        parameters=_CONTENT_FILTERS,
+        responses=_ANY,
+        operation_id="teacher_content_list",
+        summary="Bài học và trò chơi đã xuất bản để giao cho lớp",
+    )
+    def get(self, request):
+        kind = request.query_params.get("type")
+        kinds = [kind] if kind in ("lesson", "game") else ["lesson", "game"]
+        items = []
+        for k in kinds:
+            card = presenters.lesson_card if k == "lesson" else presenters.game_card
+            for obj in _content_queryset(k, request.query_params)[:MAX_CONTENT_RESULTS]:
+                items.append({**card(obj), "category": obj.skill.category.code})
+        cover_ids = [i["cover_image_id"] for i in items]
+        return Response({"items": items, "media": presenters.media_map(cover_ids)})
+
+
+class TeacherContentDetailView(TeacherView):
+    @extend_schema(
+        tags=["teacher"],
+        responses=_ANY,
+        operation_id="teacher_content_detail",
+        summary="Xem trước một bài học / trò chơi trước khi giao",
+    )
+    def get(self, request, kind, content_id):
+        if kind not in ("lesson", "game"):
+            raise Http404
+        if kind == "lesson":
+            lesson = get_object_or_404(
+                _content_queryset("lesson", {}).prefetch_related("contents__skill"),
+                pk=content_id,
+            )
+            return Response(presenters.lesson_detail(lesson))
+        game = get_object_or_404(_content_queryset("game", {}), pk=content_id)
+        return Response(presenters.game_detail(game))
 
 
 # --------------------------------------------------------------------------------------

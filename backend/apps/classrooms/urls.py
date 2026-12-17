@@ -54,6 +54,12 @@ urlpatterns = [
         v.ClassroomReportView.as_view(),
         name="teacher-classroom-report",
     ),
+    path("teacher/content", v.TeacherContentListView.as_view(), name="teacher-content"),
+    path(
+        "teacher/content/<str:kind>/<uuid:content_id>",
+        v.TeacherContentDetailView.as_view(),
+        name="teacher-content-detail",
+    ),
     path("parent/invitations", v.ParentInvitationListView.as_view(), name="parent-invitations"),
     path(
         "parent/invitations/<uuid:invitation_id>/accept",

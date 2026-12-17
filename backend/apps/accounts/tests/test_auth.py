@@ -182,8 +182,12 @@ class TestLogin:
         assert login(api, parent.email).status_code == 401
 
     def test_login_throttle_per_ip(self, api, parent):
-        codes = [login(api, f"x{i}@example.com", "abcdefgh1").status_code for i in range(6)]
-        assert codes[-1] == 429
+        responses = [login(api, f"x{i}@example.com", "abcdefgh1") for i in range(6)]
+        assert responses[-1].status_code == 429
+        error = responses[-1].data["error"]
+        # Our own Vietnamese message, not DRF's English "Request was throttled".
+        assert error["message"] == "Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau."
+        assert error["details"]["retry_after_seconds"] > 0
 
 
 class TestAccessToken:

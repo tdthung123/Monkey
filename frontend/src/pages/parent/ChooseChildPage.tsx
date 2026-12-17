@@ -1,10 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import {
   Alert,
+  ButtonLink,
   CardListSkeleton,
   EmptyState,
   ErrorState,
@@ -39,7 +40,12 @@ export function ChooseChildPage() {
             ? t('chooseChild.pinRequired')
             : blocker.reason === 'consent_required'
               ? t('chooseChild.consentRequired')
-              : blocker.message}
+              : blocker.message}{' '}
+          {(blocker.reason === 'pin_required' || blocker.reason === 'consent_required') && (
+            <Link to="/phu-huynh/bat-dau" className="font-semibold underline">
+              {t('parent.setupLink')}
+            </Link>
+          )}
         </Alert>
       )}
       {children.isPending && <CardListSkeleton count={4} className="grid-cols-2 md:grid-cols-4" />}
@@ -49,6 +55,7 @@ export function ChooseChildPage() {
           icon={<Users className="size-7" />}
           title={t('parent.noChildrenTitle')}
           description={t('parent.noChildrenDescription')}
+          action={<ButtonLink to="/phu-huynh/tre/them">{t('children.add')}</ButtonLink>}
         />
       )}
       {active.length > 0 && (

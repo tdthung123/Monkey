@@ -12,7 +12,9 @@ export function Modal({
   title,
   children,
   footer,
+  size = 'md',
 }: {
+  size?: 'md' | 'xl';
   open: boolean;
   onClose: () => void;
   title: ReactNode;
@@ -64,7 +66,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-lg animate-[pop-in_200ms_ease-out] rounded-t-adult bg-white p-5 shadow-xl sm:rounded-adult sm:p-6"
+        className={`relative max-h-[92dvh] w-full ${size === 'xl' ? 'max-w-4xl' : 'max-w-lg'} animate-[pop-in_200ms_ease-out] overflow-y-auto rounded-t-adult bg-white p-5 shadow-xl sm:rounded-adult sm:p-6`}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 id={titleId} className="text-lg font-bold">

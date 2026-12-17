@@ -12,3 +12,7 @@ export { FullPageSpinner, Spinner } from './Spinner';
 export { EmptyState, ErrorState } from './States';
 export { ToastProvider } from './Toast';
 export { useToast } from './toast-context';
+export { ConfirmDialog } from './ConfirmDialog';
+export { SelectField, Switch, TextAreaField } from './Form';
+export { Tabs } from './Tabs';
+export { Pager } from './Pager';

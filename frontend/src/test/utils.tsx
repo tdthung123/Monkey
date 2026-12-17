@@ -21,6 +21,7 @@ export function makeUser(overrides: Partial<User> = {}): User {
     is_email_verified: true,
     has_parent_pin: true,
     deletion_scheduled_at: null,
+    admin_groups: [],
     created_at: '2026-12-01T08:00:00Z',
     ...overrides,
   };

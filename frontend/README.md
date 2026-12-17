@@ -65,19 +65,25 @@ src/
 
 ## URL
 
-| URL                                                                                                                         | Màn hình           |
-| --------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `/`, `/danh-cho-phu-huynh`, `/danh-cho-giao-vien`, `/chinh-sach-quyen-rieng-tu`, `/dieu-khoan`, `/hoi-dap`                  | S-01 → S-06        |
-| `/dang-nhap`, `/dang-ky`, `/dang-ky-giao-vien`, `/kiem-tra-email`, `/xac-minh-email`, `/quen-mat-khau`, `/dat-lai-mat-khau` | S-10 → S-15        |
-| `/giao-vien/cho-xac-minh`                                                                                                   | S-16               |
-| `/phu-huynh`, `/phu-huynh/cho-be-hoc`                                                                                       | S-21 (khung), S-33 |
-| `/giao-vien`                                                                                                                | S-60 (khung)       |
-| `/quan-tri`                                                                                                                 | S-80               |
-| `/be`                                                                                                                       | S-41, S-50         |
-| `/be/chu-de`, `/be/chu-de/:code`                                                                                            | S-42, S-43         |
-| `/be/bai-hoc/:id` (`?giao=` bài được giao)                                                                                  | S-44, S-47, S-49   |
-| `/be/tro-choi/:id` (`?man=` mở thẳng một màn)                                                                               | S-45, S-47, S-49   |
-| `/be/cam-xuc`, `/be/bo-suu-tap`, `/be/bai-duoc-giao`                                                                        | S-46, S-48, S-41   |
+| URL                                                                                                                                     | Màn hình                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `/`, `/danh-cho-phu-huynh`, `/danh-cho-giao-vien`, `/chinh-sach-quyen-rieng-tu`, `/dieu-khoan`, `/hoi-dap`                              | S-01 → S-06                                                                                                      |
+| `/dang-nhap`, `/dang-ky`, `/dang-ky-giao-vien`, `/kiem-tra-email`, `/xac-minh-email`, `/quen-mat-khau`, `/dat-lai-mat-khau`             | S-10 → S-15                                                                                                      |
+| `/giao-vien/cho-xac-minh`                                                                                                               | S-16                                                                                                             |
+| `/phu-huynh`, `/phu-huynh/cho-be-hoc`                                                                                                   | Phụ huynh: trang chủ, mở chế độ trẻ                                                                              |
+| `/phu-huynh/bat-dau`, `/phu-huynh/tre`, `/tre/them`, `/tre/:id`, `/tre/:id/sua`, `/tre/:id/luot-hoc/:resultId`                          | Phụ huynh: bắt đầu (PIN, đồng ý, hồ sơ trẻ), danh sách trẻ, tiến độ có biểu đồ, chi tiết lượt học                |
+| `/phu-huynh/hoat-dong`, `/giao-vien`, `/loi-moi`, `/thong-bao`, `/cai-dat`, `/quyen-rieng-tu`                                           | Phụ huynh: hoạt động tại nhà, giáo viên và quyền chia sẻ, lời mời, thông báo, cài đặt, quyền riêng tư và dữ liệu |
+| `/giao-vien`, `/giao-vien/lop/:id` (`?tab=members\|invite\|assignments\|report`)                                                        | Giáo viên: danh sách lớp, lớp (trẻ, mời, bài giao, báo cáo)                                                      |
+| `/giao-vien/lop/:id/giao-bai`, `/bai-giao/:assignmentId`, `/tre/:childId`, `/tre/:childId/luot-hoc/:resultId`, `/in-ma-lop`             | Giáo viên: giao bài (xem trước, chạy thử), kết quả bài giao, tiến độ một trẻ, in mã lớp                          |
+| `/giao-vien/hoat-dong`, `/thong-bao`, `/ho-so`, `/cai-dat`                                                                              | Giáo viên: hoạt động tại nhà, thông báo, hồ sơ, cài đặt                                                          |
+| `/quan-tri`, `/nguoi-dung`, `/tre`                                                                                                      | Quản trị: bảng điều khiển, người dùng và xác minh giáo viên, tra cứu hồ sơ trẻ                                   |
+| `/quan-tri/duyet`, `/linh-vuc`, `/bai-hoc(/moi\|/:id)`, `/tro-choi(/moi\|/:id)`, `/hoat-dong-tai-nha(/moi\|/:id)`, `/cam-xuc`, `/media` | Quản trị nội dung: hàng chờ duyệt, lĩnh vực và kỹ năng, soạn bài học/trò chơi/hoạt động, cảm xúc, thư viện media |
+| `/quan-tri/yeu-cau-du-lieu`, `/nhat-ky`, `/bao-cao`, `/cai-dat`                                                                         | Quản trị cấp cao: yêu cầu dữ liệu, nhật ký, báo cáo sử dụng                                                      |
+| `/be`                                                                                                                                   | S-41, S-50                                                                                                       |
+| `/be/chu-de`, `/be/chu-de/:code`                                                                                                        | S-42, S-43                                                                                                       |
+| `/be/bai-hoc/:id` (`?giao=` bài được giao)                                                                                              | S-44, S-47, S-49                                                                                                 |
+| `/be/tro-choi/:id` (`?man=` mở thẳng một màn)                                                                                           | S-45, S-47, S-49                                                                                                 |
+| `/be/cam-xuc`, `/be/bo-suu-tap`, `/be/bai-duoc-giao`                                                                                    | S-46, S-48, S-41                                                                                                 |
 
 `/xac-minh-email`, `/dat-lai-mat-khau`, `/dieu-khoan`, `/chinh-sach-quyen-rieng-tu` được backend dùng trong
 email và cấu hình, không được đổi.
@@ -108,11 +114,29 @@ không tràn ngang.
 thật trong cùng mạng LAN (`npm run dev -- --host`, mở `http://<IP máy>:5173`), kiểm tra giọng đọc tiếng
 Việt có sẵn trên máy, kéo-thả bằng ngón tay, và âm lượng.
 
+## Phụ huynh, giáo viên, quản trị (Sprint 6)
+
+- **Phụ huynh:** bắt đầu theo từng bước (đặt PIN, đồng ý, tạo hồ sơ trẻ), sửa/xóa hồ sơ trẻ, tiến độ có
+  biểu đồ (theo ngày/tuần/tháng, có bảng ẩn cho trình đọc màn hình), lịch sử và chi tiết từng lượt học,
+  hoạt động tại nhà, chấp nhận lời mời và vào lớp bằng mã, chọn hoặc thu hồi quyền của giáo viên, thông báo
+  (có phân trang), cài đặt tài khoản, quyền riêng tư (đồng ý, tải dữ liệu, xóa tài khoản).
+- **Giáo viên:** tạo/sửa/lưu trữ lớp; mã lớp (xem, sao chép, in, đổi, tắt); mời phụ huynh bằng email;
+  giao bài kèm xem trước và chạy thử; kết quả bài giao; tiến độ từng trẻ trong phạm vi phụ huynh cho phép;
+  báo cáo lớp 8 tuần; hồ sơ giáo viên (đổi trường thì cần xác minh lại).
+- **Quản trị:** menu chỉ hiện mục mà nhóm quyền của tài khoản được dùng (hỗ trợ, soạn nội dung, duyệt,
+  cấp cao). Khóa tài khoản phải ghi lý do; xác minh hoặc từ chối giáo viên; xem hồ sơ trẻ cần lý do (≥10 ký
+  tự) và được ghi nhật ký. Soạn bài học, trò chơi, hoạt động tại nhà; gửi duyệt, duyệt, trả lại, lưu trữ.
+  Thư viện media bắt buộc ghi nguồn/giấy phép và mô tả ảnh; tải lên một tệp đã có thì mở tệp sẵn có thay vì
+  tạo bản trùng. Xử lý yêu cầu dữ liệu, xem nhật ký, báo cáo sử dụng (chỉ số tổng hợp).
+
+Đã chạy thử bằng Playwright với backend thật, ở 390 px và 1280 px, cho cả 3 khu vực: mọi nút trong luồng
+đều bấm được và có kết quả (toast, chuyển trang hoặc thông báo lỗi rõ ràng), không tràn ngang.
+
 ## Giới hạn hiện tại (theo kế hoạch)
 
-- Các trang phụ huynh/giáo viên/admin mới là khung với dữ liệu thật; tạo hồ sơ trẻ, đặt PIN, đồng ý,
-  quản lý lớp, CRUD nội dung thuộc Sprint 6.
-- Liên kết lời mời lớp học trong email (`/phu-huynh/loi-moi`) sẽ có màn hình ở Sprint 6 (S-28/S-29).
+- Quản lý nhóm quyền admin (S-95) vẫn làm trong Django admin (mặc định `/django-admin/`, đổi bằng biến `DJANGO_ADMIN_URL`), vì API chưa có màn này.
+- Cấu hình câu hỏi của bài học/màn chơi được soạn bằng ô JSON có mẫu sẵn cho 8 kiểu tương tác, nút chèn
+  ảnh/âm thanh từ thư viện và nút chạy thử ngay bằng trình chạy của bé; chưa có trình soạn kéo-thả.
 - Avatar, hình dán và khuôn mặt cảm xúc tạm hiển thị bằng emoji cho tới khi có bộ hình minh họa.
 - Ô "Hôm nay học gì" trên trang chủ của bé cần bộ gợi ý (Sprint 7). Chưa có nhạc nền (chưa có file
   âm thanh có giấy phép). "Nghe và chọn" chưa có bài mẫu vì chưa có file ghi âm; trình chạy đã có test.

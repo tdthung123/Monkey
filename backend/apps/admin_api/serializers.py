@@ -27,6 +27,7 @@ def _drf(exc: DjangoValidationError):
 
 class UserAdminSerializer(serializers.ModelSerializer):
     verification_status = serializers.SerializerMethodField()
+    teacher = serializers.SerializerMethodField()
     groups = serializers.SerializerMethodField()
 
     class Meta:
@@ -39,6 +40,7 @@ class UserAdminSerializer(serializers.ModelSerializer):
             "is_active",
             "is_email_verified",
             "verification_status",
+            "teacher",
             "groups",
             "created_at",
             "last_login",
@@ -49,6 +51,13 @@ class UserAdminSerializer(serializers.ModelSerializer):
     def get_verification_status(self, obj) -> str | None:
         profile = getattr(obj, "teacher_profile", None) if obj.role == "teacher" else None
         return profile.verification_status if profile else None
+
+    def get_teacher(self, obj) -> dict | None:
+        """School details the support team checks before verifying (S-82)."""
+        profile = getattr(obj, "teacher_profile", None) if obj.role == "teacher" else None
+        if profile is None:
+            return None
+        return {"school_name": profile.school_name, "province": profile.province}
 
     def get_groups(self, obj) -> list[str]:
         return sorted(g.name for g in obj.groups.all()) if obj.role == "admin" else []
