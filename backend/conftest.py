@@ -1,3 +1,5 @@
+import secrets
+
 import pytest
 from django.conf import settings
 from django.core.cache import cache
@@ -6,7 +8,8 @@ from rest_framework.test import APIClient
 from apps.accounts.models import Role, User
 from apps.teachers.models import TeacherProfile
 
-PASSWORD = "Hoc-vui-moi-ngay-2026"
+# A fresh password per test run: nothing secret-looking is kept in the source.
+PASSWORD = f"Hv-{secrets.token_urlsafe(16)}"
 TERMS = settings.LEGAL_DOCUMENTS["terms"]["version"]
 PRIVACY = settings.LEGAL_DOCUMENTS["privacy_policy"]["version"]
 

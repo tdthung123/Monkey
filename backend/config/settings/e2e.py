@@ -9,7 +9,9 @@ from .dev import *  # noqa: F403
 from .dev import BASE_DIR, ENVIRONMENT, REST_FRAMEWORK, env
 
 if ENVIRONMENT in {"staging", "production"}:
-    raise RuntimeError("config.settings.e2e chỉ dùng cho kiểm thử, không dùng cho staging/production.")
+    raise RuntimeError(
+        "config.settings.e2e chỉ dùng cho kiểm thử, không dùng cho staging/production."
+    )
 
 DEBUG = False
 EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
@@ -18,7 +20,5 @@ CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True
 REST_FRAMEWORK = {
     **REST_FRAMEWORK,
-    "DEFAULT_THROTTLE_RATES": {
-        scope: "1000/min" for scope in REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]
-    },
+    "DEFAULT_THROTTLE_RATES": dict.fromkeys(REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"], "1000/min"),
 }
