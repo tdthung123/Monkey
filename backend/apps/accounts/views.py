@@ -196,9 +196,7 @@ class RefreshView(PublicAPIView):
                 ),
                 status=status.HTTP_401_UNAUTHORIZED,
             )
-            # On a benign concurrent-rotation race the browser already holds the new cookie.
-            if str(exc) != "rotation_race":
-                clear_refresh_cookie(response)
+            clear_refresh_cookie(response)
             return response
         return token_response(tokens)
 

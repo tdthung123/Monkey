@@ -32,6 +32,7 @@ jobs:
       EMAIL_FILE_PATH: ${{ github.workspace }}/e2e-mail
       E2E_MAIL_DIR: ${{ github.workspace }}/e2e-mail
       E2E_BASE_URL: http://127.0.0.1:5173
+      VITE_DEV_API_PROXY: http://127.0.0.1:8000
       E2E_ADMIN_EMAIL: admin.one@e2e.test
       E2E_ADMIN2_EMAIL: admin.two@e2e.test
     steps:
@@ -70,7 +71,9 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
-          nohup npx vite --host 127.0.0.1 > ../vite.log 2>&1 &
+          # The production build, served with the security headers (CSP etc.) from vite.config.ts.
+          npm run build
+          nohup npx vite preview --host 127.0.0.1 --port 5173 > ../vite.log 2>&1 &
           for i in $(seq 60); do
             curl -sf http://127.0.0.1:5173/api/v1/legal/policies/current > /dev/null && exit 0
             sleep 1

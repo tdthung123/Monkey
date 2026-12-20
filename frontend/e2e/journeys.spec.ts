@@ -127,6 +127,9 @@ test('bé học một bài, phụ huynh thấy tiến độ', async ({ page }) =
   await exitChildMode(page);
 
   await page.goto(`/phu-huynh/tre/${childId}`);
+  // The chart must render under the production CSP (no inline styles or eval).
+  await page.getByRole('tab', { name: 'Biểu đồ' }).click();
+  await expect(page.locator('.recharts-surface').first()).toBeVisible();
   await page.getByRole('tab', { name: 'Lịch sử' }).click();
   await page
     .getByRole('link', { name: new RegExp(lessonTitle.replace(/[[\]]/g, '\\$&')) })

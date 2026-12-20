@@ -119,7 +119,12 @@ def _rotate_locked(old: RefreshToken, request):
             and session.rotated_at is not None
             and timezone.now() - session.rotated_at <= ROTATION_RACE_GRACE
         )
-        return ("rotation_race", None) if in_grace else ("reuse_detected", session)
+        if not in_grace:
+            return "reuse_detected", session
+        # Benign race: two tabs refreshed at once, or the page was reloaded before the
+        # browser stored the new cookie (the first answer was dropped). Rejecting here would
+        # sign the user out, because the browser never received the newer token. Issue a new
+        # pair instead; the token just replaced stays usable for the same short grace window.
 
     new = _build_refresh(user, session.id)
     session.previous_jti = session.refresh_jti

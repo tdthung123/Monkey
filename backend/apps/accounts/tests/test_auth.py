@@ -255,13 +255,23 @@ class TestRefresh:
         assert AuditLog.objects.filter(action="auth.refresh_reuse_detected").exists()
 
     def test_concurrent_rotation_race_is_not_treated_as_theft(self, api, parent):
-        old = login(api, parent.email).cookies["aikids_refresh"].value
-        assert self._refresh(api).status_code == 200
-        api.cookies["aikids_refresh"] = old
-        response = self._refresh(api)
-        assert response.status_code == 401
-        assert AuthSession.objects.filter(user=parent, revoked_at__isnull=True).count() == 1
-        assert ROTATION_RACE_GRACE.total_seconds() <= 30
+        # A reload right after a refresh: the browser never stored the newer cookie and
+        # sends the previous one again. The user must stay signed in (found by the E2E suite).
+        with freeze_time("2026-06-01 08:00:00") as clock:
+            old = login(api, parent.email).cookies["aikids_refresh"].value
+            assert self._refresh(api).status_code == 200
+            api.cookies["aikids_refresh"] = old
+            clock.tick(2)
+            response = self._refresh(api)
+            assert response.status_code == 200
+            assert response.cookies["aikids_refresh"].value not in ("", old)
+            assert AuthSession.objects.filter(user=parent, revoked_at__isnull=True).count() == 1
+            assert ROTATION_RACE_GRACE.total_seconds() <= 30
+            # Outside the grace window the same old token is treated as theft.
+            api.cookies["aikids_refresh"] = old
+            clock.tick(ROTATION_RACE_GRACE.total_seconds() + 1)
+            assert self._refresh(api).status_code == 401
+            assert not AuthSession.objects.filter(user=parent, revoked_at__isnull=True).exists()
 
     def test_expired_refresh_token(self, api, parent):
         with freeze_time("2026-06-01 08:00:00"):
