@@ -146,6 +146,11 @@ Việt có sẵn trên máy, kéo-thả bằng ngón tay, và âm lượng.
 → đã làm / ẩn → phân tích lại (lần 2 bị giới hạn) → chế độ bé mở thẻ; admin tạo mẫu câu bị chặn từ cấm, chạy
 thử 8/8 đạt, duyệt, đổi ngưỡng và áp dụng.
 
+## Kiểm thử E2E (Sprint 8)
+
+`e2e/` chứa bộ Playwright chạy với backend thật và bản build production có header bảo mật (CSP…) ở 3 cỡ
+màn hình. Cách chạy: [e2e/README.md](e2e/README.md). Kết quả: `docs/14-kiem-thu-sprint-8.md`.
+
 ## Giới hạn hiện tại (theo kế hoạch)
 
 - Quản lý nhóm quyền admin (S-95) vẫn làm trong Django admin (mặc định `/django-admin/`, đổi bằng biến `DJANGO_ADMIN_URL`), vì API chưa có màn này.

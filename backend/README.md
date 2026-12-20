@@ -182,6 +182,12 @@ Khi nào phân tích: sau mỗi lượt học hoàn thành (Celery, sau commit),
 
 Chạy riêng bộ kịch bản AI: `pytest ai_engine -q`.
 
+### Sprint 8 – Kiểm thử
+
+- `tests/integration/`: ma trận phân quyền tự động cho mọi thao tác trong OpenAPI, luồng học xuyên module, chống N+1.
+- `perf/`: kiểm thử tải bằng locust (200 người dùng đồng thời) và script tạo tài khoản kiểm thử (chặn ở staging/production).
+- Kết quả chi tiết, checklist OWASP ASVS L1: `docs/14-kiem-thu-sprint-8.md`.
+
 ## 6. Cấu trúc
 
 ```
@@ -243,6 +249,10 @@ Business logic nằm trong `services/`; view chỉ kiểm tra đầu vào và g�
 | 16 mẫu câu tiếng Việt v1 được nạp ở trạng thái "đã duyệt" bằng migration (Sprint 7) | Để hệ thống chạy được ngay. **Cần chuyên gia giáo dục mầm non rà soát trước khi ra mắt**; sửa thì tạo phiên bản mới và duyệt trong màn "Cấu hình AI" |
 | Hoạt động tại nhà không tính vào giới hạn 2 gợi ý mỗi lĩnh vực, nhưng tối đa 2 hoạt động tại nhà (Sprint 7) | Nếu tính chung, bé đang gặp khó ở một lĩnh vực sẽ không bao giờ nhận được hoạt động tại nhà cho lĩnh vực đó |
 | Ô "Bài tiếp theo" sau mỗi lượt học vẫn dùng gợi ý đơn giản của Sprint 3 (Sprint 7) | Cần trả lời ngay trong request; danh sách đầy đủ có ở "Hôm nay học gì" |
+| Mật khẩu tối thiểu 12 ký tự, thay cho 8 (Sprint 8) | Không đổi CSDL. OWASP ASVS L1 mục 2.1.1; chỉ áp dụng khi đặt hoặc đổi mật khẩu. Chờ chủ dự án xác nhận |
+| Mọi trả lời `/api/` có `Content-Security-Policy`, `Permissions-Policy`; trả lời có đăng nhập có `Cache-Control: no-store` (Sprint 8) | Không đổi CSDL. ASVS V8.2.1, V14.4 |
+| Refresh token cũ gửi lại trong 10 giây ân hạn được cấp cặp token mới thay vì 401 (Sprint 8) | Không đổi CSDL. Trước đây tải lại trang ngay lúc làm mới phiên làm người dùng bị đăng xuất. Ngoài 10 giây vẫn coi là bị đánh cắp và thu hồi mọi phiên |
+| Thêm `config.settings.e2e` (Sprint 8) | Chỉ cho bộ E2E: email ghi ra tệp, Celery chạy ngay, nới giới hạn tần suất. Từ chối chạy khi `ENVIRONMENT` là staging hoặc production |
 | Thêm `jsonschema` vào requirements | Thiết kế yêu cầu validate cấu hình theo JSON Schema |
 
 ## 8. Lưu ý triển khai

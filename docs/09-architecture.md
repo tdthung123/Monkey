@@ -149,7 +149,7 @@ Lớp phân quyền ở backend (không tin dữ liệu từ frontend):
 ## 9.5. Bảo mật – tóm tắt biện pháp
 | Rủi ro | Biện pháp |
 |---|---|
-| Lộ mật khẩu | Argon2id, chính sách mật khẩu ≥ 8 ký tự + kiểm tra danh sách mật khẩu phổ biến |
+| Lộ mật khẩu | Argon2id, chính sách mật khẩu ≥ 12 ký tự (Sprint 8, theo OWASP ASVS L1; bản duyệt ban đầu là 8) + kiểm tra danh sách mật khẩu phổ biến |
 | Đánh cắp token | Access token ngắn hạn trong bộ nhớ; refresh trong cookie HttpOnly; xoay vòng + blacklist; phát hiện tái sử dụng refresh token → thu hồi toàn bộ phiên |
 | CSRF với cookie refresh | SameSite=Strict + kiểm tra header `X-Requested-With`/Origin cho endpoint refresh |
 | XSS | React escape mặc định, cấm `dangerouslySetInnerHTML` (lint), CSP nghiêm ngặt, làm sạch SVG tải lên |

@@ -189,7 +189,7 @@ class RefreshView(PublicAPIView):
             )
         try:
             tokens = session_service.rotate_refresh_token(raw, request)
-        except session_service.RefreshRejected as exc:
+        except session_service.RefreshRejected:
             response = Response(
                 error_body(
                     "not_authenticated", "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
