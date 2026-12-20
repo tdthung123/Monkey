@@ -29,6 +29,6 @@ Nền tảng giáo dục miễn phí, không quảng cáo cho trẻ 3–6 tuổi
 
 **Giai đoạn 5 – Sprint 8 (xong phần kỹ thuật, chờ UAT):** bộ E2E Playwright 60/60 ở 3 cỡ màn hình trên bản build có CSP; ma trận phân quyền tự động cho mọi API; quét ZAP 0 lỗi; thư viện không có lỗ hổng đã biết; 200 người dùng đồng thời: đọc p95 ≈ 70 ms, ghi p95 ≈ 110 ms. Sửa lỗi bị đăng xuất khi tải lại trang ngay lúc làm mới phiên. Báo cáo: [docs/14-kiem-thu-sprint-8.md](docs/14-kiem-thu-sprint-8.md); kế hoạch UAT: [docs/15-uat-plan.md](docs/15-uat-plan.md).
 
-**Tiếp theo – Sprint 9:** triển khai production (tên miền, HTTPS, header bảo mật ở máy chủ web, sao lưu, giám sát), tài liệu người dùng, nạp nội dung thật đã duyệt.
+**Tiếp theo – Sprint 9:** xác thực 2 lớp (TOTP) cho quản trị viên; triển khai production (tên miền, HTTPS, header bảo mật ở máy chủ web, sao lưu, giám sát), tài liệu người dùng, nạp nội dung thật đã duyệt.
 
 Hướng dẫn chạy backend: [backend/README.md](backend/README.md).

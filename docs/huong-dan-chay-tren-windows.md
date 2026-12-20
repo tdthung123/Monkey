@@ -153,7 +153,7 @@ Lệnh sẽ hỏi lần lượt:
 
 - **Email:** gõ email bạn muốn dùng.
 - **Full name:** gõ tên hiển thị.
-- **Password:** gõ mật khẩu hai lần. Mật khẩu cần ít nhất 12 ký tự và không quá phổ biến. Khi gõ mật khẩu, màn hình sẽ không hiện ký tự nào, đó là bình thường.
+- **Password:** gõ mật khẩu hai lần. Mật khẩu cần ít nhất 8 ký tự và không quá phổ biến. Khi gõ mật khẩu, màn hình sẽ không hiện ký tự nào, đó là bình thường.
 
 Tài khoản này đã xác minh email sẵn và có mọi quyền quản trị.
 

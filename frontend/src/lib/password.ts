@@ -1,2 +1,2 @@
-/** Same as the backend MinimumLengthValidator (OWASP ASVS 2.1.1). */
-export const MIN_PASSWORD = 12;
+/** Same as the backend MinimumLengthValidator (approved design: 8 characters). */
+export const MIN_PASSWORD = 8;

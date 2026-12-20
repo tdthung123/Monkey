@@ -71,7 +71,7 @@ Cách ghi trong bảng:
 
 | Mục | Yêu cầu (tóm tắt) | Trạng thái | Bằng chứng |
 |---|---|---|---|
-| V2.1.1 | Mật khẩu ≥ 12 ký tự | Đạt | `AUTH_PASSWORD_VALIDATORS` có min_length 12; frontend dùng `src/lib/password.ts`. **Đây là thay đổi so với thiết kế (8 ký tự)** |
+| V2.1.1 | Mật khẩu ≥ 12 ký tự | **Chưa đạt (chấp nhận)** | Hệ thống giữ 8 ký tự theo thiết kế đã duyệt. Chủ dự án chọn giữ 8 ngày 20/12/2026. Bù lại có chặn mật khẩu phổ biến, giới hạn tần suất và khóa tài khoản sau 5 lần sai. Đổi lại chỉ cần sửa `min_length` và `src/lib/password.ts` |
 | V2.1.2–2.1.4 | Cho phép mật khẩu dài, mọi ký tự, không cắt bớt | Đạt | Django lưu mật khẩu đầy đủ, băm bằng Argon2 |
 | V2.1.5–2.1.6 | Đổi mật khẩu cần mật khẩu cũ | Đạt | `change_password`; test trong `test_account.py` |
 | V2.1.7 | Chặn mật khẩu phổ biến hoặc đã lộ | Đạt | `CommonPasswordValidator` (danh sách khoảng 20.000 mật khẩu) |
@@ -93,7 +93,7 @@ Cách ghi trong bảng:
 | V4.1.5 | Lỗi phân quyền thì từ chối an toàn | Đạt | Mặc định `IsAuthenticated`; truy cập đối tượng của người khác trả 404 |
 | V4.2.1 | Chống IDOR | Đạt | Test IDOR ở từng app; ma trận phân quyền |
 | V4.2.2 | Chống CSRF | Đạt | API dùng Bearer token. Endpoint refresh đọc cookie nhưng có `CookieRequestGuard` (kiểm tra Origin và header riêng) và cookie `SameSite=Strict` |
-| V4.3.1 | Giao diện quản trị cần xác thực mạnh | Một phần | Có nhóm quyền và nhật ký; 2FA xem mục 5 |
+| V4.3.1 | Giao diện quản trị cần xác thực mạnh | Một phần | Có nhóm quyền và nhật ký; 2FA (TOTP) làm ở Sprint 9 |
 | V5.1.1–5.1.5 | Kiểm tra dữ liệu đầu vào | Đạt | DRF serializer, JSON Schema cho cấu hình nội dung, chuyển hướng chỉ trong ứng dụng |
 | V5.2.x | Làm sạch dữ liệu (HTML, SVG) | Đạt | Làm sạch SVG khi tải lên; React tự escape nội dung (không dùng `dangerouslySetInnerHTML`) |
 | V5.3.x | Mã hóa đầu ra, chống injection | Đạt | Truy vấn qua ORM (không ghép chuỗi SQL); ZAP không phát hiện injection |
@@ -123,7 +123,6 @@ Cách ghi trong bảng:
 |---|---|
 | `ApiSecurityHeadersMiddleware`: mọi trả lời `/api/` có `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` và `Permissions-Policy`. Trả lời có đăng nhập thêm `Cache-Control: no-store` | ASVS V8.2.1, V14.4. Không đổi CSDL |
 | Header bảo mật cho trang web (`vite.config.ts` phần `preview.headers` và `infra/web/security-headers.conf`) | ZAP cảnh báo thiếu CSP, X-Frame-Options, nosniff. E2E chạy trên bản build có các header này |
-| Mật khẩu tối thiểu 12 ký tự (trước là 8) | ASVS V2.1.1. Chỉ áp dụng khi đặt hoặc đổi mật khẩu |
 | Mật khẩu dùng trong test được tạo ngẫu nhiên mỗi lần chạy | Quy tắc không hardcode mật khẩu |
 
 ## 4. Hiệu năng
@@ -164,7 +163,7 @@ Gói JS chính sau nén gzip là 214 kB, chủ yếu là React, router, TanStack
 |---|---|---|---|
 | 1 | Cao | Tải lại trang (hoặc mở 2 tab cùng lúc) ngay khi ứng dụng đang làm mới phiên làm người dùng **bị đăng xuất**. Nguyên nhân: refresh token xoay vòng, trình duyệt huỷ request đầu nên không nhận cookie mới, rồi gửi lại cookie cũ; máy chủ coi đó là tranh chấp và trả 401 | **Đã sửa.** Trong 10 giây ân hạn, máy chủ cấp cặp token mới thay vì từ chối. Ngoài khoảng đó, token cũ vẫn bị coi là bị đánh cắp và mọi phiên bị thu hồi. Test: `test_concurrent_rotation_race_is_not_treated_as_theft` |
 | 2 | Trung bình | Trang web chưa có CSP và các header bảo mật | **Đã sửa** ở cấu hình (mục 3.3); áp dụng trên máy chủ thật ở Sprint 9 |
-| 3 | Trung bình | Mật khẩu tối thiểu 8 ký tự chưa đạt ASVS V2.1.1 | **Đã sửa** (12 ký tự), chờ chủ dự án xác nhận vì khác thiết kế |
+| 3 | Trung bình | Mật khẩu tối thiểu 8 ký tự chưa đạt ASVS V2.1.1 | **Chấp nhận rủi ro**: chủ dự án chọn giữ 8 ký tự theo thiết kế (20/12/2026) |
 | 4 | Thấp | Header `Server` lộ tên máy chủ | Sprint 9: ẩn ở reverse proxy |
-| 5 | — | Xác thực 2 lớp cho quản trị viên: SRS (FR-AUTH-13) ghi bắt buộc khi phát hành công khai, còn doc 12 xếp vào v1.1 | Chờ chủ dự án quyết định |
+| 5 | — | Xác thực 2 lớp cho quản trị viên: SRS (FR-AUTH-13) ghi bắt buộc khi phát hành công khai, còn doc 12 xếp vào v1.1 | Chủ dự án quyết định làm ở Sprint 9, trước khi ra mắt (20/12/2026) |
 | 6 | — | UAT với gia đình và giáo viên thật | Đã có kế hoạch (`docs/15-uat-plan.md`); cần chủ dự án tổ chức |
