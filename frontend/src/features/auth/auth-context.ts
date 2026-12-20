@@ -14,7 +14,9 @@ export type AuthState =
 
 export interface AuthContextValue {
   state: AuthState;
-  login: (email: string, password: string) => Promise<User>;
+  /** A user, or `{ mfaToken }` when an admin must enter a 2FA code next (loginMfa). */
+  login: (email: string, password: string) => Promise<User | { mfaToken: string }>;
+  loginMfa: (mfaToken: string, code: string) => Promise<User>;
   logout: () => Promise<void>;
   setUser: (user: User) => void;
   enterChildMode: (childId: string) => Promise<void>;

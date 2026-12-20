@@ -1,0 +1,23 @@
+{% extends "admin/login.html" %}
+{% comment %}Same page as Django's, plus the 2FA field (FR-AUTH-13).{% endcomment %}
+{% block content %}
+{% if form.errors and not form.non_field_errors %}
+<p class="errornote">{% if form.errors.items|length == 1 %}Vui lòng sửa lỗi bên dưới.{% else %}Vui lòng sửa các lỗi bên dưới.{% endif %}</p>
+{% endif %}
+{% if form.non_field_errors %}
+{% for error in form.non_field_errors %}<p class="errornote">{{ error }}</p>{% endfor %}
+{% endif %}
+<div id="content-main">
+<form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+  {% for field in form %}
+  <div class="form-row">
+    {{ field.errors }}
+    {{ field.label_tag }} {{ field }}
+    {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="submit-row"><input type="submit" value="Đăng nhập"></div>
+</form>
+</div>
+{% endblock %}

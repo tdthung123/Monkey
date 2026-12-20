@@ -36,6 +36,9 @@ import type {
   TeacherContentItem,
   AppNotification,
   AuthSessionInfo,
+  MfaChallenge,
+  MfaSetup,
+  MfaStatus,
   AvatarOption,
   Category,
   ChildInput,
@@ -100,7 +103,9 @@ export interface SignupPayload {
 
 export const authApi = {
   login: (email: string, password: string) =>
-    data(api.post<TokenResponse>('/auth/login', { email, password }, noRefresh)),
+    data(api.post<TokenResponse | MfaChallenge>('/auth/login', { email, password }, noRefresh)),
+  loginMfa: (mfa_token: string, code: string) =>
+    data(api.post<TokenResponse>('/auth/login/mfa', { mfa_token, code }, noRefresh)),
   logout: () => api.post('/auth/logout', null, noRefresh),
   registerParent: (payload: SignupPayload & { phone?: string }) =>
     data(api.post<User>('/auth/register/parent', payload, noRefresh)),
@@ -121,6 +126,16 @@ export const authApi = {
 };
 
 // --- Signed-in areas -------------------------------------------------------------------
+export const mfaApi = {
+  status: () => data(api.get<MfaStatus>('/me/mfa')),
+  setup: (password: string) => data(api.post<MfaSetup>('/me/mfa/setup', { password })),
+  confirm: (code: string) =>
+    data(api.post<{ recovery_codes: string[] }>('/me/mfa/confirm', { code })),
+  regenerate: (password: string, code: string) =>
+    data(api.post<{ recovery_codes: string[] }>('/me/mfa/recovery-codes', { password, code })),
+  disable: (password: string, code: string) => api.post('/me/mfa/disable', { password, code }),
+};
+
 const id = encodeURIComponent;
 
 export const accountApi = {

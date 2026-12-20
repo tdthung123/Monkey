@@ -78,7 +78,8 @@
     "audit": "Nhật ký hệ thống",
     "usage": "Báo cáo sử dụng",
     "settings": "Cài đặt",
-    "ai": "Cấu hình AI"
+    "ai": "Cấu hình AI",
+    "security": "Bảo mật tài khoản"
   },
   "errors": {
     "generic": "Đã có lỗi xảy ra. Vui lòng thử lại.",
@@ -1485,5 +1486,40 @@
     "colExplanation": "Lời giải thích",
     "fallback": "Câu dự phòng",
     "childList": "Màn hình của bé"
+  },
+  "mfa": {
+    "loginTitle": "Xác thực 2 lớp",
+    "loginDescription": "Mở ứng dụng xác thực trên điện thoại và nhập mã 6 số của AI Kids.",
+    "codeLabel": "Mã xác thực",
+    "codeHint": "Mã 6 số trong ứng dụng xác thực, hoặc một mã khôi phục (dạng ABCDE-FGHJK).",
+    "verify": "Xác nhận",
+    "loginExpired": "Phiên đăng nhập đã hết hạn. Vui lòng nhập lại email và mật khẩu.",
+    "title": "Bảo mật tài khoản",
+    "description": "Xác thực 2 lớp: ngoài mật khẩu, mỗi lần đăng nhập cần thêm mã từ ứng dụng trên điện thoại.",
+    "requiredNotice": "Tài khoản quản trị bắt buộc bật xác thực 2 lớp. Hãy bật ngay để dùng các chức năng quản trị.",
+    "off": "Đang tắt",
+    "on": "Đang bật",
+    "step0": "Nhập mật khẩu để bắt đầu.",
+    "password": "Mật khẩu tài khoản",
+    "start": "Bắt đầu",
+    "step1": "Cài một ứng dụng xác thực trên điện thoại, ví dụ Google Authenticator hoặc Microsoft Authenticator.",
+    "step2": "Trong ứng dụng, chọn thêm tài khoản và quét mã QR bên dưới (hoặc nhập khóa thủ công).",
+    "step3": "Nhập mã 6 số ứng dụng hiện ra để xác nhận.",
+    "qrAlt": "Mã QR để thêm AI Kids vào ứng dụng xác thực",
+    "manualKey": "Không quét được? Nhập khóa này vào ứng dụng:",
+    "enable": "Bật xác thực 2 lớp",
+    "enabledNow": "Đã bật xác thực 2 lớp.",
+    "codesTitle": "Mã khôi phục",
+    "codesHint": "Mỗi mã dùng được một lần khi bạn không có điện thoại. Mã chỉ hiện lúc này: hãy lưu ở nơi an toàn (không lưu chung với mật khẩu).",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép mã khôi phục.",
+    "download": "Tải tệp",
+    "savedCodes": "Tôi đã lưu mã",
+    "codesLeft_other": "Còn {{count}} mã khôi phục chưa dùng.",
+    "fewCodes": "Sắp hết mã khôi phục. Hãy tạo bộ mã mới.",
+    "regenerate": "Tạo mã khôi phục mới",
+    "turnOff": "Tắt xác thực 2 lớp",
+    "cannotTurnOff": "Xác thực 2 lớp là bắt buộc với quản trị viên nên không tắt được. Mất điện thoại thì dùng mã khôi phục, hoặc nhờ quản trị cấp cao đặt lại.",
+    "disabled": "Đã tắt xác thực 2 lớp."
   }
 }

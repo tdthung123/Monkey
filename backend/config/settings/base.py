@@ -138,6 +138,12 @@ EMAIL_VERIFICATION_MAX_AGE = env.int("EMAIL_VERIFICATION_MAX_AGE", default=60 * 
 
 # Login lockout (FR-AUTH-11): 5 failures within 15 minutes per account + IP.
 LOGIN_MAX_FAILURES = env.int("LOGIN_MAX_FAILURES", default=5)
+# Admin two-factor authentication (FR-AUTH-13). Required in production (prod.py).
+ADMIN_MFA_REQUIRED = env.bool("ADMIN_MFA_REQUIRED", default=False)
+# Fernet key that encrypts TOTP secrets. Production must set its own (prod.py checks);
+# elsewhere a key derived from DJANGO_SECRET_KEY is used when it is not set.
+MFA_ENCRYPTION_KEY = env("MFA_ENCRYPTION_KEY", default="")
+MFA_ISSUER = env("MFA_ISSUER", default="AI Kids")
 LOGIN_LOCKOUT_SECONDS = env.int("LOGIN_LOCKOUT_SECONDS", default=15 * 60)
 
 # Salt for hashing IP addresses before storing them (never store raw IPs).
@@ -193,6 +199,7 @@ REST_FRAMEWORK = {
         "anon": env("THROTTLE_ANON", default="60/min"),
         "user": env("THROTTLE_USER", default="120/min"),
         "login": env("THROTTLE_LOGIN", default="5/min"),
+        "mfa": env("THROTTLE_MFA", default="10/min"),
         "register": env("THROTTLE_REGISTER", default="10/hour"),
         "password_forgot": env("THROTTLE_PASSWORD_FORGOT", default="3/hour"),
         "verify_resend": env("THROTTLE_VERIFY_RESEND", default="3/hour"),

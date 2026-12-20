@@ -5,14 +5,14 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import generics, status
-from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.exceptions import AuthenticationFailed, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.audit import log_action
 from apps.core.exceptions import GoneError, error_body
-from apps.core.permissions import IsParent
+from apps.core.permissions import IsAdmin, IsParent
 from apps.core.throttling import (
     PasswordForgotEmailThrottle,
     ScopedThrottle,
@@ -38,6 +38,7 @@ from .models import (
 from .services import auth as auth_service
 from .services import consents as consent_service
 from .services import data_requests as data_request_service
+from .services import mfa as mfa_service
 from .services import sessions as session_service
 
 ACCESS_LIFETIME_SECONDS = int(settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"].total_seconds())
@@ -152,10 +153,38 @@ class LoginView(PublicAPIView):
     def post(self, request):
         serializer = s.LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        tokens = auth_service.login(
+        result = auth_service.login(
             serializer.validated_data["email"], serializer.validated_data["password"], request
         )
-        return token_response(tokens)
+        if isinstance(result, auth_service.MFAChallenge):
+            return Response({"mfa_required": True, "mfa_token": result.token})
+        return token_response(result)
+
+
+class LoginMFAView(PublicAPIView):
+    throttle_classes = [ScopedThrottle]
+    throttle_scope = "mfa"
+
+    @extend_schema(
+        tags=["auth"],
+        request=s.LoginMFASerializer,
+        responses={200: s.TokenResponseSerializer},
+        summary="Bước 2 của đăng nhập quản trị: mã từ ứng dụng xác thực hoặc mã khôi phục.",
+    )
+    def post(self, request):
+        serializer = s.LoginMFASerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            user = mfa_service.complete_login(
+                serializer.validated_data["mfa_token"], serializer.validated_data["code"], request
+            )
+        except mfa_service.InvalidChallenge as exc:
+            raise AuthenticationFailed(
+                "Phiên đăng nhập đã hết hạn. Vui lòng nhập lại email và mật khẩu."
+            ) from exc
+        except mfa_service.InvalidCode as exc:
+            raise ValidationError({"code": ["Mã không đúng hoặc đã hết hạn."]}) from exc
+        return token_response(auth_service.start_session(user, request, mfa=True))
 
 
 class RefreshView(PublicAPIView):
@@ -569,3 +598,117 @@ class DataRequestDownloadView(APIView):
         )
         response["Cache-Control"] = "no-store"
         return response
+
+
+# ---------------------------------------------------------------------------------------
+# Admin two-factor authentication (FR-AUTH-13)
+# ---------------------------------------------------------------------------------------
+def _check_password(request, password):
+    if not request.user.check_password(password):
+        raise ValidationError({"password": ["Mật khẩu không đúng."]})
+
+
+def _code_error():
+    return ValidationError({"code": ["Mã không đúng hoặc đã hết hạn."]})
+
+
+class MFAStatusView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(tags=["auth"], responses=s.MFAStatusSerializer, summary="Trạng thái 2FA")
+    def get(self, request):
+        return Response(mfa_service.status(request.user))
+
+
+class MFASetupView(APIView):
+    permission_classes = [IsAdmin]
+    throttle_classes = [ScopedThrottle]
+    throttle_scope = "sensitive"
+
+    @extend_schema(
+        tags=["auth"],
+        request=s.PasswordOnlySerializer,
+        responses=s.MFASetupSerializer,
+        summary="Bắt đầu bật 2FA: trả khóa bí mật và mã QR để quét bằng ứng dụng xác thực",
+    )
+    def post(self, request):
+        serializer = s.PasswordOnlySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        _check_password(request, serializer.validated_data["password"])
+        setup = mfa_service.begin_setup(request.user, request)
+        return Response(
+            {
+                "secret": setup.secret,
+                "otpauth_uri": setup.otpauth_uri,
+                "qr_data_uri": setup.qr_data_uri,
+            }
+        )
+
+
+class MFAConfirmView(APIView):
+    permission_classes = [IsAdmin]
+    throttle_classes = [ScopedThrottle]
+    throttle_scope = "mfa"
+
+    @extend_schema(
+        tags=["auth"],
+        request=s.MFACodeSerializer,
+        responses=s.RecoveryCodesSerializer,
+        summary="Xác nhận mã đầu tiên để bật 2FA; trả 10 mã khôi phục (chỉ hiện một lần)",
+    )
+    def post(self, request):
+        serializer = s.MFACodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            codes = mfa_service.confirm_setup(
+                request.user, serializer.validated_data["code"], request
+            )
+        except mfa_service.InvalidCode as exc:
+            raise _code_error() from exc
+        return Response({"recovery_codes": codes})
+
+
+class MFARecoveryCodesView(APIView):
+    permission_classes = [IsAdmin]
+    throttle_classes = [ScopedThrottle]
+    throttle_scope = "sensitive"
+
+    @extend_schema(
+        tags=["auth"],
+        request=s.MFAPasswordCodeSerializer,
+        responses=s.RecoveryCodesSerializer,
+        summary="Tạo bộ mã khôi phục mới (bộ cũ hết hiệu lực)",
+    )
+    def post(self, request):
+        serializer = s.MFAPasswordCodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        _check_password(request, serializer.validated_data["password"])
+        try:
+            codes = mfa_service.regenerate_recovery_codes(
+                request.user, serializer.validated_data["code"], request
+            )
+        except mfa_service.InvalidCode as exc:
+            raise _code_error() from exc
+        return Response({"recovery_codes": codes})
+
+
+class MFADisableView(APIView):
+    permission_classes = [IsAdmin]
+    throttle_classes = [ScopedThrottle]
+    throttle_scope = "sensitive"
+
+    @extend_schema(
+        tags=["auth"],
+        request=s.MFAPasswordCodeSerializer,
+        responses={204: None},
+        summary="Tắt 2FA (bị từ chối khi hệ thống bắt buộc 2FA)",
+    )
+    def post(self, request):
+        serializer = s.MFAPasswordCodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        _check_password(request, serializer.validated_data["password"])
+        try:
+            mfa_service.disable(request.user, serializer.validated_data["code"], request)
+        except mfa_service.InvalidCode as exc:
+            raise _code_error() from exc
+        return Response(status=status.HTTP_204_NO_CONTENT)

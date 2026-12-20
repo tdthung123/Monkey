@@ -9,6 +9,8 @@ import { Alert, Button, PasswordField, TextField } from '@/design-system';
 import { HOME_BY_ROLE, safeNextPath, useAuth } from '@/features/auth/auth-context';
 import { applyServerErrors } from '@/lib/forms';
 import { AuthCard } from '@/layouts/AuthLayout';
+import { toApiError } from '@/services/api/errors';
+import type { User } from '@/services/api/types';
 
 /** S-10 */
 export function LoginPage() {
@@ -17,6 +19,12 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [formError, setFormError] = useState<string | null>(null);
+  const [mfaToken, setMfaToken] = useState<string | null>(null);
+
+  const finish = (user: User) => {
+    const next = safeNextPath(params.get('next'));
+    navigate(next ?? HOME_BY_ROLE[user.role], { replace: true });
+  };
 
   const schema = z.object({
     email: z.email(t('form.emailInvalid')),
@@ -33,13 +41,26 @@ export function LoginPage() {
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
     try {
-      const user = await login(values.email, values.password);
-      const next = safeNextPath(params.get('next'));
-      navigate(next ?? HOME_BY_ROLE[user.role], { replace: true });
+      const result = await login(values.email, values.password);
+      if ('mfaToken' in result) setMfaToken(result.mfaToken);
+      else finish(result);
     } catch (error) {
       setFormError(applyServerErrors(error, setError, ['email', 'password']));
     }
   });
+
+  if (mfaToken) {
+    return (
+      <MfaStep
+        token={mfaToken}
+        onDone={finish}
+        onRestart={() => {
+          setMfaToken(null);
+          setFormError(t('mfa.loginExpired'));
+        }}
+      />
+    );
+  }
 
   return (
     <AuthCard title={t('login.title')} description={t('login.description')}>
@@ -84,6 +105,59 @@ export function LoginPage() {
           </Link>
         </p>
       </div>
+    </AuthCard>
+  );
+}
+
+/** Second step for admins with two-factor authentication (FR-AUTH-13). */
+function MfaStep({
+  token,
+  onDone,
+  onRestart,
+}: {
+  token: string;
+  onDone: (user: User) => void;
+  onRestart: () => void;
+}) {
+  const { t } = useTranslation();
+  const { loginMfa } = useAuth();
+  const [code, setCode] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!code.trim()) return setError(t('form.required'));
+    setBusy(true);
+    setError(null);
+    try {
+      onDone(await loginMfa(token, code.trim()));
+    } catch (e) {
+      const apiError = toApiError(e);
+      if (apiError.status === 401) return onRestart();
+      setError(apiError.fieldErrors().code ?? apiError.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthCard title={t('mfa.loginTitle')} description={t('mfa.loginDescription')}>
+      <form onSubmit={submit} noValidate className="space-y-4">
+        <TextField
+          label={t('mfa.codeLabel')}
+          hint={t('mfa.codeHint')}
+          autoComplete="one-time-code"
+          inputMode="text"
+          autoFocus
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          error={error ?? undefined}
+        />
+        <Button type="submit" size="lg" className="w-full" loading={busy}>
+          {t('mfa.verify')}
+        </Button>
+      </form>
     </AuthCard>
   );
 }

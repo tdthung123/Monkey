@@ -17,7 +17,27 @@ export interface User {
   deletion_scheduled_at: string | null;
   /** Internal admin groups (super_admin, support, content_editor, content_reviewer). */
   admin_groups: AdminGroup[];
+  /** Admins only: two-factor authentication state (FR-AUTH-13). */
+  mfa: { enabled: boolean; required: boolean } | null;
   created_at: string;
+}
+
+/** Answer of /auth/login for an admin with 2FA: the session starts after /auth/login/mfa. */
+export interface MfaChallenge {
+  mfa_required: true;
+  mfa_token: string;
+}
+
+export interface MfaStatus {
+  enabled: boolean;
+  required: boolean;
+  recovery_codes_left: number;
+}
+
+export interface MfaSetup {
+  secret: string;
+  otpauth_uri: string;
+  qr_data_uri: string;
 }
 
 export type AdminGroup = 'super_admin' | 'support' | 'content_editor' | 'content_reviewer';

@@ -21,11 +21,11 @@ import {
   Users,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Outlet } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 
 import { ErrorState, FullPageSpinner } from '@/design-system';
 import { useAdminAccess } from '@/features/admin/admin-utils';
-import { HOME_BY_ROLE } from '@/features/auth/auth-context';
+import { HOME_BY_ROLE, useCurrentUser } from '@/features/auth/auth-context';
 import { teacherProfileQuery } from '@/services/api/queries';
 
 import { AppShell, type NavItem } from './AppShell';
@@ -80,9 +80,33 @@ export function TeacherLayout() {
   );
 }
 
+const ADMIN_SECURITY_PATH = '/quan-tri/bao-mat';
+
 export function AdminLayout() {
   const { t } = useTranslation();
   const { can, isSuper } = useAdminAccess();
+  const user = useCurrentUser();
+  const { pathname } = useLocation();
+  // FR-AUTH-13: when 2FA is required, an admin without it can only open the setup page.
+  const mustEnroll = Boolean(user.mfa?.required && !user.mfa.enabled);
+  const security: NavItem = {
+    to: ADMIN_SECURITY_PATH,
+    label: t('adminNav.security'),
+    icon: ShieldCheck,
+  };
+  if (mustEnroll && pathname !== ADMIN_SECURITY_PATH) {
+    return <Navigate to={ADMIN_SECURITY_PATH} replace />;
+  }
+  if (mustEnroll) {
+    return (
+      <AppShell
+        areaLabel={t('area.admin')}
+        homePath={ADMIN_SECURITY_PATH}
+        mobileNav="drawer"
+        nav={[security]}
+      />
+    );
+  }
   const content = can('content_editor', 'content_reviewer');
   const support = can('support');
   const items: Array<NavItem | false> = [
@@ -108,6 +132,7 @@ export function AdminLayout() {
     },
     isSuper && { to: '/quan-tri/nhat-ky', label: t('adminNav.audit'), icon: ScrollText },
     isSuper && { to: '/quan-tri/bao-cao', label: t('adminNav.usage'), icon: BarChart3 },
+    security,
     { to: '/quan-tri/cai-dat', label: t('adminNav.settings'), icon: Settings },
   ];
   return (

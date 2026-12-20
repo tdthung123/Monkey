@@ -2,6 +2,7 @@
 
 import logging
 import re
+from dataclasses import dataclass
 
 from django.conf import settings
 from django.contrib.auth import authenticate, password_validation
@@ -20,6 +21,7 @@ from .. import emails
 from ..models import Role, User
 from ..tokens import decode_uid, password_reset_token_generator, read_email_verification_token
 from . import consents as consent_service
+from . import mfa as mfa_service
 from . import sessions as session_service
 
 logger = logging.getLogger("aikids.auth")
@@ -105,7 +107,7 @@ def _lockout_key(email: str, request) -> str:
     return f"login-fail:{hash_value(email)}:{hash_ip(request)}"
 
 
-def login(email: str, password: str, request) -> session_service.IssuedTokens:
+def login(email: str, password: str, request) -> "session_service.IssuedTokens | MFAChallenge":
     key = _lockout_key(email, request)
     failures = cache.get(key, 0)
     if failures >= settings.LOGIN_MAX_FAILURES:
@@ -129,10 +131,24 @@ def login(email: str, password: str, request) -> session_service.IssuedTokens:
         raise AuthenticationFailed(INVALID_CREDENTIALS)
 
     cache.delete(key)
+    if user.role == "admin" and mfa_service.is_enabled(user):
+        # Password is right; the session starts only after the second factor (FR-AUTH-13).
+        return MFAChallenge(mfa_service.make_challenge(user))
+    return start_session(user, request)
+
+
+@dataclass
+class MFAChallenge:
+    token: str
+
+
+def start_session(user: User, request, *, mfa: bool = False) -> session_service.IssuedTokens:
     tokens = session_service.create_session(user, request)
     user.last_login = timezone.now()
     user.save(update_fields=["last_login"])
-    log_action("auth.login", actor=user, request=request, target=tokens.session)
+    log_action(
+        "auth.login", actor=user, request=request, target=tokens.session, metadata={"mfa": mfa}
+    )
     return tokens
 
 

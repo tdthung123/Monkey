@@ -80,7 +80,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       async login(email, password) {
-        const tokens = await authApi.login(email, password);
+        const result = await authApi.login(email, password);
+        if ('mfa_required' in result) return { mfaToken: result.mfa_token };
+        queryClient.clear();
+        return signedIn(result);
+      },
+      async loginMfa(mfaToken, code) {
+        const tokens = await authApi.loginMfa(mfaToken, code);
         queryClient.clear();
         return signedIn(tokens);
       },

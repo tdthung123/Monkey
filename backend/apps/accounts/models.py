@@ -262,3 +262,47 @@ class DataRequest(UUIDModel):
             and self.result_expires_at is not None
             and self.result_expires_at > timezone.now()
         )
+
+
+class AdminMFA(models.Model):
+    """TOTP second factor for admin accounts (FR-AUTH-13).
+
+    The shared secret is encrypted with MFA_ENCRYPTION_KEY (Fernet), so a database dump alone
+    does not let anyone generate codes. `last_used_step` blocks replaying a code.
+    """
+
+    user = models.OneToOneField(
+        User, primary_key=True, on_delete=models.CASCADE, related_name="mfa"
+    )
+    secret_encrypted = models.TextField()
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    last_used_step = models.BigIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "user_mfa"
+
+    def __str__(self) -> str:
+        return f"2FA {self.user_id} ({'bật' if self.enabled else 'chưa xác nhận'})"
+
+    @property
+    def enabled(self) -> bool:
+        return self.confirmed_at is not None
+
+
+class MFARecoveryCode(models.Model):
+    """One-time recovery codes (stored as SHA-256; each code has 50 random bits)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="mfa_recovery_codes")
+    code_hash = models.CharField(max_length=64)
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "user_mfa_recovery_codes"
+        indexes = [models.Index(fields=["user", "used_at"], name="mfa_codes_user_used_idx")]
+
+    def __str__(self) -> str:
+        return f"Mã khôi phục {self.pk}"

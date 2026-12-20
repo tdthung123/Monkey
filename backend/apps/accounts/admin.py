@@ -1,7 +1,11 @@
+from django import forms
+from django.conf import settings
 from django.contrib import admin
+from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
 from .models import AuthSession, DataRequest, ParentConsent, User
+from .services import mfa
 
 
 @admin.register(User)
@@ -73,3 +77,34 @@ class DataRequestAdmin(admin.ModelAdmin):
     list_display = ("id", "request_type", "status", "due_at", "completed_at")
     list_filter = ("request_type", "status")
     raw_id_fields = ("requested_by",)
+
+
+class AdminLoginForm(AdminAuthenticationForm):
+    """Django admin sign-in with the same second factor as the admin app (FR-AUTH-13)."""
+
+    otp = forms.CharField(
+        label="Mã xác thực 2 lớp",
+        required=False,
+        max_length=20,
+        help_text="Mã 6 số trong ứng dụng xác thực, hoặc một mã khôi phục.",
+        widget=forms.TextInput(attrs={"autocomplete": "one-time-code", "inputmode": "numeric"}),
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        user = self.get_user()
+        if user is None:
+            return cleaned
+        if mfa.is_enabled(user):
+            if not mfa.verify(user, cleaned.get("otp", ""), self.request):
+                raise forms.ValidationError("Mã xác thực 2 lớp không đúng.", code="mfa")
+        elif settings.ADMIN_MFA_REQUIRED:
+            raise forms.ValidationError(
+                "Hãy bật xác thực 2 lớp trong trang quản trị (Bảo mật tài khoản) trước.",
+                code="mfa_setup_required",
+            )
+        return cleaned
+
+
+admin.site.login_form = AdminLoginForm
+admin.site.login_template = "admin/login_mfa.html"

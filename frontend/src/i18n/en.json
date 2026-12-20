@@ -78,7 +78,8 @@
     "audit": "Audit log",
     "usage": "Usage report",
     "settings": "Settings",
-    "ai": "AI settings"
+    "ai": "AI settings",
+    "security": "Account security"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -1512,5 +1513,41 @@
     "colExplanation": "Explanation",
     "fallback": "Fallback sentence",
     "childList": "Child screen"
+  },
+  "mfa": {
+    "loginTitle": "Two-factor authentication",
+    "loginDescription": "Open your authenticator app and enter the 6-digit AI Kids code.",
+    "codeLabel": "Verification code",
+    "codeHint": "The 6-digit code from your authenticator app, or a recovery code (ABCDE-FGHJK).",
+    "verify": "Verify",
+    "loginExpired": "Your sign-in has expired. Please enter your email and password again.",
+    "title": "Account security",
+    "description": "Two-factor authentication: besides your password, every sign-in needs a code from an app on your phone.",
+    "requiredNotice": "Admin accounts must use two-factor authentication. Turn it on to use the admin area.",
+    "off": "Off",
+    "on": "On",
+    "step0": "Enter your password to begin.",
+    "password": "Account password",
+    "start": "Begin",
+    "step1": "Install an authenticator app on your phone, e.g. Google Authenticator or Microsoft Authenticator.",
+    "step2": "In the app, add an account and scan the QR code below (or type the key).",
+    "step3": "Enter the 6-digit code the app shows to confirm.",
+    "qrAlt": "QR code to add AI Kids to your authenticator app",
+    "manualKey": "Can't scan? Type this key into the app:",
+    "enable": "Turn on two-factor authentication",
+    "enabledNow": "Two-factor authentication is on.",
+    "codesTitle": "Recovery codes",
+    "codesHint": "Each code works once when you don't have your phone. They are shown only now: keep them somewhere safe (not with your password).",
+    "copy": "Copy",
+    "copied": "Recovery codes copied.",
+    "download": "Download",
+    "savedCodes": "I saved the codes",
+    "codesLeft_one": "{{count}} unused recovery code left.",
+    "codesLeft_other": "{{count}} unused recovery codes left.",
+    "fewCodes": "You are running out of recovery codes. Create a new set.",
+    "regenerate": "Create new recovery codes",
+    "turnOff": "Turn off two-factor authentication",
+    "cannotTurnOff": "Two-factor authentication is required for admins, so it can't be turned off. If you lose your phone, use a recovery code or ask a super admin to reset it.",
+    "disabled": "Two-factor authentication is off."
   }
 }

@@ -492,6 +492,13 @@ export const routes: RouteObject[] = [
                   (m) => m.AccountSettingsPage,
                 ),
               },
+              {
+                path: 'bao-mat',
+                lazy: page(
+                  () => import('@/pages/admin/AdminSecurityPage'),
+                  (m) => m.AdminSecurityPage,
+                ),
+              },
             ],
           },
         ],

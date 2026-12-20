@@ -48,3 +48,8 @@ def send_export_ready_email(user, available_until) -> None:
         "AI Kids – Dữ liệu của bạn đã sẵn sàng",
         {"available_until": available_until},
     )
+
+
+def send_mfa_changed_email(user, *, enabled: bool) -> None:
+    subject = "AI Kids – Đã bật xác thực 2 lớp" if enabled else "AI Kids – Đã tắt xác thực 2 lớp"
+    _send(user, "mfa_changed", subject, {"enabled": enabled})

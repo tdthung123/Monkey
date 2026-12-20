@@ -1,0 +1,4 @@
+Xin chào {{ user.full_name }},
+
+{% if enabled %}Xác thực 2 lớp vừa được bật cho tài khoản quản trị AI Kids của bạn. Từ nay khi đăng nhập, bạn cần nhập mã từ ứng dụng xác thực. Hãy cất giữ các mã khôi phục ở nơi an toàn.{% else %}Xác thực 2 lớp vừa được tắt cho tài khoản quản trị AI Kids của bạn.{% endif %}
+Nếu không phải bạn thực hiện, hãy đổi mật khẩu ngay tại {{ frontend_url }} và báo cho quản trị cấp cao.

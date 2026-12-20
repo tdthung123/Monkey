@@ -74,9 +74,22 @@ class UserSerializer(serializers.ModelSerializer):
             "has_parent_pin",
             "deletion_scheduled_at",
             "admin_groups",
+            "mfa",
             "created_at",
         ]
         read_only_fields = fields
+
+    mfa = serializers.SerializerMethodField()
+
+    def get_mfa(self, obj) -> dict | None:
+        """Admins only: whether 2FA is on and whether the site requires it (FR-AUTH-13)."""
+        if obj.role != "admin":
+            return None
+        from django.conf import settings
+
+        from .services.mfa import is_enabled
+
+        return {"enabled": is_enabled(obj), "required": settings.ADMIN_MFA_REQUIRED}
 
     def get_admin_groups(self, obj) -> list[str]:
         """Internal admin groups, so the admin UI shows only what the account may use."""
@@ -116,6 +129,45 @@ class TokenResponseSerializer(serializers.Serializer):
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField(max_length=254)
     password = serializers.CharField(write_only=True, max_length=128)
+
+
+class MFAChallengeSerializer(serializers.Serializer):
+    mfa_required = serializers.BooleanField()
+    mfa_token = serializers.CharField()
+
+
+class LoginMFASerializer(serializers.Serializer):
+    mfa_token = serializers.CharField(max_length=1000)
+    code = serializers.CharField(max_length=20)
+
+
+class MFAStatusSerializer(serializers.Serializer):
+    enabled = serializers.BooleanField()
+    required = serializers.BooleanField()
+    recovery_codes_left = serializers.IntegerField()
+
+
+class MFASetupSerializer(serializers.Serializer):
+    secret = serializers.CharField()
+    otpauth_uri = serializers.CharField()
+    qr_data_uri = serializers.CharField(help_text="data:image/svg+xml URI of the QR code")
+
+
+class MFACodeSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=20)
+
+
+class MFAPasswordCodeSerializer(serializers.Serializer):
+    password = serializers.CharField(write_only=True, max_length=128)
+    code = serializers.CharField(max_length=20)
+
+
+class PasswordOnlySerializer(serializers.Serializer):
+    password = serializers.CharField(write_only=True, max_length=128)
+
+
+class RecoveryCodesSerializer(serializers.Serializer):
+    recovery_codes = serializers.ListField(child=serializers.CharField())
 
 
 class EmailSerializer(serializers.Serializer):

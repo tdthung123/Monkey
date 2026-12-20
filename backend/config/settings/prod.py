@@ -13,6 +13,14 @@ if len(SECRET_KEY) < 50 or len(SIMPLE_JWT["SIGNING_KEY"]) < 50:
 if SECRET_KEY == SIMPLE_JWT["SIGNING_KEY"]:
     raise ImproperlyConfigured("JWT_SIGNING_KEY must differ from DJANGO_SECRET_KEY.")
 
+# Admin two-factor authentication is mandatory once the site is public (FR-AUTH-13).
+ADMIN_MFA_REQUIRED = env.bool("ADMIN_MFA_REQUIRED", default=True)
+if not MFA_ENCRYPTION_KEY:  # noqa: F405
+    raise ImproperlyConfigured(
+        "MFA_ENCRYPTION_KEY must be set in production. Generate one with: python -c "
+        '"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"'
+    )
+
 # HTTPS everywhere (TLS terminates at the reverse proxy).
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
