@@ -29,7 +29,7 @@ import { accountApi } from '@/services/api/endpoints';
 import { toApiError } from '@/services/api/errors';
 import type { Locale } from '@/services/api/types';
 
-const MIN_PASSWORD = 8;
+import { MIN_PASSWORD } from '@/lib/password';
 
 /** S-31: profile, password, parent PIN, signed-in devices, language. Shared by all roles. */
 export function AccountSettingsPage() {

@@ -21,7 +21,7 @@ import { authApi } from '@/services/api/endpoints';
 import { policiesQuery } from '@/services/api/queries';
 import type { Locale } from '@/services/api/types';
 
-const MIN_PASSWORD = 8;
+import { MIN_PASSWORD } from '@/lib/password';
 
 function useSignupSchema(role: 'parent' | 'teacher') {
   const { t } = useTranslation();

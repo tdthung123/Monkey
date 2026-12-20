@@ -184,7 +184,7 @@ describe('parent signup (S-11)', () => {
     const user = userEvent.setup();
     await user.type(await screen.findByLabelText('Họ và tên'), 'Lan');
     await user.type(screen.getByLabelText('Email'), 'lan@example.test');
-    await user.type(screen.getByLabelText('Mật khẩu'), 'password123');
+    await user.type(screen.getByLabelText('Mật khẩu'), 'password1234567');
     await user.click(screen.getByRole('checkbox', { name: /Điều khoản/ }));
     await user.click(screen.getByRole('checkbox', { name: /Chính sách/ }));
     await user.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));

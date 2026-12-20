@@ -10,7 +10,7 @@ import { applyServerErrors } from '@/lib/forms';
 import { AuthCard } from '@/layouts/AuthLayout';
 import { authApi } from '@/services/api/endpoints';
 
-const MIN_PASSWORD = 8;
+import { MIN_PASSWORD } from '@/lib/password';
 
 /** S-15: /dat-lai-mat-khau?uid=…&token=… from the reset email. */
 export function ResetPasswordPage() {

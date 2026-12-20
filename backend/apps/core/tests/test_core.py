@@ -92,6 +92,18 @@ class TestHttp:
         invalid = api.get("/health/live", HTTP_X_REQUEST_ID="bad id<script>")
         assert invalid["X-Request-ID"] != "bad id<script>"
 
+    def test_api_security_headers(self, api, parent, login_as):
+        public = api.get("/api/v1/legal/policies/current")
+        assert public["Content-Security-Policy"] == "default-src 'none'; frame-ancestors 'none'"
+        assert public["X-Content-Type-Options"] == "nosniff"
+        assert public["X-Frame-Options"] == "DENY"
+        assert "no-store" not in public.get("Cache-Control", "")
+        private = login_as(parent).get("/api/v1/me")
+        assert private["Cache-Control"] == "no-store"
+        assert private["Content-Security-Policy"].startswith("default-src 'none'")
+        docs = api.get("/api/v1/docs/")
+        assert "Content-Security-Policy" not in docs
+
     def test_error_format_on_api_404(self, api):
         response = api.get("/api/v1/khong-ton-tai")
         assert response.status_code == 404
