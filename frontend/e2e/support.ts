@@ -47,7 +47,9 @@ export async function mailLink(to: string, path: string): Promise<string> {
       .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
     for (const file of files) {
       // Quoted-printable soft line breaks and "=3D" would split or mangle the link.
-      const text = readFileSync(file, 'utf8').replace(/=\r?\n/g, '').replace(/=3D/g, '=');
+      const text = readFileSync(file, 'utf8')
+        .replace(/=\r?\n/g, '')
+        .replace(/=3D/g, '=');
       for (const message of text.split(/\n-{20,}\n/).reverse()) {
         if (!new RegExp(`^To: ${to.replace(/[.+]/g, '\\$&')}$`, 'mi').test(message)) continue;
         const links = message.match(pattern);
@@ -73,14 +75,19 @@ export async function logout(page: Page) {
   await page.evaluate(() => localStorage.clear());
 }
 
-/** Access token for read-only API lookups (ids, join codes) that the UI shows only as text. */
+/** Use the `request` fixture (its own cookie jar), not page.request, or the browser gets signed in too.
+ * Access token for read-only API lookups (ids, join codes) that the UI shows only as text. */
 export async function apiToken(request: APIRequestContext, email: string, password: string) {
   const r = await request.post('/api/v1/auth/login', { data: { email, password } });
   expect(r.ok(), `login ${email}`).toBeTruthy();
   return ((await r.json()) as { access: string }).access;
 }
 
-export async function apiGet<T>(request: APIRequestContext, token: string, path: string): Promise<T> {
+export async function apiGet<T>(
+  request: APIRequestContext,
+  token: string,
+  path: string,
+): Promise<T> {
   const r = await request.get(`/api/v1${path}`, { headers: { Authorization: `Bearer ${token}` } });
   expect(r.ok(), `GET ${path} -> ${r.status()}`).toBeTruthy();
   return (await r.json()) as T;

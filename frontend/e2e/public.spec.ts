@@ -37,7 +37,10 @@ test.describe('trang công khai', () => {
 
   test('đổi ngôn ngữ sang tiếng Anh', async ({ page }) => {
     await page.goto('/dang-nhap');
-    await page.getByRole('button', { name: /EN|English/ }).first().click();
+    await page
+      .getByRole('button', { name: /EN|English/ })
+      .first()
+      .click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/Log in|Sign in/);
   });
 });

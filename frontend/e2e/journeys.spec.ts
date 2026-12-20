@@ -69,7 +69,7 @@ async function playCountingLesson(page: Page) {
   await expect(page.getByText(/Bé được một hình dán!|Bé làm xong rồi/)).toBeVisible();
 }
 
-test('phụ huynh đăng ký, xác minh email và thiết lập lần đầu', async ({ page }) => {
+test('phụ huynh đăng ký, xác minh email và thiết lập lần đầu', async ({ page, request }) => {
   await page.goto('/dang-ky');
   await page.getByLabel('Họ và tên').fill('Phụ huynh E2E');
   await page.getByLabel('Email', { exact: true }).fill(parent.email);
@@ -107,8 +107,8 @@ test('phụ huynh đăng ký, xác minh email và thiết lập lần đầu', a
   await page.reload();
   await expect(page.getByText(childName, { exact: true }).first()).toBeVisible();
 
-  const token = await apiToken(page.request, parent.email, parent.password);
-  const children = await apiGet<{ id: string }[]>(page.request, token, '/children');
+  const token = await apiToken(request, parent.email, parent.password);
+  const children = await apiGet<{ id: string }[]>(request, token, '/children');
   childId = children[0].id;
 });
 
@@ -128,7 +128,10 @@ test('bé học một bài, phụ huynh thấy tiến độ', async ({ page }) =
 
   await page.goto(`/phu-huynh/tre/${childId}`);
   await page.getByRole('tab', { name: 'Lịch sử' }).click();
-  await page.getByRole('link', { name: new RegExp(lessonTitle.replace(/[[\]]/g, '\\$&')) }).first().click();
+  await page
+    .getByRole('link', { name: new RegExp(lessonTitle.replace(/[[\]]/g, '\\$&')) })
+    .first()
+    .click();
   await expect(page.getByText('Câu 1').first()).toBeVisible();
   await expectNoOverflow(page, 'result detail');
 });
@@ -151,8 +154,7 @@ test('giáo viên đăng ký, quản trị xác minh, giáo viên tạo lớp', 
 
   await logout(page);
   await login(page, admin.email, admin.password);
-  await page.goto('/quan-tri/nguoi-dung');
-  await page.getByRole('link', { name: /Giáo viên chờ xác minh/ }).click();
+  await page.goto('/quan-tri/nguoi-dung?tab=pending');
   const row = page.locator('li', { hasText: teacher.email });
   await row.getByRole('button', { name: 'Xác minh' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Xác minh' }).click();
@@ -172,13 +174,14 @@ test('giáo viên đăng ký, quản trị xác minh, giáo viên tạo lớp', 
   await expectNoOverflow(page, 'classroom invite');
 });
 
-test('phụ huynh vào lớp bằng mã, giáo viên giao bài, bé làm bài cô giao', async ({ page }) => {
-  const teacherToken = await apiToken(page.request, teacher.email, teacher.password);
-  const rooms = await apiGet<{ results?: { name: string; join_code: string }[] } | { name: string; join_code: string }[]>(
-    page.request,
-    teacherToken,
-    '/teacher/classrooms',
-  );
+test('phụ huynh vào lớp bằng mã, giáo viên giao bài, bé làm bài cô giao', async ({
+  page,
+  request,
+}) => {
+  const teacherToken = await apiToken(request, teacher.email, teacher.password);
+  const rooms = await apiGet<
+    { results?: { name: string; join_code: string }[] } | { name: string; join_code: string }[]
+  >(request, teacherToken, '/teacher/classrooms');
   const list = Array.isArray(rooms) ? rooms : (rooms.results ?? []);
   const room = list.find((r) => r.name === classroomName);
   expect(room, 'classroom').toBeTruthy();
@@ -270,7 +273,10 @@ test('gợi ý AI chỉ dùng kết quả học khi phụ huynh đồng ý', asy
   await expect(page.getByText('Theo độ tuổi').first()).toBeVisible();
 
   await page.goto('/phu-huynh/quyen-rieng-tu');
-  await page.getByRole('switch', { name: new RegExp(childName) }).first().check();
+  await page
+    .getByRole('switch', { name: new RegExp(childName) })
+    .first()
+    .check();
   await expect(page.getByText('Đã lưu.').first()).toBeVisible();
 
   await page.goto(`/phu-huynh/tre/${childId}/goi-y`);
@@ -306,7 +312,10 @@ test('phụ huynh xuất dữ liệu và rút đồng ý AI', async ({ page }) =
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/\.(json|zip)$/);
 
-  await page.getByRole('switch', { name: new RegExp(childName) }).first().uncheck();
+  await page
+    .getByRole('switch', { name: new RegExp(childName) })
+    .first()
+    .uncheck();
   await expect(page.getByText('Đã lưu.').first()).toBeVisible();
   await page.goto(`/phu-huynh/tre/${childId}/goi-y`);
   await expect(page.getByText(/Phân tích AI đang tắt/)).toBeVisible();

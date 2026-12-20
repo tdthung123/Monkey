@@ -31,6 +31,8 @@ export default defineConfig(({ mode }) => {
       setupFiles: ['./src/test/setup.ts'],
       css: false,
       restoreMocks: true,
+      // e2e/ runs in real browsers with Playwright (npx playwright test), not in jsdom.
+      exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
     },
   };
 });
