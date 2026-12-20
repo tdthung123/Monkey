@@ -1,0 +1,134 @@
+# Build -> staging (automatic) -> production (manual approval), per doc 09.
+#
+# One-time setup in GitHub (Settings > Environments), never in this file:
+#   repository variable DEPLOY_ENABLED=true (until then this workflow does nothing);
+#   environments "staging" and "production"; production with "Required reviewers".
+#   Secrets per environment: SSH_HOST, SSH_USER, SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS,
+#     VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
+#   Variables per environment: API_BASE_URL (https://api.../api/v1), API_DOMAIN,
+#     MEDIA_ORIGINS (comma-separated, may be empty), APP_ALIAS (staging only: domain to alias
+#     the preview deployment to), DEPLOY_PATH (checkout on the server, e.g. /opt/aikids).
+# See docs/16-van-hanh-production.md.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "staging or production"
+        type: choice
+        options: [staging, production]
+        default: staging
+
+concurrency:
+  group: deploy-${{ github.event.inputs.environment || 'staging' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    # Off until the servers exist: set the repository variable DEPLOY_ENABLED=true.
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/aikids-backend" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: backend
+          target: prod
+          build-args: GIT_SHA=${{ github.sha }}
+          push: true
+          tags: ${{ steps.meta.outputs.image }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Settings import with production checks
+        # The image must start with a complete production configuration (dummy values,
+        # generated here and never stored); catches missing packages and settings errors.
+        run: |
+          gen() { python3 -c "import secrets; print(secrets.token_urlsafe(64))"; }
+          docker run --rm \
+            -e DJANGO_SECRET_KEY="$(gen)" -e JWT_SIGNING_KEY="$(gen)" -e IP_HASH_SALT="$(gen)" \
+            -e MFA_ENCRYPTION_KEY="$(python3 -c 'import base64,os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())')" \
+            -e DJANGO_ALLOWED_HOSTS=api.example.vn -e ENVIRONMENT=staging \
+            -e DATABASE_URL=postgres://u:p@localhost:5432/x \
+            ${{ steps.meta.outputs.image }}:${{ github.sha }} \
+            python -c "import django; django.setup(); print('settings OK')"
+
+  backend:
+    needs: image
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'staging' }}
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" \
+            "cd '$DEPLOY_PATH' && git fetch --quiet origin && git checkout --quiet --detach '${{ github.sha }}' && infra/prod/deploy.sh '${{ github.sha }}'"
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 20); do
+            curl -fsS "https://${{ vars.API_DOMAIN }}/health/ready" && exit 0
+            sleep 6
+          done
+          exit 1
+
+  frontend:
+    needs: backend
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'staging' }}
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      DEPLOY_ENV: ${{ github.event.inputs.environment || 'staging' }}
+      VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
+      MEDIA_ORIGINS: ${{ vars.MEDIA_ORIGINS }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: node scripts/write-vercel-config.ts
+      - name: Build and deploy to Vercel
+        run: |
+          prod_flag=""
+          vercel_env=preview
+          if [ "$DEPLOY_ENV" = production ]; then prod_flag="--prod"; vercel_env=production; fi
+          npx --yes vercel@69.6.0 pull --yes --environment="$vercel_env" --token="$VERCEL_TOKEN"
+          npx --yes vercel@69.6.0 build $prod_flag --token="$VERCEL_TOKEN"
+          url="$(npx --yes vercel@69.6.0 deploy --prebuilt $prod_flag --token="$VERCEL_TOKEN")"
+          echo "Deployed: $url"
+          if [ "$DEPLOY_ENV" = staging ] && [ -n "${{ vars.APP_ALIAS }}" ]; then
+            npx --yes vercel@69.6.0 alias set "$url" "${{ vars.APP_ALIAS }}" --token="$VERCEL_TOKEN"
+          fi

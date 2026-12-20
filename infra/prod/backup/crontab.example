@@ -1,0 +1,7 @@
+# Install on the VPS with `crontab -e` (as the user that runs docker compose).
+# Adjust the path to the checkout. Times are server time; keep the server on Asia/Ho_Chi_Minh.
+# Weekly full backup (Sunday 02:00) and daily differential (other days 02:00).
+0 2 * * 0   /opt/aikids/infra/prod/backup/backup.sh full >> /var/log/aikids-backup.log 2>&1
+0 2 * * 1-6 /opt/aikids/infra/prod/backup/backup.sh diff >> /var/log/aikids-backup.log 2>&1
+# Restore drill on the 1st of every month at 04:00; read the log and record the result.
+0 4 1 * *   /opt/aikids/infra/prod/backup/restore-drill.sh >> /var/log/aikids-restore-drill.log 2>&1

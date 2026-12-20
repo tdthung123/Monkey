@@ -29,6 +29,8 @@ Nền tảng giáo dục miễn phí, không quảng cáo cho trẻ 3–6 tuổi
 
 **Giai đoạn 5 – Sprint 8 (xong phần kỹ thuật, chờ UAT):** bộ E2E Playwright 60/60 ở 3 cỡ màn hình trên bản build có CSP; ma trận phân quyền tự động cho mọi API; quét ZAP 0 lỗi; thư viện không có lỗ hổng đã biết; 200 người dùng đồng thời: đọc p95 ≈ 70 ms, ghi p95 ≈ 110 ms. Sửa lỗi bị đăng xuất khi tải lại trang ngay lúc làm mới phiên. Báo cáo: [docs/14-kiem-thu-sprint-8.md](docs/14-kiem-thu-sprint-8.md); kế hoạch UAT: [docs/15-uat-plan.md](docs/15-uat-plan.md).
 
-**Tiếp theo – Sprint 9:** xác thực 2 lớp (TOTP) cho quản trị viên; triển khai production (tên miền, HTTPS, header bảo mật ở máy chủ web, sao lưu, giám sát), tài liệu người dùng, nạp nội dung thật đã duyệt.
+**Giai đoạn 6 – Sprint 9 (xong phần kỹ thuật, chờ hạ tầng thật):** xác thực 2 lớp (TOTP) bắt buộc cho quản trị viên, có mã khôi phục; cấu hình production trong `infra/prod/` (Caddy HTTPS tự động, gunicorn, Celery, Redis, PostgreSQL với sao lưu PITR mã hoá bằng pgBackRest, đã diễn tập khôi phục), SPA trên Vercel với CSP sinh theo môi trường, theo dõi lỗi Sentry/GlitchTip đã lọc dữ liệu cá nhân, CI/CD build → staging → production có duyệt, lệnh `golive_check`. Tài liệu: [docs/16-van-hanh-production.md](docs/16-van-hanh-production.md) (kèm rà soát Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15), [docs/17-huong-dan-su-dung.md](docs/17-huong-dan-su-dung.md).
+
+**Còn lại trước ra mắt:** thuê VPS, tên miền, SMTP, object storage; deploy staging và diễn tập khôi phục ở đó; UAT; nạp nội dung thật đã duyệt; luật sư xác nhận các việc pháp lý.
 
 Hướng dẫn chạy backend: [backend/README.md](backend/README.md).

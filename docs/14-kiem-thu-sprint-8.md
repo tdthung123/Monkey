@@ -93,7 +93,7 @@ Cách ghi trong bảng:
 | V4.1.5 | Lỗi phân quyền thì từ chối an toàn | Đạt | Mặc định `IsAuthenticated`; truy cập đối tượng của người khác trả 404 |
 | V4.2.1 | Chống IDOR | Đạt | Test IDOR ở từng app; ma trận phân quyền |
 | V4.2.2 | Chống CSRF | Đạt | API dùng Bearer token. Endpoint refresh đọc cookie nhưng có `CookieRequestGuard` (kiểm tra Origin và header riêng) và cookie `SameSite=Strict` |
-| V4.3.1 | Giao diện quản trị cần xác thực mạnh | Một phần | Có nhóm quyền và nhật ký; 2FA (TOTP) làm ở Sprint 9 |
+| V4.3.1 | Giao diện quản trị cần xác thực mạnh | Đạt (Sprint 9) | Nhóm quyền, nhật ký, và 2FA (TOTP) bắt buộc cho quản trị viên ở production |
 | V5.1.1–5.1.5 | Kiểm tra dữ liệu đầu vào | Đạt | DRF serializer, JSON Schema cho cấu hình nội dung, chuyển hướng chỉ trong ứng dụng |
 | V5.2.x | Làm sạch dữ liệu (HTML, SVG) | Đạt | Làm sạch SVG khi tải lên; React tự escape nội dung (không dùng `dangerouslySetInnerHTML`) |
 | V5.3.x | Mã hóa đầu ra, chống injection | Đạt | Truy vấn qua ORM (không ghép chuỗi SQL); ZAP không phát hiện injection |

@@ -17,8 +17,11 @@ FROM base AS prod
 COPY requirements/ requirements/
 RUN pip install -r requirements/prod.txt
 COPY --chown=app:app . .
-ENV DJANGO_SETTINGS_MODULE=config.settings.prod
+# collectstatic writes here at release time; compose mounts a volume the proxy also reads.
+RUN mkdir -p /app/staticfiles && chown app:app /app/staticfiles
+ARG GIT_SHA=unknown
+ENV DJANGO_SETTINGS_MODULE=config.settings.prod APP_RELEASE=${GIT_SHA}
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s CMD curl -fsS http://localhost:8000/health/live || exit 1
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
+CMD ["gunicorn", "config.wsgi:application", "--config", "config/gunicorn.conf.py"]

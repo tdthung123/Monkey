@@ -188,6 +188,14 @@ Chạy riêng bộ kịch bản AI: `pytest ai_engine -q`.
 - `perf/`: kiểm thử tải bằng locust (200 người dùng đồng thời) và script tạo tài khoản kiểm thử (chặn ở staging/production).
 - Kết quả chi tiết, checklist OWASP ASVS L1: `docs/14-kiem-thu-sprint-8.md`.
 
+### Sprint 9 – Xác thực 2 lớp cho quản trị viên, sẵn sàng production
+
+- `POST /auth/login` trả `{"mfa_required": true, "mfa_token"}` khi tài khoản quản trị đã bật 2FA; hoàn tất bằng `POST /auth/login/mfa` (mã 6 số hoặc mã khôi phục). Mã chỉ dùng một lần, sai 5 lần khoá 15 phút.
+- `GET /me/mfa`, `POST /me/mfa/setup` (cần mật khẩu, trả mã QR), `POST /me/mfa/confirm` (trả 10 mã khôi phục), `POST /me/mfa/recovery-codes`, `POST /me/mfa/disable`. Chỉ tài khoản admin.
+- `ADMIN_MFA_REQUIRED=true` (mặc định ở production): admin chưa bật 2FA chỉ vào được trang Bảo mật; Admin API trả 403 `mfa_setup_required`. Trang Django admin cũng hỏi mã.
+- Lệnh: `reset_admin_mfa <email> --reason "..."`, `apply_db_privileges --app-role aikids_app`, `golive_check [--deploy-only]`.
+- Triển khai: `infra/prod/` (Caddy, gunicorn, Celery, Redis, PostgreSQL + pgBackRest), `.github/workflows/deploy.yml`. Hướng dẫn: `docs/16-van-hanh-production.md`.
+
 ## 6. Cấu trúc
 
 ```
@@ -252,12 +260,16 @@ Business logic nằm trong `services/`; view chỉ kiểm tra đầu vào và g�
 | Mọi trả lời `/api/` có `Content-Security-Policy`, `Permissions-Policy`; trả lời có đăng nhập có `Cache-Control: no-store` (Sprint 8) | Không đổi CSDL. ASVS V8.2.1, V14.4 |
 | Refresh token cũ gửi lại trong 10 giây ân hạn được cấp cặp token mới thay vì 401 (Sprint 8) | Không đổi CSDL. Trước đây tải lại trang ngay lúc làm mới phiên làm người dùng bị đăng xuất. Ngoài 10 giây vẫn coi là bị đánh cắp và thu hồi mọi phiên |
 | Thêm `config.settings.e2e` (Sprint 8) | Chỉ cho bộ E2E: email ghi ra tệp, Celery chạy ngay, nới giới hạn tần suất. Từ chối chạy khi `ENVIRONMENT` là staging hoặc production |
+| Thêm bảng `user_mfa` (khoá bí mật TOTP mã hoá Fernet, `last_used_step` chống dùng lại mã) và `user_mfa_recovery_codes` (chỉ lưu SHA-256) (Sprint 9) | FR-AUTH-13 có trong SRS nhưng ERD chưa có bảng. Tách bảng riêng để không thêm cột nhạy cảm vào `users`; khoá bí mật không bao giờ nằm dạng rõ trong DB |
+| Thêm thư viện `cryptography` (mã hoá khoá TOTP) và `segno` (vẽ mã QR, không cần dịch vụ ngoài) (Sprint 9); `sentry-sdk` chỉ ở `requirements/prod.txt` | pip-audit sạch. TOTP tự cài đặt theo RFC 6238 (có test với vector chuẩn của RFC), không thêm thư viện OTP |
+| Biến môi trường mới: `ADMIN_MFA_REQUIRED`, `MFA_ENCRYPTION_KEY`, `MFA_ISSUER`, `THROTTLE_MFA`, `SENTRY_DSN`, `SENTRY_TRACES_SAMPLE_RATE` (Sprint 9) | Production từ chối khởi động nếu thiếu `MFA_ENCRYPTION_KEY` |
+| Production dùng hai role PostgreSQL: `aikids_owner` (migrate) và `aikids_app` (ứng dụng) (Sprint 9) | Không đổi bảng. Role ứng dụng không sửa/xoá được `audit_logs` (doc 08, bảng 31); lệnh `apply_db_privileges` thay cho chạy tay tệp SQL |
+| Sao lưu bằng pgBackRest (WAL liên tục + full/differential, mã hoá AES-256) thay cho "WAL + base backup" chung chung (Sprint 9) | Cùng thiết kế doc 09, chọn công cụ cụ thể: có PITR, mã hoá, nén, giữ bản theo số lượng, có sẵn trong kho PGDG. Đã diễn tập khôi phục theo thời điểm |
 | Thêm `jsonschema` vào requirements | Thiết kế yêu cầu validate cấu hình theo JSON Schema |
 
 ## 8. Lưu ý triển khai
 
 - Production dùng `config.settings.prod`: bắt buộc `DJANGO_ALLOWED_HOSTS`, khóa ≥ 50 ký tự, `JWT_SIGNING_KEY` khác `DJANGO_SECRET_KEY`; bật HTTPS redirect, HSTS, cookie Secure; Swagger chỉ cho Admin.
 - Frontend và API phải cùng tên miền gốc (ví dụ `app.aikids.vn` và `api.aikids.vn`) để cookie `SameSite=Strict` hoạt động.
-- Đặt `NUM_PROXIES` bằng số reverse proxy phía trước để lấy đúng IP cho rate limit.
-- Sau migrate trên staging/production, chạy `infra/postgres/audit_logs_privileges.sql` để user ứng dụng không sửa/xóa được audit log.
-- Trước mỗi bản phát hành: `./docker-entrypoint-migrate.sh` (migrate + collectstatic).
+- Đặt `NUM_PROXIES` bằng số reverse proxy phía trước để lấy đúng IP cho rate limit (`infra/prod` đặt sẵn 1 cho Caddy).
+- Mỗi bản phát hành chạy service `release` (migrate bằng role owner → `apply_db_privileges` → collectstatic → `golive_check --deploy-only`). Xem `docs/16-van-hanh-production.md`.

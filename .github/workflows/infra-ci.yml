@@ -1,0 +1,30 @@
+name: infra-ci
+
+on:
+  push:
+    paths: ["infra/**", ".github/workflows/**"]
+  pull_request:
+    paths: ["infra/**", ".github/workflows/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck infra/prod/*.sh infra/prod/backup/*.sh infra/prod/postgres/*.sh
+      - name: Caddyfile is valid
+        run: |
+          docker run --rm -e API_DOMAIN=api.example.vn -e ACME_EMAIL=ops@example.vn \
+            -v "$PWD/infra/prod/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.10 \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Compose file resolves with every variable of .env.example set
+        working-directory: infra/prod
+        run: |
+          # Fill each empty KEY= with a throwaway value, so a variable the compose file needs
+          # but .env.example forgets fails here.
+          sed -E 's/^([A-Z0-9_]+)=[[:space:]]*(#.*)?$/\1=ci-placeholder/' .env.example > .env
+          docker compose --profile release config -q

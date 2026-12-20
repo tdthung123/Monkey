@@ -12,7 +12,7 @@ Theo doc 12, Sprint 8 gồm UAT với 5–10 gia đình và 1–2 giáo viên. P
 
 ## 2. Bảo vệ dữ liệu của người tham gia (làm trước khi mời)
 
-Người tham gia là trẻ em, nên cần làm đủ các bước sau theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân:
+Người tham gia là trẻ em, nên cần làm đủ các bước sau theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (hiệu lực từ 01/01/2026) và Nghị định 356/2025/NĐ-CP hướng dẫn luật này (thay thế Nghị định 13/2023/NĐ-CP). Điều 24 của Luật yêu cầu sự đồng ý của người đại diện theo pháp luật khi xử lý dữ liệu của trẻ em; trẻ từ đủ 7 tuổi còn cần sự đồng ý của chính trẻ trong một số trường hợp:
 - **Môi trường riêng cho UAT**, tách khỏi production, có HTTPS. Sau UAT, xoá toàn bộ dữ liệu hoặc chuyển sang production nếu người tham gia đồng ý bằng văn bản.
 - **Phiếu đồng ý tham gia** cho phụ huynh, đọc và ký trước buổi thử. Phiếu nêu:
   - mục đích thử nghiệm;

@@ -30,7 +30,7 @@ class AuditLog(models.Model):
 
     No hard FK to child profiles so that the log survives deletion of a child.
     The application DB role should only have INSERT/SELECT on this table
-    (see infra/postgres/audit_logs_privileges.sql).
+    (see the apply_db_privileges management command).
     """
 
     id = models.BigAutoField(primary_key=True)

@@ -151,6 +151,25 @@ thử 8/8 đạt, duyệt, đổi ngưỡng và áp dụng.
 `e2e/` chứa bộ Playwright chạy với backend thật và bản build production có header bảo mật (CSP…) ở 3 cỡ
 màn hình. Cách chạy: [e2e/README.md](e2e/README.md). Kết quả: `docs/14-kiem-thu-sprint-8.md`.
 
+## Triển khai lên Vercel (Sprint 9)
+
+`vercel.json` không nằm trong git: workflow deploy sinh tệp này cho từng môi trường.
+
+```bash
+VITE_API_BASE_URL=https://api.example.vn/api/v1 MEDIA_ORIGINS=https://cdn.example.vn \
+DEPLOY_ENV=production node scripts/write-vercel-config.ts
+```
+
+Tệp sinh ra gồm:
+
+- rewrite SPA;
+- cache dài hạn cho `/assets`;
+- các header bảo mật lấy từ `security-headers.ts`, cùng nguồn với header mà `vite preview` (bộ E2E) dùng. CSP được thêm origin của API và CDN, kèm HSTS. Staging có thêm `X-Robots-Tag: noindex`.
+
+Trình duyệt gọi thẳng API ở `api.<tên-miền>` (cùng site, cookie `SameSite=Strict` vẫn chạy). Dữ liệu học tập của trẻ không đi qua Vercel. Xem `docs/16-van-hanh-production.md`.
+
+Trang **Bảo mật tài khoản** (`/quan-tri/bao-mat`) dùng để bật xác thực 2 lớp cho quản trị viên. Khi máy chủ bắt buộc 2FA mà tài khoản chưa bật, khu quản trị chỉ mở được trang này.
+
 ## Giới hạn hiện tại (theo kế hoạch)
 
 - Quản lý nhóm quyền admin (S-95) vẫn làm trong Django admin (mặc định `/django-admin/`, đổi bằng biến `DJANGO_ADMIN_URL`), vì API chưa có màn này.

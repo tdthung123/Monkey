@@ -1,0 +1,58 @@
+# Reverse proxy for the API (doc 09): automatic HTTPS (Let's Encrypt), HTTP -> HTTPS
+# redirect, HSTS, compression, request size limit. The SPA itself is served by Vercel.
+{
+	email {$ACME_EMAIL}
+	# Admin API off: nothing needs to reconfigure Caddy at runtime.
+	admin off
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+
+	# Media goes straight to object storage with presigned URLs, so API bodies stay small.
+	request_body {
+		max_size 10MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		# "noindex, nofollow" on staging (ROBOTS_TAG in .env), "all" in production.
+		X-Robots-Tag "{$ROBOTS_TAG:all}"
+		-Server
+	}
+
+	# Django admin CSS/JS (collectstatic into the shared volume by the release step).
+	handle_path /static/* {
+		root * /srv/static
+		header Cache-Control "public, max-age=604800"
+		file_server
+	}
+
+	handle {
+		# Adds X-Forwarded-For / X-Forwarded-Proto; Django trusts one proxy (NUM_PROXIES=1).
+		reverse_proxy backend:8000 {
+			health_uri /health/live
+			health_interval 15s
+		}
+	}
+
+	log {
+		output stdout
+		# Client IPs are personal data: keep them, credentials and tokens out of the proxy log.
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip delete
+				request>client_ip delete
+				request>headers>Authorization delete
+				request>headers>Cookie delete
+				resp_headers>Set-Cookie delete
+				request>uri query {
+					delete token
+				}
+			}
+		}
+	}
+}
