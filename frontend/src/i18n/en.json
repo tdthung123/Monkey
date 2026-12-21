@@ -424,7 +424,7 @@
         "title": "Your rights",
         "items": [
           "See and correct your information; withdraw consent.",
-          "Request a data export (JSON/CSV file, handled within 72 hours).",
+          "Request a data export (ZIP file with JSON and CSV tables that open in Excel, handled within 72 hours).",
           "Delete a child profile or your account: hidden immediately, permanently deleted after 30 days (or immediately if you choose). Deleted data disappears from backups when old backups expire (at most 90 days)."
         ]
       },
@@ -433,6 +433,26 @@
         "items": [
           "Encrypted in transit (HTTPS) and at rest (disks, backups).",
           "Strict access control: only the owning parent and teachers they allow can open a child profile; administrators see details only with a stated reason, and it is logged."
+        ]
+      },
+      {
+        "title": "Where data is stored and for how long",
+        "items": [
+          "Application servers, the database and backups are located in Vietnam. Your browser sends data directly to these servers.",
+          "Data is kept while you use your account. When you delete a child profile or your account, the data is permanently deleted after 30 days; data export files can be downloaded for 7 days.",
+          "Backups are encrypted and expire automatically; deleted data is gone from backups within 90 days at most."
+        ]
+      },
+      {
+        "title": "Children's data",
+        "paragraphs": [
+          "Children do not have their own accounts. All rights over a child's data are exercised by a parent or guardian through the parent account, as required by Article 24 of the Personal Data Protection Law. We collect only what learning needs and never use a child's data for advertising or commercial profiling."
+        ]
+      },
+      {
+        "title": "If something goes wrong",
+        "paragraphs": [
+          "If a data breach that could cause harm happens, we notify the personal data protection authority within 72 hours of discovering it, as required by Article 23 of the Personal Data Protection Law, and email affected parents with instructions."
         ]
       }
     ],
@@ -475,6 +495,17 @@
       "completed": "Completed",
       "cancelled": "Cancelled",
       "failed": "Failed"
+    },
+    "controller": {
+      "title": "Who is responsible and how to contact us",
+      "name": "Data controller",
+      "address": "Address",
+      "email": "Contact email",
+      "dpo": "Personal data protection contact",
+      "hosting": "Data location",
+      "processors": "Providers processing data on our behalf",
+      "pending": "This information will be published before AI Kids officially launches.",
+      "contactHint": "Send requests, questions or complaints about personal data to the email above."
     }
   },
   "terms": {

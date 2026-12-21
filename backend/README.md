@@ -196,6 +196,12 @@ Chạy riêng bộ kịch bản AI: `pytest ai_engine -q`.
 - Lệnh: `reset_admin_mfa <email> --reason "..."`, `apply_db_privileges --app-role aikids_app`, `golive_check [--deploy-only]`.
 - Triển khai: `infra/prod/` (Caddy, gunicorn, Celery, Redis, PostgreSQL + pgBackRest), `.github/workflows/deploy.yml`. Hướng dẫn: `docs/16-van-hanh-production.md`.
 
+### Sprint 10 – Pháp lý và ứng phó sự cố
+
+- `GET /legal/policies/current` có thêm `controller`: tên đơn vị, địa chỉ, email, đầu mối bảo vệ dữ liệu, nơi lưu dữ liệu, các bên xử lý. Lấy từ biến môi trường `DATA_CONTROLLER_*`, `DPO_*`, `DATA_HOSTING_LOCATION`, `DATA_PROCESSORS`.
+- Tệp xuất dữ liệu nay là ZIP gồm `data.json` và mỗi bảng một tệp CSV (UTF-8 có BOM, chặn chèn công thức).
+- Lệnh ứng phó sự cố: `revoke_all_sessions --reason ... [--role]` và `incident_contacts --scope all|active [--since --until --role]`. Xem `docs/18-ung-pho-su-co.md`.
+
 ## 6. Cấu trúc
 
 ```
@@ -265,6 +271,8 @@ Business logic nằm trong `services/`; view chỉ kiểm tra đầu vào và g�
 | Biến môi trường mới: `ADMIN_MFA_REQUIRED`, `MFA_ENCRYPTION_KEY`, `MFA_ISSUER`, `THROTTLE_MFA`, `SENTRY_DSN`, `SENTRY_TRACES_SAMPLE_RATE` (Sprint 9) | Production từ chối khởi động nếu thiếu `MFA_ENCRYPTION_KEY` |
 | Production dùng hai role PostgreSQL: `aikids_owner` (migrate) và `aikids_app` (ứng dụng) (Sprint 9) | Không đổi bảng. Role ứng dụng không sửa/xoá được `audit_logs` (doc 08, bảng 31); lệnh `apply_db_privileges` thay cho chạy tay tệp SQL |
 | Sao lưu bằng pgBackRest (WAL liên tục + full/differential, mã hoá AES-256) thay cho "WAL + base backup" chung chung (Sprint 9) | Cùng thiết kế doc 09, chọn công cụ cụ thể: có PITR, mã hoá, nén, giữ bản theo số lượng, có sẵn trong kho PGDG. Đã diễn tập khôi phục theo thời điểm |
+| Tệp xuất dữ liệu là ZIP (JSON và CSV) thay cho chỉ JSON (Sprint 10) | Sửa thiếu sót: SRS FR-PAR-07 yêu cầu "file JSON/CSV", trước đây chỉ có JSON. Không đổi CSDL; tệp xuất cũ dạng JSON vẫn tải được cho tới khi hết hạn |
+| `GET /legal/policies/current` thêm `controller` (Sprint 10) | Không đổi CSDL. Luật 91/2025/QH15 yêu cầu nêu rõ đơn vị chịu trách nhiệm và đầu mối liên hệ; giá trị cấu hình theo môi trường, không nằm trong mã |
 | Thêm `jsonschema` vào requirements | Thiết kế yêu cầu validate cấu hình theo JSON Schema |
 
 ## 8. Lưu ý triển khai

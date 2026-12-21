@@ -253,6 +253,23 @@ LEGAL_DOCUMENTS = {
     },
 }
 
+# Who is responsible for the data, shown on the privacy policy page (Law 91/2025/QH15).
+# Filled in per deployment once the operating organisation is decided; golive_check fails
+# while name, contact e-mail or data protection contact are empty.
+DATA_CONTROLLER = {
+    "name": env("DATA_CONTROLLER_NAME", default=""),
+    "address": env("DATA_CONTROLLER_ADDRESS", default=""),
+    "email": env("DATA_CONTROLLER_EMAIL", default=""),
+    "dpo_name": env("DPO_NAME", default=""),
+    "dpo_email": env("DPO_EMAIL", default=""),
+    "hosting_location": env("DATA_HOSTING_LOCATION", default="Việt Nam"),
+    # Service providers that process personal data for us, ";"-separated,
+    # e.g. "Máy chủ: <nhà cung cấp> (Việt Nam); Email: <nhà cung cấp> (Việt Nam)".
+    "processors": [
+        item.strip() for item in env("DATA_PROCESSORS", default="").split(";") if item.strip()
+    ],
+}
+
 # --------------------------------------------------------------------------------------
 # Privacy: data requests (FR-PAR-07)
 # --------------------------------------------------------------------------------------

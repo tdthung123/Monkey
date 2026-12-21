@@ -75,12 +75,53 @@ describe('public pages', () => {
           terms: { version: '1.0', url: '' },
           privacy_policy: { version: '1.2', url: '' },
           consent_types: [],
+          controller: {
+            name: '',
+            address: '',
+            email: '',
+            dpo_name: '',
+            dpo_email: '',
+            hosting_location: 'Việt Nam',
+            processors: [],
+          },
         }),
       ),
     );
     renderApp('/chinh-sach-quyen-rieng-tu');
     expect(await screen.findByText('Phiên bản 1.2')).toBeInTheDocument();
     expect(screen.getByText(/chuyên gia pháp lý rà soát/)).toBeInTheDocument();
+    // Until the operator fills in DATA_CONTROLLER_*, the page says so instead of inventing.
+    expect(
+      screen.getByText(/sẽ được công bố trước khi AI Kids chính thức ra mắt/),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Việt Nam')).toBeInTheDocument();
+  });
+
+  it('privacy page shows the configured data controller and processors', async () => {
+    mockSession(null);
+    server.use(
+      http.get(`${API}/legal/policies/current`, () =>
+        HttpResponse.json({
+          terms: { version: '1.0', url: '' },
+          privacy_policy: { version: '1.0', url: '' },
+          consent_types: [],
+          controller: {
+            name: 'Nhóm AI Kids',
+            address: '',
+            email: 'lienhe@aikids.vn',
+            dpo_name: 'Nguyễn Văn B',
+            dpo_email: 'baovedulieu@aikids.vn',
+            hosting_location: 'Việt Nam',
+            processors: ['Máy chủ: Nhà cung cấp A (Việt Nam)'],
+          },
+        }),
+      ),
+    );
+    renderApp('/chinh-sach-quyen-rieng-tu');
+    expect(await screen.findByText('Nhóm AI Kids')).toBeInTheDocument();
+    expect(screen.getByText('Nguyễn Văn B · baovedulieu@aikids.vn')).toBeInTheDocument();
+    expect(screen.getByText('Máy chủ: Nhà cung cấp A (Việt Nam)')).toBeInTheDocument();
+    expect(screen.queryByText(/sẽ được công bố/)).not.toBeInTheDocument();
   });
 
   it('switches the interface language', async () => {

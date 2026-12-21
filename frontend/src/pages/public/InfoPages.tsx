@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { Mail } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -52,10 +53,12 @@ function LegalPage({
   doc,
   titleKey,
   sectionsKey,
+  children,
 }: {
   doc: 'terms' | 'privacy_policy';
   titleKey: string;
   sectionsKey: string;
+  children?: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
@@ -69,12 +72,64 @@ function LegalPage({
       }
     >
       <ContentSections i18nKey={sectionsKey} />
+      {children}
     </ArticlePage>
   );
 }
 
+/** Who is responsible for the data and how to reach them (Law 91/2025/QH15). The values
+ * come from the server configuration (DATA_CONTROLLER_*, DPO_*), not from the code. */
+function DataControllerSection() {
+  const { t } = useTranslation();
+  const policies = useQuery(policiesQuery);
+  if (policies.isPending) return <Skeleton className="h-24 w-full" />;
+  if (policies.isError) return null;
+  const c = policies.data.controller;
+  const rows: Array<[string, string]> = [
+    [t('privacy.controller.name'), c.name],
+    [t('privacy.controller.address'), c.address],
+    [t('privacy.controller.email'), c.email],
+    [t('privacy.controller.dpo'), [c.dpo_name, c.dpo_email].filter(Boolean).join(' · ')],
+    [t('privacy.controller.hosting'), c.hosting_location],
+  ].filter((row): row is [string, string] => Boolean(row[1]));
+  const configured = Boolean(c.name && (c.email || c.dpo_email));
+  return (
+    <section className="mt-8 space-y-3">
+      <h2 className="text-xl font-bold sm:text-2xl">{t('privacy.controller.title')}</h2>
+      {!configured && <p className="leading-7 text-ink-soft">{t('privacy.controller.pending')}</p>}
+      {rows.length > 0 && (
+        <dl className="grid gap-x-6 gap-y-2 leading-7 sm:grid-cols-[max-content_1fr]">
+          {rows.map(([label, value]) => (
+            <div key={label} className="contents">
+              <dt className="font-semibold">{label}</dt>
+              <dd className="text-ink-soft">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {c.processors.length > 0 && (
+        <>
+          <h3 className="font-semibold">{t('privacy.controller.processors')}</h3>
+          <ul className="list-disc space-y-1 pl-6 leading-7 text-ink-soft marker:text-brand">
+            {c.processors.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {configured && (
+        <p className="leading-7 text-ink-soft">{t('privacy.controller.contactHint')}</p>
+      )}
+    </section>
+  );
+}
+
 export function PrivacyPage() {
-  return <LegalPage doc="privacy_policy" titleKey="privacy.title" sectionsKey="privacy.sections" />;
+  return (
+    <LegalPage doc="privacy_policy" titleKey="privacy.title" sectionsKey="privacy.sections">
+      <DataControllerSection />
+    </LegalPage>
+  );
 }
 
 export function TermsPage() {

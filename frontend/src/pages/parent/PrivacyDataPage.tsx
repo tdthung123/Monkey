@@ -220,11 +220,12 @@ function DataRequestsCard() {
     onError: (error) => toast({ message: toApiError(error).message, tone: 'danger' }),
   });
   const download = useMutation({
-    mutationFn: async (r: DataRequest) =>
-      saveBlob(
-        await accountApi.downloadExport(r.id),
-        `aikids-du-lieu-${r.created_at.slice(0, 10)}.json`,
-      ),
+    mutationFn: async (r: DataRequest) => {
+      const blob = await accountApi.downloadExport(r.id);
+      // ZIP (JSON + CSV tables); exports made before Sprint 10 are plain JSON.
+      const extension = blob.type === 'application/json' ? 'json' : 'zip';
+      saveBlob(blob, `aikids-du-lieu-${r.created_at.slice(0, 10)}.${extension}`);
+    },
     onError: (error) => toast({ message: toApiError(error).message, tone: 'danger' }),
   });
   const mutation = mode === 'delete' ? deleteReq : exportReq;

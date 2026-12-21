@@ -4653,6 +4653,33 @@ components:
         * `in_review` - Chờ duyệt
         * `published` - Đã xuất bản
         * `archived` - Lưu trữ
+    DataController:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        email:
+          type: string
+        dpo_name:
+          type: string
+        dpo_email:
+          type: string
+        hosting_location:
+          type: string
+        processors:
+          type: array
+          items:
+            type: string
+      required:
+      - address
+      - dpo_email
+      - dpo_name
+      - email
+      - hosting_location
+      - name
+      - processors
     DataRequest:
       type: object
       properties:
@@ -6430,8 +6457,11 @@ components:
           items:
             type: object
             additionalProperties: {}
+        controller:
+          $ref: '#/components/schemas/DataController'
       required:
       - consent_types
+      - controller
       - privacy_policy
       - terms
     PolicyDocument:

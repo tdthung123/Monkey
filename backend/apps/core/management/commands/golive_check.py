@@ -103,6 +103,14 @@ def settings_checks() -> list[Result]:
         ),
         Result("Theo dõi lỗi (SENTRY_DSN)", getattr(s, "SENTRY_ENABLED", False), warning=True),
     ]
+    controller = s.DATA_CONTROLLER
+    results.append(
+        Result(
+            "Chính sách quyền riêng tư có đơn vị chịu trách nhiệm và đầu mối bảo vệ dữ liệu",
+            all(controller[k] for k in ("name", "email", "dpo_email")),
+            "DATA_CONTROLLER_NAME, DATA_CONTROLLER_EMAIL, DPO_EMAIL",
+        )
+    )
     try:
         Fernet(s.MFA_ENCRYPTION_KEY.encode())
         results.append(Result("MFA_ENCRYPTION_KEY là khoá Fernet hợp lệ", True))

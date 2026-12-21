@@ -10,6 +10,15 @@ const POLICIES = {
   terms: { version: '1.0', url: 'http://localhost:5173/dieu-khoan' },
   privacy_policy: { version: '1.0', url: 'http://localhost:5173/chinh-sach-quyen-rieng-tu' },
   consent_types: [],
+  controller: {
+    name: '',
+    address: '',
+    email: '',
+    dpo_name: '',
+    dpo_email: '',
+    hosting_location: 'Việt Nam',
+    processors: [],
+  },
 };
 
 describe('route guards', () => {

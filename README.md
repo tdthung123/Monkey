@@ -31,6 +31,13 @@ Nền tảng giáo dục miễn phí, không quảng cáo cho trẻ 3–6 tuổi
 
 **Giai đoạn 6 – Sprint 9 (xong phần kỹ thuật, chờ hạ tầng thật):** xác thực 2 lớp (TOTP) bắt buộc cho quản trị viên, có mã khôi phục; cấu hình production trong `infra/prod/` (Caddy HTTPS tự động, gunicorn, Celery, Redis, PostgreSQL với sao lưu PITR mã hoá bằng pgBackRest, đã diễn tập khôi phục), SPA trên Vercel với CSP sinh theo môi trường, theo dõi lỗi Sentry/GlitchTip đã lọc dữ liệu cá nhân, CI/CD build → staging → production có duyệt, lệnh `golive_check`. Tài liệu: [docs/16-van-hanh-production.md](docs/16-van-hanh-production.md) (kèm rà soát Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15), [docs/17-huong-dan-su-dung.md](docs/17-huong-dan-su-dung.md).
 
+**Sprint 10 (không cần hạ tầng):**
+- Trang Chính sách quyền riêng tư theo Luật 91/2025/QH15: nơi lưu dữ liệu, thời gian lưu, dữ liệu trẻ em, cam kết báo sự cố trong 72 giờ, đơn vị chịu trách nhiệm (cấu hình được).
+- Tệp xuất dữ liệu có thêm CSV (sửa thiếu sót so với SRS).
+- Lệnh và quy trình ứng phó sự cố ([docs/18](docs/18-ung-pho-su-co.md)).
+- Bản nháp hồ sơ đánh giá tác động ([docs/19](docs/19-danh-gia-tac-dong-du-lieu.md)).
+- Ước tính chi phí ([docs/20](docs/20-uoc-tinh-chi-phi.md)).
+
 **Còn lại trước ra mắt:** thuê VPS, tên miền, SMTP, object storage; deploy staging và diễn tập khôi phục ở đó; UAT; nạp nội dung thật đã duyệt; luật sư xác nhận các việc pháp lý.
 
 Hướng dẫn chạy backend: [backend/README.md](backend/README.md).

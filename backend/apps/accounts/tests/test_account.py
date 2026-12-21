@@ -140,6 +140,19 @@ class TestConsents:
         codes = {c["code"] for c in response.data["consent_types"]}
         assert {"child_data_processing", "ai_analysis", "teacher_sharing"} <= codes
 
+    def test_policies_show_the_configured_data_controller(self, api, settings):
+        settings.DATA_CONTROLLER = {
+            **settings.DATA_CONTROLLER,
+            "name": "Nhóm AI Kids",
+            "dpo_email": "baovedulieu@aikids.vn",
+            "processors": ["Máy chủ: Nhà cung cấp A (Việt Nam)"],
+        }
+        controller = api.get("/api/v1/legal/policies/current").data["controller"]
+        assert controller["name"] == "Nhóm AI Kids"
+        assert controller["dpo_email"] == "baovedulieu@aikids.vn"
+        assert controller["hosting_location"] == "Việt Nam"
+        assert controller["processors"] == ["Máy chủ: Nhà cung cấp A (Việt Nam)"]
+
     def test_grant_list_withdraw(self, parent, login_as):
         client = login_as(parent)
         created = client.post(
@@ -274,13 +287,56 @@ class TestDataExport:
         download = client.get(f"/api/v1/me/data-requests/{request_id}/download")
         assert download.status_code == 200
         assert download["Content-Disposition"].startswith("attachment")
+        assert ".zip" in download["Content-Disposition"]
+        assert download["Content-Type"] == "application/zip"
+        import io
         import json
+        import zipfile
 
-        body = json.loads(b"".join(download.streaming_content))
+        archive = zipfile.ZipFile(io.BytesIO(b"".join(download.streaming_content)))
+        names = set(archive.namelist())
+        body = json.loads(archive.read("data.json"))
         assert body["sections"]["account"]["email"] == parent.email
         assert {"consents", "login_sessions", "data_requests"} <= set(body["sections"])
         assert "refresh_jti" not in json.dumps(body)
+        # FR-PAR-07: the same data as CSV, one file per table, readable by Excel (BOM).
+        assert {"README.txt", "account.csv", "login_sessions.csv"} <= names
+        account_csv = archive.read("account.csv")
+        assert account_csv.startswith("\ufeff".encode())
+        assert parent.email in account_csv.decode("utf-8-sig")
+        assert "refresh_jti" not in account_csv.decode("utf-8-sig")
         assert AuditLog.objects.filter(action="data_request.download").exists()
+
+    def test_export_tables_flatten_nested_data_and_neutralise_formulas(self):
+        from apps.accounts.services.data_requests import _csv_bytes, export_tables
+
+        export = {
+            "sections": {
+                "children": [{"id": "c1", "display_name": "=HYPERLINK(1)", "goals": ["a", "b"]}],
+                "learning": [
+                    {
+                        "child_id": "c1",
+                        "results": [{"id": "r1", "item_details": [{"q": 1, "ok": True}]}],
+                    }
+                ],
+                "classrooms": {"teacher_permissions": [{"child_id": "c1", "status": "active"}]},
+            }
+        }
+        tables = export_tables(export)
+        assert set(tables) == {
+            "children",
+            "learning",
+            "learning.results",
+            "learning.results.item_details",
+            "classrooms.teacher_permissions",
+        }
+        assert tables["learning.results"] == [{"child_id": "c1", "id": "r1"}]
+        assert tables["learning.results.item_details"] == [
+            {"child_id": "c1", "results_id": "r1", "q": 1, "ok": True}
+        ]
+        csv_text = _csv_bytes(tables["children"]).decode("utf-8-sig")
+        assert "'=HYPERLINK(1)" in csv_text
+        assert "a; b" in csv_text
 
     def test_download_expires_after_seven_days(
         self, parent, login_as, django_capture_on_commit_callbacks

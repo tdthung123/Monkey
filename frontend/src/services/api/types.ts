@@ -53,10 +53,21 @@ export interface PolicyDocument {
   url: string;
 }
 
+export interface DataController {
+  name: string;
+  address: string;
+  email: string;
+  dpo_name: string;
+  dpo_email: string;
+  hosting_location: string;
+  processors: string[];
+}
+
 export interface Policies {
   terms: PolicyDocument;
   privacy_policy: PolicyDocument;
   consent_types: Array<{ code: string; label: string; policy_version: string | null }>;
+  controller: DataController;
 }
 
 export interface Category {

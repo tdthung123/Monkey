@@ -240,10 +240,21 @@ class PolicyDocumentSerializer(serializers.Serializer):
     url = serializers.URLField()
 
 
+class DataControllerSerializer(serializers.Serializer):
+    name = serializers.CharField(allow_blank=True)
+    address = serializers.CharField(allow_blank=True)
+    email = serializers.CharField(allow_blank=True)
+    dpo_name = serializers.CharField(allow_blank=True)
+    dpo_email = serializers.CharField(allow_blank=True)
+    hosting_location = serializers.CharField(allow_blank=True)
+    processors = serializers.ListField(child=serializers.CharField())
+
+
 class PoliciesSerializer(serializers.Serializer):
     terms = PolicyDocumentSerializer()
     privacy_policy = PolicyDocumentSerializer()
     consent_types = serializers.ListField(child=serializers.DictField())
+    controller = DataControllerSerializer()
 
 
 class DataRequestSerializer(serializers.ModelSerializer):

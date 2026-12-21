@@ -459,6 +459,10 @@ class PoliciesView(PublicAPIView):
             }
             for value, label in ConsentType.choices
         ]
+        docs["controller"] = {
+            **settings.DATA_CONTROLLER,
+            "processors": list(settings.DATA_CONTROLLER["processors"]),
+        }
         return Response(docs)
 
 
@@ -592,9 +596,14 @@ class DataRequestDownloadView(APIView):
             "data_request.download", actor=request.user, request=request, target=data_request
         )
         handle = default_storage.open(data_request.result_file_key, "rb")
-        filename = f"aikids-du-lieu-{data_request.created_at:%Y%m%d}.json"
+        # Exports made before the ZIP format (JSON only) stay downloadable until they expire.
+        is_zip = data_request.result_file_key.endswith(".zip")
+        extension, content_type = (
+            ("zip", "application/zip") if is_zip else ("json", "application/json")
+        )
+        filename = f"aikids-du-lieu-{data_request.created_at:%Y%m%d}.{extension}"
         response = FileResponse(
-            handle, as_attachment=True, filename=filename, content_type="application/json"
+            handle, as_attachment=True, filename=filename, content_type=content_type
         )
         response["Cache-Control"] = "no-store"
         return response

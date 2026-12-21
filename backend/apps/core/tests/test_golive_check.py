@@ -36,6 +36,12 @@ def good_settings(settings):
         setattr(settings, key, value)
     settings.SIMPLE_JWT = {**settings.SIMPLE_JWT, "SIGNING_KEY": "j" * 60}
     settings.MFA_ENCRYPTION_KEY = Fernet.generate_key().decode()
+    settings.DATA_CONTROLLER = {
+        **settings.DATA_CONTROLLER,
+        "name": "Nhóm AI Kids",
+        "email": "lienhe@aikids.vn",
+        "dpo_email": "baovedulieu@aikids.vn",
+    }
     return settings
 
 
@@ -66,6 +72,14 @@ def test_production_settings_pass(good_settings):
 def test_each_bad_setting_fails(good_settings, key, value, check):
     setattr(good_settings, key, value)
     assert check in failures(settings_checks())
+
+
+def test_missing_data_controller_fails(good_settings):
+    good_settings.DATA_CONTROLLER = {**good_settings.DATA_CONTROLLER, "dpo_email": ""}
+    assert (
+        "Chính sách quyền riêng tư có đơn vị chịu trách nhiệm và đầu mối bảo vệ dữ liệu"
+        in failures(settings_checks())
+    )
 
 
 def test_demo_data_and_admins_without_2fa_fail(make_user, make_child, parent):

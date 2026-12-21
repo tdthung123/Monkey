@@ -25,7 +25,7 @@ Bám theo tài liệu 09:
 
 ## 2. Chuẩn bị (người phụ trách hạ tầng làm một lần)
 
-1. **VPS tại Việt Nam**: Ubuntu 24.04 LTS, tối thiểu 2 vCPU, 4 GB RAM, 60 GB SSD cho production (staging có thể nhỏ hơn). Đặt múi giờ `Asia/Ho_Chi_Minh`. Chỉ mở cổng 22 (SSH bằng khoá, tắt đăng nhập bằng mật khẩu), 80 và 443. Bật cập nhật bảo mật tự động (`unattended-upgrades`).
+1. **VPS tại Việt Nam**: Ubuntu 24.04 LTS, tối thiểu 2 vCPU, 4 GB RAM, 60 GB SSD cho production (staging có thể nhỏ hơn). Xem so sánh giá ở tài liệu 20. Ổ chứa dữ liệu phải được **mã hoá khi lưu**, vì chính sách quyền riêng tư cam kết điều này: chọn nhà cung cấp có mã hoá ổ đĩa, hoặc bật LUKS cho ổ chứa volume Docker. Đặt múi giờ `Asia/Ho_Chi_Minh`. Chỉ mở cổng 22 (SSH bằng khoá, tắt đăng nhập bằng mật khẩu), 80 và 443. Bật cập nhật bảo mật tự động (`unattended-upgrades`).
 2. **Cài Docker Engine và Compose plugin** theo hướng dẫn chính thức cho Ubuntu.
 3. **Tên miền và DNS**:
    - `api.<tên-miền>`: bản ghi A trỏ về IP của VPS.
@@ -192,6 +192,9 @@ Danh sách việc cùng làm:
 - [ ] UAT theo tài liệu 15 đã xong, các lỗi nghiêm trọng đã sửa.
 - [ ] Các việc pháp lý ở mục 8 đã được luật sư xác nhận.
 - [ ] Chính sách quyền riêng tư và điều khoản có phiên bản cuối cùng; `LEGAL_*_VERSION` khớp phiên bản đó.
+- [ ] Đã điền `DATA_CONTROLLER_*`, `DPO_*`, `DATA_PROCESSORS`, để trang Chính sách hiện đúng đơn vị chịu trách nhiệm và đầu mối liên hệ.
+- [ ] Đã điền tên người phụ trách trong kế hoạch ứng phó sự cố (tài liệu 18) và diễn tập ít nhất một lần.
+- [ ] Đã nộp, hoặc lên lịch nộp trong 60 ngày, hồ sơ đánh giá tác động (bản nháp: tài liệu 19).
 
 ## 8. Bảo vệ dữ liệu cá nhân: việc cần rà soát trước khi công khai
 

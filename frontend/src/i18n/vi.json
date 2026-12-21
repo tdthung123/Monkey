@@ -415,7 +415,7 @@
         "title": "Quyền của bạn",
         "items": [
           "Xem, sửa thông tin; rút lại đồng ý.",
-          "Yêu cầu xuất dữ liệu (tệp JSON/CSV, xử lý trong vòng 72 giờ).",
+          "Yêu cầu xuất dữ liệu (tệp ZIP gồm JSON và các bảng CSV mở được bằng Excel, xử lý trong vòng 72 giờ).",
           "Xóa hồ sơ bé hoặc tài khoản: ẩn ngay, xóa vĩnh viễn sau 30 ngày (có thể chọn xóa ngay). Dữ liệu đã xóa sẽ biến mất khỏi bản sao lưu khi bản sao lưu cũ hết hạn (tối đa 90 ngày)."
         ]
       },
@@ -424,6 +424,26 @@
         "items": [
           "Mã hóa khi truyền (HTTPS) và khi lưu (ổ đĩa, bản sao lưu).",
           "Phân quyền chặt chẽ: chỉ phụ huynh sở hữu và giáo viên được cấp quyền mới truy cập được hồ sơ bé; quản trị viên chỉ xem chi tiết khi có lý do và được ghi nhật ký."
+        ]
+      },
+      {
+        "title": "Nơi lưu trữ và thời gian lưu giữ",
+        "items": [
+          "Máy chủ ứng dụng, cơ sở dữ liệu và bản sao lưu đặt tại Việt Nam. Trình duyệt của bạn gửi dữ liệu thẳng tới máy chủ này.",
+          "Dữ liệu được giữ trong thời gian bạn dùng tài khoản. Khi bạn xóa hồ sơ bé hoặc tài khoản, dữ liệu bị xóa vĩnh viễn sau 30 ngày; tệp xuất dữ liệu chỉ tải được trong 7 ngày.",
+          "Bản sao lưu được mã hóa và tự hết hạn; dữ liệu đã xóa không còn trong bản sao lưu sau tối đa 90 ngày."
+        ]
+      },
+      {
+        "title": "Dữ liệu của trẻ em",
+        "paragraphs": [
+          "Trẻ không có tài khoản riêng. Mọi quyền đối với dữ liệu của bé do cha mẹ hoặc người giám hộ thực hiện qua tài khoản phụ huynh, theo Điều 24 Luật Bảo vệ dữ liệu cá nhân. Chúng tôi chỉ thu thập những gì cần cho việc học và không dùng dữ liệu của bé để quảng cáo hay lập hồ sơ thương mại."
+        ]
+      },
+      {
+        "title": "Khi có sự cố",
+        "paragraphs": [
+          "Nếu xảy ra sự cố lộ lọt dữ liệu có thể gây hại, chúng tôi thông báo cho cơ quan chuyên trách bảo vệ dữ liệu cá nhân trong vòng 72 giờ kể từ khi phát hiện, theo Điều 23 Luật Bảo vệ dữ liệu cá nhân, và báo cho phụ huynh bị ảnh hưởng qua email kèm hướng dẫn cần làm."
         ]
       }
     ],
@@ -466,6 +486,17 @@
       "completed": "Hoàn tất",
       "cancelled": "Đã hủy",
       "failed": "Lỗi"
+    },
+    "controller": {
+      "title": "Đơn vị chịu trách nhiệm và liên hệ",
+      "name": "Đơn vị kiểm soát dữ liệu",
+      "address": "Địa chỉ",
+      "email": "Email liên hệ",
+      "dpo": "Đầu mối bảo vệ dữ liệu cá nhân",
+      "hosting": "Nơi lưu trữ dữ liệu",
+      "processors": "Đơn vị xử lý dữ liệu thay mặt chúng tôi",
+      "pending": "Thông tin này sẽ được công bố trước khi AI Kids chính thức ra mắt.",
+      "contactHint": "Bạn có thể gửi yêu cầu, thắc mắc hoặc khiếu nại về dữ liệu cá nhân tới email trên."
     }
   },
   "terms": {
