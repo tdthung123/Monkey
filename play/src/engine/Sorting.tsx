@@ -43,28 +43,33 @@ export function Sorting({ config, onSolved, onMiss, onHit }: RunnerProps<Sorting
 
   return (
     <DragArea onDrop={(item, group) => place(item, group)}>
-      <div className="flex w-full max-w-4xl flex-col gap-6">
+      <div className="flex w-full max-w-4xl flex-col gap-6 max-sm:gap-4 short:flex-row short:items-center">
         <ul
-          className="flex min-h-28 flex-wrap justify-center gap-3"
+          className="flex min-h-28 flex-wrap content-start justify-center gap-3 max-sm:gap-2 short:w-2/5 short:gap-2"
           aria-label={t('runner.itemsToSort')}
         >
           {remaining.map((item) => (
             <li key={item.id}>
-              <Draggable id={item.id}>
+              <Draggable
+                id={item.id}
+                onTap={() => setSelected((s) => (s === item.id ? null : item.id))}
+              >
                 <Tile
                   state={selected === item.id ? 'selected' : 'idle'}
-                  onClick={() => setSelected((s) => (s === item.id ? null : item.id))}
                   aria-pressed={selected === item.id}
                   aria-label={item.text ?? art(item.image_id ?? '')?.alt ?? item.id}
                 >
-                  <CardFace card={item} imageClass="size-16 sm:size-20" />
+                  <CardFace
+                    card={item}
+                    imageClass="size-[min(4rem,9dvh)] sm:size-20 short:size-12"
+                  />
                 </Tile>
               </Draggable>
             </li>
           ))}
         </ul>
         <div
-          className={`grid gap-4 ${config.groups.length > 2 ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-2'}`}
+          className={`grid gap-4 max-sm:gap-2 short:flex-1 short:gap-2 ${config.groups.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}
         >
           {config.groups.map((group) => (
             <DropZone key={group.id} id={group.id} className="rounded-child">
@@ -73,7 +78,7 @@ export function Sorting({ config, onSolved, onMiss, onHit }: RunnerProps<Sorting
                 onClick={() => selected && place(selected, group.id)}
                 data-state={missed === group.id ? 'miss' : hintGroup === group.id ? 'hint' : 'idle'}
                 className={
-                  'flex min-h-48 w-full flex-col items-center gap-3 rounded-child border-4 border-dashed p-4 font-child transition-colors ' +
+                  'flex min-h-[min(12rem,28dvh)] w-full flex-col items-center gap-3 rounded-child border-4 border-dashed p-4 font-child transition-colors max-sm:gap-2 max-sm:p-2 short:min-h-[calc(100dvh-8rem)] short:gap-1 short:p-2 ' +
                   (missed === group.id
                     ? 'animate-[wiggle_300ms_ease-in-out] border-peach bg-peach-50'
                     : hintGroup === group.id
@@ -81,7 +86,9 @@ export function Sorting({ config, onSolved, onMiss, onHit }: RunnerProps<Sorting
                       : 'border-sky bg-white/80')
                 }
               >
-                <span className="flex items-center gap-2 text-child font-extrabold">
+                <span
+                  className={`flex items-center gap-2 font-extrabold ${config.groups.length > 2 ? 'text-lg sm:text-child short:text-lg' : 'text-child max-sm:text-xl'}`}
+                >
                   {group.image_id && <MediaImage mediaId={group.image_id} className="size-12" />}
                   {group.label}
                 </span>
@@ -90,7 +97,7 @@ export function Sorting({ config, onSolved, onMiss, onHit }: RunnerProps<Sorting
                     .filter((item) => placed[item.id] === group.id)
                     .map((item) => (
                       <span key={item.id} className="rounded-2xl bg-mint-50 p-1">
-                        <CardFace card={item} imageClass="size-12" />
+                        <CardFace card={item} imageClass="size-12 max-sm:size-9 short:size-9" />
                       </span>
                     ))}
                 </span>

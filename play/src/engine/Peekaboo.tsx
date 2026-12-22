@@ -79,16 +79,18 @@ export function Peekaboo({ config, onSolved, onMiss, onHit }: RunnerProps<Action
             {...onTouch(() => tap(i))}
             data-right={option?.id === config.target.id}
             aria-label={option ? (option.text ?? option.id) : t('runner.slot', { n: i + 1 })}
-            className="relative flex h-36 items-end justify-center overflow-hidden rounded-child bg-mint-50 landscape:h-32 short:h-28"
+            className="relative flex h-[min(9rem,16dvh)] items-end justify-center overflow-hidden rounded-child bg-mint-50 landscape:h-[min(9rem,24dvh)] short:h-26"
           >
             <span
               className={cn(
-                'absolute bottom-7 flex items-center justify-center rounded-2xl bg-white p-2 transition-transform duration-200',
+                'absolute bottom-7 max-sm:bottom-5 short:bottom-5 flex items-center justify-center rounded-2xl bg-white p-2 max-sm:p-1 short:p-1 transition-transform duration-200',
                 option ? 'translate-y-0' : 'translate-y-40',
                 hint && option?.id === config.target.id && 'ring-4 ring-sun',
               )}
             >
-              {option && <CardFace card={option} imageClass="size-18" />}
+              {option && (
+                <CardFace card={option} imageClass="size-[min(4.5rem,9dvh)] short:size-15" />
+              )}
             </span>
             <span
               aria-hidden

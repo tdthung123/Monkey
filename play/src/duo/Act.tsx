@@ -65,12 +65,12 @@ export function Act({ faces, onEnd }: DuoProps) {
         <div
           className={cn(
             panel,
-            'flex w-full max-w-md flex-col items-center gap-4 p-6 text-center short:max-w-2xl short:flex-row short:p-3',
+            'flex w-full max-w-md flex-col items-center gap-4 p-6 text-center max-sm:gap-3 max-sm:p-4 short:max-w-2xl short:flex-row short:p-3',
           )}
           data-phase="secret"
           data-secret={secret}
         >
-          <Picture id={secret} className="size-44 short:size-24" />
+          <Picture id={secret} className="size-[min(11rem,22dvh)] short:size-24" />
           <p className="font-black text-4xl">{NAMES[secret]}</p>
           <p className="text-xl font-bold">Suỵt! Đừng nói ra nhé.</p>
           <button type="button" onClick={() => setPhase('guess')} className={goButton}>

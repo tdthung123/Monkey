@@ -1,4 +1,5 @@
 import { art } from '../art';
+import { cn } from '../cn';
 import { t } from '../strings';
 import { Check } from 'lucide-react';
 import { useState } from 'react';
@@ -66,14 +67,19 @@ export function ChooseCorrect({ config, onSolved, onMiss }: RunnerProps<ChooseCo
         : 'grid-cols-3';
 
   return (
-    <div className="flex w-full flex-col items-center gap-6">
+    <div
+      className={cn(
+        'flex w-full flex-col items-center gap-6 max-sm:gap-4',
+        config.question_image_id && 'short:flex-row short:justify-center',
+      )}
+    >
       {config.question_image_id && (
         <MediaImage
           mediaId={config.question_image_id}
-          className="max-h-48 w-auto rounded-child border-4 border-white bg-white shadow-lg shadow-black/10 p-3 sm:max-h-56"
+          className="max-h-[min(12rem,24dvh)] w-auto rounded-child border-4 border-white bg-white shadow-lg shadow-black/10 p-3 sm:max-h-56 short:max-h-36 short:max-w-[40%]"
         />
       )}
-      <div className={`grid w-full max-w-3xl gap-4 ${columns}`}>
+      <div className={cn('grid w-full max-w-3xl gap-4', columns)}>
         {config.options.map((option) => (
           <Tile
             key={option.id}
@@ -81,7 +87,7 @@ export function ChooseCorrect({ config, onSolved, onMiss }: RunnerProps<ChooseCo
             onClick={() => tap(option.id)}
             aria-pressed={multi ? selected.includes(option.id) : undefined}
             aria-label={option.text ?? (option.image_id ? art(option.image_id)?.alt : option.id)}
-            className="min-h-36 w-full"
+            className="min-h-[min(9rem,20dvh)] w-full short:min-h-28"
           >
             <CardFace card={option} />
           </Tile>

@@ -41,6 +41,15 @@ export function DragMatch({ config, onSolved, onMiss, onHit }: RunnerProps<DragM
     }
   };
 
+  // Four rows only fit when the pictures with a word under them are small.
+  const words = config.pairs.some((p) => p.right.image_id && p.right.text);
+  const size =
+    config.pairs.length > 3
+      ? words
+        ? 'size-[min(4rem,7dvh)] landscape:size-[min(5rem,6.5dvh)] short:landscape:size-12'
+        : 'size-[min(4rem,9.5dvh)] sm:size-[min(5rem,10.5dvh)] short:size-16'
+      : 'size-[min(4rem,9dvh)] sm:size-[min(5rem,11dvh)] short:size-12';
+
   // Hint: the partner of the selected card (or of the first one left).
   const hintTarget = hint
     ? (selected ?? config.pairs.find((p) => !matched.includes(p.id))?.id)
@@ -53,41 +62,48 @@ export function DragMatch({ config, onSolved, onMiss, onHit }: RunnerProps<DragM
 
   return (
     <DragArea onDrop={(left, right) => tryMatch(left.replace(/^L:/, ''), right.replace(/^R:/, ''))}>
-      <div className="grid w-full max-w-3xl grid-cols-2 gap-6 sm:gap-12">
-        <ul className="flex flex-col gap-4" aria-label={t('runner.matchFrom')}>
+      {/* A phone on its side has no room for rows: there the two columns lie down. */}
+      <div className="grid w-full max-w-3xl grid-cols-2 gap-6 sm:gap-12 short:grid-cols-1 short:gap-5">
+        <ul
+          className="flex flex-col gap-4 max-sm:gap-2 landscape:gap-3 short:flex-row"
+          aria-label={t('runner.matchFrom')}
+        >
           {config.pairs.map((pair) => (
-            <li key={pair.id} className="flex-1">
+            <li key={pair.id} className="flex-1 short:min-w-0">
               <Draggable
                 id={`L:${pair.id}`}
                 disabled={matched.includes(pair.id)}
+                onTap={() => setSelected((s) => (s === pair.id ? null : pair.id))}
                 className="h-full"
               >
                 <Tile
                   state={leftState(pair.id)}
-                  className="h-full w-full"
+                  className="h-full w-full max-sm:p-1.5 landscape:p-1 short:p-1"
                   disabled={matched.includes(pair.id)}
-                  onClick={() => setSelected((s) => (s === pair.id ? null : pair.id))}
                   aria-pressed={selected === pair.id}
                   aria-label={pair.left.text ?? art(pair.left.image_id ?? '')?.alt ?? pair.id}
                 >
-                  <CardFace card={pair.left} imageClass="size-16 sm:size-20" />
+                  <CardFace card={pair.left} imageClass={size} />
                 </Tile>
               </Draggable>
             </li>
           ))}
         </ul>
-        <ul className="flex flex-col gap-4" aria-label={t('runner.matchTo')}>
+        <ul
+          className="flex flex-col gap-4 max-sm:gap-2 landscape:gap-3 short:flex-row"
+          aria-label={t('runner.matchTo')}
+        >
           {rightOrder.map((pair) => (
-            <li key={pair.id} className="flex-1">
+            <li key={pair.id} className="flex-1 short:min-w-0">
               <DropZone id={`R:${pair.id}`} className="h-full rounded-child">
                 <Tile
                   state={rightState(pair.id)}
-                  className="h-full w-full"
+                  className="h-full w-full max-sm:p-1.5 landscape:p-1 short:p-1"
                   disabled={matched.includes(pair.id)}
                   onClick={() => selected && tryMatch(selected, pair.id)}
                   aria-label={pair.right.text ?? art(pair.right.image_id ?? '')?.alt ?? pair.id}
                 >
-                  <CardFace card={pair.right} imageClass="size-16 sm:size-20" />
+                  <CardFace card={pair.right} imageClass={size} />
                 </Tile>
               </DropZone>
             </li>

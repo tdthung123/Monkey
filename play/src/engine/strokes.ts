@@ -355,32 +355,47 @@ export function evenly(line: Stroke, step: number): Stroke {
   return out;
 }
 
+/** Small hands: how much the room beside the line grows with every try, and how far at most. */
+const MORE_ROOM = 1.15;
+const WIDEST = 1.6;
+/** A finger may be off the line for this many times its reach and still go on. */
+const SLIP = 2;
+
 /**
- * Follows a finger along the strokes. It must start at the dot and stay near the line; when it
- * strays, the child lifts it and goes on from the dot. What was written stays.
+ * Follows a finger along the strokes. It must start at the dot and stay near the line. A finger
+ * that slips off and soon comes back goes on; one that strays further is lifted and starts again
+ * at the dot. What was written stays. Every try that did not finish the stroke gives more room.
  */
 export class Follower {
   /** The stroke being written, and how far it got. */
   stroke = 0;
   at = 0;
   private lines: Stroke[];
+  private widest: number;
   private last: Point | null = null;
   /** The finger is on the line. */
   private on = false;
+  /** How far the finger went since it slipped off the line; null when it was never on it. */
+  private slipped: number | null = null;
   /** A stroke ended under this finger: the next one may begin without lifting it. */
   private joining = false;
 
-  /** `reach`: how far from the line the finger may be. */
+  /** `reach`: how far from the line the finger may be at first. */
   constructor(
     lines: Stroke[],
     private reach: number,
     private step = 8,
   ) {
+    this.widest = reach * WIDEST;
     this.lines = lines.map((l) => evenly(l, step));
   }
 
   get done() {
     return this.stroke >= this.lines.length;
+  }
+  /** The finger is where it should be. */
+  get writing() {
+    return this.on;
   }
   /** Where to go on: the way still ahead in this stroke. */
   get ahead(): Stroke {
@@ -394,32 +409,42 @@ export class Follower {
   down(p: Point) {
     this.last = p;
     this.on = false;
+    this.slipped = null;
     this.joining = false;
-    this.touch(p, true);
+    this.touch(p, 0, true);
   }
   move(p: Point) {
     const from = this.last;
     if (!from) return;
     // A quick finger is seen only here and there: walk the way between.
-    const steps = Math.max(1, Math.ceil(gap(from, p) / this.step));
+    const length = gap(from, p);
+    const steps = Math.max(1, Math.ceil(length / this.step));
     for (let i = 1; i <= steps; i++) {
-      this.touch([
-        from[0] + ((p[0] - from[0]) * i) / steps,
-        from[1] + ((p[1] - from[1]) * i) / steps,
-      ]);
+      this.touch(
+        [from[0] + ((p[0] - from[0]) * i) / steps, from[1] + ((p[1] - from[1]) * i) / steps],
+        length / steps,
+      );
     }
     this.last = p;
   }
   up() {
+    // Not after a finished stroke: there the finger may just be on its way out.
+    if (this.last && !this.joining) this.reach = Math.min(this.widest, this.reach * MORE_ROOM);
     this.last = null;
     this.on = false;
   }
 
-  private touch(p: Point, landing = false) {
+  /** `moved`: how far the finger came since the last touch. */
+  private touch(p: Point, moved: number, landing = false) {
     if (this.done) return;
     const line = this.lines[this.stroke];
-    if (!this.on && (landing || this.joining)) this.on = gap(p, line[this.at]) <= this.reach;
-    if (!this.on) return;
+    if (!this.on) {
+      if (this.slipped !== null) this.slipped += moved;
+      const back = this.slipped !== null && this.slipped <= this.reach * SLIP;
+      if (landing || this.joining || back) this.on = gap(p, line[this.at]) <= this.reach;
+      if (!this.on) return;
+      this.slipped = null;
+    }
     this.joining = false;
     let best = this.at;
     const end = Math.min(line.length - 1, this.at + Math.ceil(this.reach / this.step));
@@ -433,6 +458,7 @@ export class Follower {
       this.joining = true;
     } else if (gap(p, line[this.at]) > this.reach) {
       this.on = false;
+      this.slipped = 0;
     }
   }
 }

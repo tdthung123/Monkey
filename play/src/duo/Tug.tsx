@@ -56,7 +56,7 @@ export function Tug({ faces, onEnd }: DuoProps) {
         {winner !== null ? (winner === 0 ? 'Bé kéo khỏe quá!' : 'Bố mẹ kéo khỏe quá!') : TUG_GO}
       </Say>
       <div
-        className="relative h-36 w-full overflow-hidden rounded-child border-4 border-white bg-linear-to-b from-[#8fdcff] from-60% to-[#6cc653] to-60% short:h-24"
+        className="relative h-[min(9rem,17dvh)] w-full overflow-hidden rounded-child border-4 border-white bg-linear-to-b from-[#8fdcff] from-60% to-[#6cc653] to-60% short:h-24"
         data-at={at.toFixed(2)}
         data-going={going}
       >
@@ -90,12 +90,12 @@ export function Tug({ faces, onEnd }: DuoProps) {
             aria-label={side === 0 ? 'Bé kéo' : 'Bố mẹ kéo'}
             {...onTouch(() => pull(side))}
             className={cn(
-              'chunky flex h-[28dvh] short:h-24 touch-none select-none flex-col items-center justify-center gap-2 rounded-child border-4 border-white font-black text-3xl',
+              'chunky flex h-[24dvh] short:h-24 touch-none select-none flex-col items-center justify-center gap-2 rounded-child border-4 border-white font-black text-3xl',
               side === 0 ? 'edge-amber-600 bg-sun' : 'edge-sky-700 bg-sky',
               !going && 'opacity-60',
             )}
           >
-            <Picture id={faces[side]} className="size-20 short:size-12" />
+            <Picture id={faces[side]} className="size-[min(5rem,11dvh)] short:size-12" />
             Kéo!
           </button>
         ))}

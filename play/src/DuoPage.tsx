@@ -119,7 +119,7 @@ function How({ game, onStart }: { game: DuoGame; onStart: () => void }) {
         'mx-auto flex max-w-xl flex-col items-center gap-5 p-6 text-center short:flex-row short:p-4',
       )}
     >
-      <Picture id={game.icon} className="size-32 shrink-0 short:size-24" />
+      <Picture id={game.icon} className="size-[min(8rem,16dvh)] shrink-0 short:size-24" />
       <p className="font-extrabold text-2xl leading-snug sm:text-3xl short:text-xl">{game.how}</p>
       <button type="button" onClick={onStart} className={cn(goButton, 'shrink-0')}>
         Bắt đầu!
@@ -151,34 +151,40 @@ function Game({ game }: { game: DuoGame }) {
   const { won, text } = result;
   const winners = faces.filter((_, who) => !won || won[who] >= Math.max(...won));
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center gap-5 rounded-child border-4 border-white bg-white/95 p-6 text-center shadow-xl">
+    <div className="mx-auto flex max-w-xl flex-col items-center gap-5 rounded-child border-4 border-white bg-white/95 p-6 text-center shadow-xl max-sm:gap-3 max-sm:p-4 short:max-w-3xl short:flex-row short:justify-center short:p-3">
       <Confetti />
       <div className="flex gap-4">
         {winners.map((face) => (
-          <Picture key={face} id={face} className="size-32 animate-[celebrate_400ms_ease-out]" />
+          <Picture
+            key={face}
+            id={face}
+            className="size-[min(8rem,17dvh)] animate-[celebrate_400ms_ease-out] short:size-24"
+          />
         ))}
       </div>
-      <p className="font-black text-4xl text-brand-dark">{text}</p>
-      {won && (
-        <p className="font-black text-5xl">
-          {won[0]} – {won[1]}
-        </p>
-      )}
-      <div className="flex flex-wrap justify-center gap-4">
-        <button
-          type="button"
-          onClick={() => {
-            setResult(null);
-            setRound(round + 1);
-          }}
-          className={goButton}
-        >
-          <RotateCcw className="size-8" aria-hidden />
-          Ván nữa
-        </button>
-        <a href={paths.duo} className={sunButton}>
-          Trò khác
-        </a>
+      <div className="flex flex-col items-center gap-5 max-sm:gap-3 short:gap-3">
+        <p className="font-black text-4xl text-brand-dark short:text-2xl">{text}</p>
+        {won && (
+          <p className="font-black text-5xl">
+            {won[0]} – {won[1]}
+          </p>
+        )}
+        <div className="flex flex-wrap justify-center gap-4">
+          <button
+            type="button"
+            onClick={() => {
+              setResult(null);
+              setRound(round + 1);
+            }}
+            className={goButton}
+          >
+            <RotateCcw className="size-8" aria-hidden />
+            Ván nữa
+          </button>
+          <a href={paths.duo} className={sunButton}>
+            Trò khác
+          </a>
+        </div>
       </div>
     </div>
   );

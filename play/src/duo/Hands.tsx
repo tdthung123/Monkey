@@ -54,7 +54,7 @@ export function Hands({ faces, onEnd }: DuoProps) {
               key={side}
               data-side={side}
               className={cn(
-                'flex min-h-88 flex-col items-center justify-center gap-3 rounded-child border-4 border-white p-3 short:min-h-32 short:flex-row',
+                'flex min-h-[min(22rem,50dvh)] flex-col items-center justify-center gap-3 rounded-child border-4 border-white p-3 max-sm:gap-2 max-sm:p-2 short:min-h-32 short:flex-row',
                 side === 0 ? 'bg-sun' : 'bg-sky',
                 shown && best === side && 'outline-6 outline-go',
               )}
@@ -76,9 +76,9 @@ export function Hands({ faces, onEnd }: DuoProps) {
                     type="button"
                     data-hand={i}
                     onClick={() => choose(side, i)}
-                    className="chunky edge-slate-300 flex size-26 flex-col items-center justify-center rounded-child bg-white font-black text-xl"
+                    className="chunky edge-slate-300 flex size-[min(6.5rem,14dvh)] short:size-26 flex-col items-center justify-center rounded-child bg-white font-black text-xl"
                   >
-                    <Picture id={h.icon} className="size-14" />
+                    <Picture id={h.icon} className="size-[55%]" />
                     {h.name}
                   </button>
                 ))

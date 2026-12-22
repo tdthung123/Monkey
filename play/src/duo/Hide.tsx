@@ -83,7 +83,7 @@ export function Hide({ faces, onEnd }: DuoProps) {
         <div className="flex w-full flex-col items-center gap-4 short:flex-row short:justify-center">
           <Say face={faces[phase === 'hide' ? hider : seeker]}>{words}</Say>
           <div
-            className="grid w-full grid-cols-4 gap-2 rounded-child border-4 border-white bg-linear-to-b from-[#c4f09a] to-[#7ccc60] p-3 shadow-lg sm:gap-3 short:max-w-[17rem] short:gap-1 short:p-1.5"
+            className="grid w-full grid-cols-4 gap-2 rounded-child border-4 border-white bg-linear-to-b from-[#c4f09a] to-[#7ccc60] p-3 shadow-lg sm:gap-3 landscape:max-w-[70dvh] short:landscape:max-w-[17rem] short:gap-1 short:p-1.5"
             data-phase={phase}
           >
             {spots.map((id, i) => {
