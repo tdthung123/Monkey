@@ -57,6 +57,11 @@ Một phần trình chạy trò chơi trong `src/engine/` lấy từ `frontend/s
 - `src/GardenPage.tsx`, `src/content/garden.ts`: cây lớn một bậc mỗi ngày được tưới, bỏ ngày nào cũng không héo.
 - `src/pace.ts`: tốc độ của trò chuyển động và màn nên chơi, theo tuổi và kết quả lần trước.
 
+## Chơi cùng bố mẹ
+
+- `src/content/duo.ts`: danh sách trò, luật chơi và mọi câu nói. Thêm hình để diễn, câu hỏi, động tác hay đề vẽ thì sửa ở đây.
+- `src/duo/*.tsx`: mỗi trò một tệp. Bé được lợi một chút trong kéo co (`pullOf`).
+
 ## Nguồn
 
 - Chủ đề bài học theo Chương trình giáo dục mầm non (01/VBHN-BGDĐT). Câu hỏi chưa được giáo viên mầm non duyệt.

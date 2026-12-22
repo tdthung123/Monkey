@@ -130,7 +130,7 @@ function SeasonSign() {
   );
 }
 
-/** The way to the funfair and to the garden. */
+/** The way to the funfair, the garden and the games with a grown-up. */
 function BigCard({
   href,
   name,
@@ -221,6 +221,12 @@ function HomePage() {
           name="Vườn của bé"
           icons={['sunflower', gardenWaits(progress) ? 'droplet' : 'butterfly']}
           className="bg-linear-to-b from-[#c4f09a] to-[#6cc653] edge-green-900"
+        />
+        <BigCard
+          href={paths.duo}
+          name="Chơi cùng bố mẹ"
+          icons={['people-hugging', 'two-hearts']}
+          className="col-span-2 bg-linear-to-b from-[#ffe27a] to-[#ffb52e] edge-amber-600"
         />
       </div>
       {fitting.length > 0 && (
@@ -316,17 +322,13 @@ function HomePage() {
         </a>
         <a
           href={paths.toy('drawing')}
-          className={cn(sunButton, 'edge-pink-900 flex-col gap-1! bg-rose! p-4 text-center')}
+          className={cn(
+            sunButton,
+            'edge-pink-900 col-span-2 flex-col gap-1! bg-rose! p-4 text-center',
+          )}
         >
           <Picture id="artist-palette" className="size-20" />
           <span className="leading-tight">Góc vẽ</span>
-        </a>
-        <a
-          href={paths.duo}
-          className={cn(sunButton, 'edge-green-600 flex-col gap-1! bg-mint! p-4 text-center')}
-        >
-          <Picture id="handshake" className="size-20" />
-          <span className="leading-tight">Chơi hai người</span>
         </a>
       </div>
       <InstallCard />

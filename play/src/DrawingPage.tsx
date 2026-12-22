@@ -23,7 +23,13 @@ const UNDO = 8;
 
 const tool = 'flex size-10 items-center justify-center rounded-full border-4 shadow-sm sm:size-13';
 
-function Board({ full, onSave }: { full: boolean; onSave: (image: string) => Promise<void> }) {
+export function Board({
+  full,
+  onSave,
+}: {
+  full: boolean;
+  onSave: (image: string) => Promise<void>;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const last = useRef(new Map<number, [number, number]>());
   const before = useRef<ImageData[]>([]);

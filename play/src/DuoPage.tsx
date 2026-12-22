@@ -1,10 +1,28 @@
 import { RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 
 import { cn } from './cn';
 import { Confetti } from './Confetti';
-import { DRAW_GAME, DUO_GAMES, DUO_HELLO, PARENT, TURN, WON } from './content/daily';
+import {
+  DRAW_GAME,
+  DUO_GAMES,
+  DUO_HELLO,
+  other,
+  PARENT,
+  TEAM_WON,
+  TURN,
+  WON,
+  type DuoGame,
+} from './content/duo';
 import { STICKERS } from './content/vocab';
+import { Act } from './duo/Act';
+import { DrawTogether } from './duo/DrawTogether';
+import { Hands } from './duo/Hands';
+import { Hide } from './duo/Hide';
+import { Know } from './duo/Know';
+import { Move } from './duo/Move';
+import { Score, useLater, type DuoProps } from './duo/shared';
+import { Tug } from './duo/Tug';
 import { MemoryFlip } from './engine/MemoryFlip';
 import type { Player } from './engine/o-an-quan';
 import { OAnQuan } from './engine/OAnQuan';
@@ -13,34 +31,16 @@ import { Picture } from './Picture';
 import { currentChild, faceOf, useChildren } from './profiles';
 import { paths } from './route';
 import { useSound } from './sound';
-import { goButton, sunButton } from './styles';
+import { goButton, panel, sign, sunButton } from './styles';
 import { Title } from './Title';
 
 const PAIRS = 8;
 /** As long as two different cards stay open. */
 const NEXT_TURN_MS = 900;
 
-function Score({ faces, won, turn }: { faces: string[]; won: number[]; turn: Player }) {
-  return (
-    <div className="flex w-full items-center justify-between" data-duo-turn={turn}>
-      {won.map((n, who) => (
-        <span
-          key={who}
-          className={cn(
-            'flex items-center gap-2 rounded-full border-4 bg-white px-3 py-1 font-black text-3xl',
-            turn === who ? 'scale-110 border-sun' : 'border-white opacity-80',
-          )}
-        >
-          <Picture id={faces[who]} className="size-11" />
-          {n}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function MemoryDuo({ faces, onEnd }: { faces: string[]; onEnd: (won: number[]) => void }) {
+function MemoryDuo({ faces, onEnd }: DuoProps) {
   const { say, effect } = useSound();
+  const later = useLater();
   const [config] = useState(() => ({
     pairs: shuffle(STICKERS)
       .slice(0, PAIRS)
@@ -48,8 +48,9 @@ function MemoryDuo({ faces, onEnd }: { faces: string[]; onEnd: (won: number[]) =
   }));
   const [turn, setTurn] = useState<Player>(0);
   const [won, setWon] = useState([0, 0]);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    say(TURN[0]);
+  }, [say]);
   const plusOne = () => won.map((n, who) => (who === turn ? n + 1 : n));
 
   return (
@@ -63,8 +64,8 @@ function MemoryDuo({ faces, onEnd }: { faces: string[]; onEnd: (won: number[]) =
           effect('correct');
         }}
         onMiss={() => {
-          const next: Player = turn === 0 ? 1 : 0;
-          timer.current = setTimeout(() => {
+          const next = other(turn);
+          later(() => {
             setTurn(next);
             say(TURN[next]);
           }, NEXT_TURN_MS);
@@ -75,65 +76,17 @@ function MemoryDuo({ faces, onEnd }: { faces: string[]; onEnd: (won: number[]) =
   );
 }
 
-function Game({ id }: { id: string }) {
-  const { say, stop, effect } = useSound();
-  const faces = [faceOf(currentChild(useChildren())), PARENT];
-  const [round, setRound] = useState(0);
-  const [won, setWon] = useState<number[] | null>(null);
-
+function OAnQuanDuo({ faces, onEnd }: DuoProps) {
+  const { say } = useSound();
   useEffect(() => {
     say(TURN[0]);
-    return stop;
-  }, [say, stop, round]);
-
-  const end = (result: number[]) => {
-    setWon(result);
-    effect('cheer');
-    say(result[0] === result[1] ? DRAW_GAME : WON[result[0] > result[1] ? 0 : 1], 0.5);
-  };
-  if (won) {
-    const winners = faces.filter((_, who) => won[who] >= Math.max(...won));
-    return (
-      <div className="mx-auto flex max-w-xl flex-col items-center gap-5 rounded-child border-4 border-white bg-white/95 p-6 text-center shadow-xl">
-        <Confetti />
-        <div className="flex gap-4">
-          {winners.map((face) => (
-            <Picture key={face} id={face} className="size-32 animate-[celebrate_400ms_ease-out]" />
-          ))}
-        </div>
-        <p className="font-black text-4xl text-brand-dark">
-          {won[0] === won[1] ? DRAW_GAME : WON[won[0] > won[1] ? 0 : 1]}
-        </p>
-        <p className="font-black text-5xl">
-          {won[0]} – {won[1]}
-        </p>
-        <div className="flex flex-wrap justify-center gap-4">
-          <button
-            type="button"
-            onClick={() => {
-              setWon(null);
-              setRound(round + 1);
-            }}
-            className={goButton}
-          >
-            <RotateCcw className="size-8" aria-hidden />
-            Ván nữa
-          </button>
-          <a href={paths.duo} className={sunButton}>
-            Trò khác
-          </a>
-        </div>
-      </div>
-    );
-  }
-  if (id === 'memory') return <MemoryDuo key={round} faces={faces} onEnd={end} />;
+  }, [say]);
   return (
     <div className="mx-auto flex max-w-2xl justify-center">
       <OAnQuan
-        key={round}
         config={{ stones: 5, quan: 10, turns: 20 }}
         friend={{ faces, onTurn: (who) => say(TURN[who]) }}
-        onSolved={(outcome) => end(outcome.answer as number[])}
+        onSolved={(outcome) => onEnd(outcome.answer as number[])}
         onMiss={() => {}}
         onHit={() => {}}
       />
@@ -141,7 +94,102 @@ function Game({ id }: { id: string }) {
   );
 }
 
-/** Two players on one device, taking turns: the child and a grown-up. */
+const PAGES: Record<string, ComponentType<DuoProps>> = {
+  act: Act,
+  know: Know,
+  move: Move,
+  draw: DrawTogether,
+  hide: Hide,
+  rps: Hands,
+  tug: Tug,
+  memory: MemoryDuo,
+  oanquan: OAnQuanDuo,
+};
+
+/** What to do, read aloud; the first round begins when both are ready. */
+function How({ game, onStart }: { game: DuoGame; onStart: () => void }) {
+  const { say } = useSound();
+  useEffect(() => {
+    say(game.how);
+  }, [say, game]);
+  return (
+    <div
+      className={cn(
+        panel,
+        'mx-auto flex max-w-xl flex-col items-center gap-5 p-6 text-center short:flex-row short:p-4',
+      )}
+    >
+      <Picture id={game.icon} className="size-32 shrink-0 short:size-24" />
+      <p className="font-extrabold text-2xl leading-snug sm:text-3xl short:text-xl">{game.how}</p>
+      <button type="button" onClick={onStart} className={cn(goButton, 'shrink-0')}>
+        Bắt đầu!
+      </button>
+    </div>
+  );
+}
+
+function Game({ game }: { game: DuoGame }) {
+  const { say, stop, effect } = useSound();
+  const faces = [faceOf(currentChild(useChildren())), PARENT];
+  /** 0 is before the first one. */
+  const [round, setRound] = useState(0);
+  const [result, setResult] = useState<{ won?: number[]; text: string } | null>(null);
+  const Play = PAGES[game.id];
+
+  useEffect(() => stop, [stop]);
+
+  const end = (won?: number[]) => {
+    const text = !won ? TEAM_WON : won[0] === won[1] ? DRAW_GAME : WON[won[0] > won[1] ? 0 : 1];
+    setResult({ won, text });
+    window.scrollTo(0, 0);
+    effect('cheer');
+    say(text, 0.5);
+  };
+  if (!round) return <How game={game} onStart={() => setRound(1)} />;
+  if (!result) return <Play key={round} faces={faces} onEnd={end} />;
+
+  const { won, text } = result;
+  const winners = faces.filter((_, who) => !won || won[who] >= Math.max(...won));
+  return (
+    <div className="mx-auto flex max-w-xl flex-col items-center gap-5 rounded-child border-4 border-white bg-white/95 p-6 text-center shadow-xl">
+      <Confetti />
+      <div className="flex gap-4">
+        {winners.map((face) => (
+          <Picture key={face} id={face} className="size-32 animate-[celebrate_400ms_ease-out]" />
+        ))}
+      </div>
+      <p className="font-black text-4xl text-brand-dark">{text}</p>
+      {won && (
+        <p className="font-black text-5xl">
+          {won[0]} – {won[1]}
+        </p>
+      )}
+      <div className="flex flex-wrap justify-center gap-4">
+        <button
+          type="button"
+          onClick={() => {
+            setResult(null);
+            setRound(round + 1);
+          }}
+          className={goButton}
+        >
+          <RotateCcw className="size-8" aria-hidden />
+          Ván nữa
+        </button>
+        <a href={paths.duo} className={sunButton}>
+          Trò khác
+        </a>
+      </div>
+    </div>
+  );
+}
+
+const GROUPS = [
+  { team: true, name: 'Cùng một đội', icon: 'people-hugging', color: 'edge-pink-900 bg-rose!' },
+  { team: false, name: 'Thi với nhau', icon: 'trophy', color: '' },
+];
+
+/** A child and a grown-up on one device. */
 export function DuoPage({ id }: { id?: string }) {
   const { say } = useSound();
   const game = DUO_GAMES.find((g) => g.id === id);
@@ -153,24 +201,36 @@ export function DuoPage({ id }: { id?: string }) {
     return (
       <>
         <Title back={paths.duo}>{game.name}</Title>
-        <Game id={game.id} />
+        <Game game={game} />
       </>
     );
   return (
     <>
-      <Title back={paths.home}>Chơi hai người</Title>
-      <div className="grid gap-5 sm:grid-cols-2 short:grid-cols-2">
-        {DUO_GAMES.map((g) => (
-          <a
-            key={g.id}
-            href={paths.duoGame(g.id)}
-            className={cn(sunButton, 'flex-col p-6 text-center text-3xl!')}
-          >
-            <Picture id={g.icon} className="size-28" />
-            {g.name}
-          </a>
-        ))}
-      </div>
+      <Title back={paths.home}>Chơi cùng bố mẹ</Title>
+      {GROUPS.map((group) => (
+        <section key={group.name} className="mb-8">
+          <h2 className={cn(sign, 'mb-4 flex w-fit items-center gap-2 text-2xl')}>
+            <Picture id={group.icon} className="size-9" />
+            {group.name}
+          </h2>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 short:grid-cols-4">
+            {DUO_GAMES.filter((g) => g.team === group.team).map((g) => (
+              <a
+                key={g.id}
+                href={paths.duoGame(g.id)}
+                className={cn(
+                  sunButton,
+                  group.color,
+                  'flex-col border-4 border-white px-2! py-4 text-center leading-tight',
+                )}
+              >
+                <Picture id={g.icon} className="size-22" />
+                {g.name}
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
     </>
   );
 }
