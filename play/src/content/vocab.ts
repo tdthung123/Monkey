@@ -246,6 +246,36 @@ export const STICKERS = [
   'sports-medal',
 ];
 
+// --- Mina's journey through Vietnam ---
+export const VN_FOOD: Word[] = [
+  ['steaming-bowl', 'bát phở'],
+  ['baguette-bread', 'bánh mì'],
+  ['banh-chung', 'bánh chưng'],
+  ['banh-xeo', 'bánh xèo'],
+  ['nem-ran', 'nem rán'],
+  ['moon-cake', 'bánh trung thu'],
+  ['cooked-rice', 'bát cơm'],
+];
+export const VN_THINGS: Word[] = [
+  ['non-la', 'nón lá'],
+  ['ao-dai', 'áo dài'],
+  ['den-ong-sao', 'đèn ông sao'],
+  ['trong-dong', 'trống đồng'],
+  ['khen', 'cái khèn'],
+  ['thuyen-buom', 'thuyền buồm'],
+  ['lotus', 'hoa sen'],
+  ['red-paper-lantern', 'đèn lồng'],
+];
+export const VN_TET: Word[] = [
+  ['banh-chung', 'bánh chưng'],
+  ['hoa-mai', 'hoa mai'],
+  ['cherry-blossom', 'hoa đào'],
+  ['red-envelope', 'bao lì xì'],
+  ['cay-quat', 'cây quất'],
+  ['fireworks', 'pháo hoa'],
+  ['ao-dai', 'áo dài'],
+];
+
 export const ICON_NAMES: Record<string, string> = Object.fromEntries(
   [
     FARM,
@@ -262,6 +292,9 @@ export const ICON_NAMES: Record<string, string> = Object.fromEntries(
     WEATHER,
     EMOTIONS,
     JOBS,
+    VN_FOOD,
+    VN_THINGS,
+    VN_TET,
   ]
     .flat()
     .map((w) => [w[0], w[1]]),

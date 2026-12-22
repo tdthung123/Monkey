@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 
 import { cn } from './cn';
 import { HOUSE_ITEMS, isWorn, TOYS, type HouseItem, type Toy } from './content/house';
+import { SOUVENIRS } from './content/journey';
 import { HOUSE_HELLO, THANKS } from './content/lessons';
 import { Monkey } from './Monkey';
 import { Picture } from './Picture';
@@ -128,23 +129,25 @@ function Room() {
     <div className="mx-auto w-full max-w-2xl">
       <div
         role="group"
-        aria-label="Phòng của khỉ con"
+        aria-label="Phòng của Mina"
         className="relative aspect-square w-full overflow-hidden rounded-child border-6 border-white shadow-xl shadow-black/15 sm:aspect-4/3"
       >
         <Walls />
         <button
           type="button"
           onClick={hop}
-          aria-label="Khỉ con"
+          aria-label="Mina"
           className="absolute left-1/2 top-[56%] z-[62] w-[30%] -translate-x-1/2 -translate-y-1/2 sm:w-[25%]"
         >
           <span key={hops} className={cn('block', hops > 0 && 'animate-[hop_500ms_ease-out]')}>
             <Monkey hat={hat} face={face} className="w-full drop-shadow-md" />
           </span>
         </button>
-        {HOUSE_ITEMS.filter((i) => room[i.icon]).map((i) => (
-          <Movable key={i.icon} item={i} {...room[i.icon]} />
-        ))}
+        {[...HOUSE_ITEMS, ...SOUVENIRS]
+          .filter((i) => room[i.icon])
+          .map((i) => (
+            <Movable key={i.icon} item={i} {...room[i.icon]} />
+          ))}
       </div>
       <button
         type="button"
@@ -153,9 +156,54 @@ function Room() {
         className={cn(sunButton, 'mx-auto mt-4 disabled:opacity-60')}
       >
         <Picture id="banana" className="size-10" />
-        Cho khỉ ăn
+        Cho Mina ăn
       </button>
     </div>
+  );
+}
+
+/** What Mina brought home from the journey. The rest are still shadows. */
+function Souvenirs() {
+  const { owned, room, hat } = useProgress();
+  const { effect } = useSound();
+  return (
+    <section className="mt-6">
+      <h2 className={cn(sign, 'mb-3 w-fit text-2xl')}>Quà lưu niệm</h2>
+      <div className="grid grid-cols-4 gap-3 md:grid-cols-8">
+        {SOUVENIRS.map((item) => {
+          const inUse = hat === item.icon || Boolean(room[item.icon]);
+          return owned.includes(item.icon) ? (
+            <button
+              key={item.icon}
+              type="button"
+              onClick={() => {
+                toggleItem(item);
+                effect('tap');
+              }}
+              aria-pressed={inUse}
+              aria-label={item.name}
+              className={cn(
+                'chunky flex aspect-square items-center justify-center rounded-3xl border-4',
+                inUse
+                  ? 'edge-green-600 border-white bg-mint'
+                  : 'edge-green-300 border-mint bg-white',
+              )}
+            >
+              <Picture id={item.icon} className="size-3/4" />
+            </button>
+          ) : (
+            <a
+              key={item.icon}
+              href={paths.journey}
+              aria-label="Đi du lịch cùng Mina để có món này"
+              className="flex aspect-square items-center justify-center rounded-3xl border-4 border-dashed border-white bg-white/50"
+            >
+              <Picture id={`shadow:${item.icon}`} className="size-3/5 opacity-30" />
+            </a>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -246,7 +294,7 @@ export function HousePage({ toy }: { toy?: string }) {
   }
   return (
     <>
-      <Title back={paths.home}>Nhà của khỉ con</Title>
+      <Title back={paths.home}>Nhà của Mina</Title>
       <Room />
       <section className="mt-6">
         <h2 className={cn(sign, 'mb-3 w-fit text-2xl')}>Đồ chơi</h2>
@@ -275,6 +323,7 @@ export function HousePage({ toy }: { toy?: string }) {
           })}
         </div>
       </section>
+      <Souvenirs />
       <Shop />
     </>
   );

@@ -50,7 +50,7 @@ function Report() {
           tiên, tính cho lần chơi gần nhất.
         </p>
         {Object.keys(progress.done).length === 0 && <p className="mt-3">Cháu chưa chơi bài nào.</p>}
-        {TOPICS.map((topic) => {
+        {[...TOPICS, { id: 'vietnam', name: 'Mina du lịch Việt Nam' }].map((topic) => {
           const rows = LESSONS.filter((l) => l.topic === topic.id).flatMap((l) =>
             Array.from({ length: l.levels }, (_, i) => ({
               name: l.levels > 1 ? `${l.title}, màn ${i + 1}` : l.title,
@@ -140,8 +140,9 @@ function Report() {
         <h2 className="font-bold">Nguồn</h2>
         <p>
           Chủ đề bài học theo Chương trình giáo dục mầm non (01/VBHN-BGDĐT). Các câu hỏi chưa được
-          giáo viên mầm non duyệt. Hình: Fluent Emoji của Microsoft (giấy phép MIT). Giọng đọc: máy
-          đọc Piper, huấn luyện từ bộ dữ liệu VAIS-1000 (giấy phép CC BY 4.0).
+          giáo viên mầm non duyệt. Truyện kể ngắn dựa theo truyền thuyết và đồng dao Việt Nam, đã
+          rút gọn cho bé. Hình: Fluent Emoji của Microsoft (giấy phép MIT) và hình tự vẽ. Giọng đọc:
+          máy đọc Piper, huấn luyện từ bộ dữ liệu VAIS-1000 (giấy phép CC BY 4.0).
         </p>
       </section>
     </div>

@@ -3,9 +3,11 @@ import { useEffect, useState, type CSSProperties } from 'react';
 
 import { AdultPage } from './AdultPage';
 import { cn } from './cn';
+import { MINA_SAYS, stopOf } from './content/journey';
 import { FINISHED, LESSONS, TOPICS } from './content/lessons';
 import { STICKERS } from './content/vocab';
 import { Monkey } from './Monkey';
+import { JourneyBanner, JourneyPage } from './Journey';
 import { MuteButton } from './MuteButton';
 import { Confetti } from './Confetti';
 import { GiftPage } from './GiftPage';
@@ -23,6 +25,9 @@ import type { Lesson } from './types';
 import { world, type WorldId } from './worlds';
 
 const lessonPath = (l: Lesson) => (l.levels > 1 ? paths.levels(l.id) : paths.play(l.id, 1));
+/** Where the lesson was chosen: its topic, or a stop of the journey. */
+const listOf = (l: Lesson) =>
+  l.topic === 'vietnam' ? paths.stop(stopOf(l.id)?.id ?? '') : paths.topic(l.topic);
 const levelsDone = (l: Lesson, p: Progress) =>
   Array.from({ length: l.levels }, (_, i) => p.done[levelKey(l.id, i + 1)]).filter(Boolean).length;
 
@@ -48,19 +53,40 @@ function DoneStar() {
   );
 }
 
+/** Mina says something, a different thing every time. */
+function TalkingMina() {
+  const { hat, face } = useProgress();
+  const { say } = useSound();
+  const [taps, setTaps] = useState(0);
+  return (
+    <button
+      type="button"
+      aria-label="Mina"
+      onClick={() => {
+        say(MINA_SAYS[taps % MINA_SAYS.length]);
+        setTaps(taps + 1);
+      }}
+      className="w-28 shrink-0 sm:w-44 short:w-28"
+    >
+      <span key={taps} className={cn('block', taps > 0 && 'animate-[hop_500ms_ease-out]')}>
+        <Monkey hat={hat} face={face} className="w-full drop-shadow-lg" />
+      </span>
+    </button>
+  );
+}
+
 function HomePage() {
   const progress = useProgress();
   const next = suggest(progress);
   const collected = STICKERS.filter((s) => progress.stickers[s]).length;
   return (
     <div className="flex flex-col gap-6">
-      <a href={lessonPath(next)} className="flex items-end gap-1 pt-6 sm:justify-center sm:gap-4">
-        <Monkey
-          hat={progress.hat}
-          face={progress.face}
-          className="w-28 shrink-0 drop-shadow-lg sm:w-44 short:w-28"
-        />
-        <span className="relative mb-6 flex min-w-0 flex-1 flex-col items-center gap-2 rounded-child bg-white p-4 text-center shadow-xl shadow-black/10 sm:max-w-md">
+      <div className="flex items-end gap-1 pt-6 sm:justify-center sm:gap-4">
+        <TalkingMina />
+        <a
+          href={lessonPath(next)}
+          className="relative mb-6 flex min-w-0 flex-1 flex-col items-center gap-2 rounded-child bg-white p-4 text-center shadow-xl shadow-black/10 sm:max-w-md"
+        >
           <span
             aria-hidden
             className="absolute -left-2 bottom-8 size-6 rotate-45 rounded-sm bg-white"
@@ -78,8 +104,8 @@ function HomePage() {
             <Play className="size-6 shrink-0 fill-white sm:size-8" aria-hidden />
             Chơi tiếp nào!
           </span>
-        </span>
-      </a>
+        </a>
+      </div>
       {giftsWaiting(progress) > 0 && (
         <a href={paths.gift} className={cn(giftButton, 'px-3! py-1 sm:text-3xl!')}>
           <Picture
@@ -89,6 +115,7 @@ function HomePage() {
           Có quà cho bé!
         </a>
       )}
+      <JourneyBanner />
       <nav className="grid grid-cols-2 gap-4 md:grid-cols-3" aria-label="Chủ đề">
         {TOPICS.map((topic, i) => {
           const lessons = LESSONS.filter((l) => l.topic === topic.id);
@@ -138,7 +165,7 @@ function HomePage() {
       <div className="grid grid-cols-2 gap-4">
         <a href={paths.house} className={cn(sunButton, 'flex-col gap-1! p-4 text-center')}>
           <Picture id="house-with-garden" className="size-20" />
-          <span className="leading-tight">Nhà của khỉ con</span>
+          <span className="leading-tight">Nhà của Mina</span>
           <span className="mt-auto flex items-center gap-2 rounded-full bg-white px-4 text-xl">
             <Picture id="banana" className="size-7" />
             {progress.bananas}
@@ -235,7 +262,7 @@ function LevelsPage({ lesson }: { lesson: Lesson }) {
   const progress = useProgress();
   return (
     <>
-      <Title back={paths.topic(lesson.topic)}>{lesson.title}</Title>
+      <Title back={listOf(lesson)}>{lesson.title}</Title>
       <div className="flex flex-col items-center gap-8 short:flex-row short:justify-center">
         <span className="relative isolate flex size-48 items-center justify-center short:size-36">
           <Rays />
@@ -277,7 +304,7 @@ function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
   const [round, setRound] = useState(() => ({ n: 0, activities: lesson.build(level) }));
   const [reward, setReward] = useState<{ sticker: string; bananas: number } | null>(null);
   const progress = useProgress();
-  const back = lesson.levels > 1 ? paths.levels(lesson.id) : paths.topic(lesson.topic);
+  const back = lesson.levels > 1 ? paths.levels(lesson.id) : listOf(lesson);
 
   useEffect(() => stop, [stop]);
 
@@ -328,6 +355,11 @@ function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
             <a href={paths.play(lesson.id, level + 1)} className={goButton}>
               <Play className="size-8 fill-white" aria-hidden />
               Màn {level + 1}
+            </a>
+          ) : lesson.topic === 'vietnam' ? (
+            <a href={listOf(lesson)} className={goButton}>
+              <Picture id="world-map" className="size-9" />
+              Đi tiếp
             </a>
           ) : (
             <a href={paths.home} className={goButton}>
@@ -382,6 +414,8 @@ function Page({ route }: { route: string[] }) {
   const lesson = LESSONS.find((l) => l.id === id);
   if (page === 'topic') return <TopicPage id={id} />;
   if (page === 'stickers') return <StickersPage />;
+  if (page === 'journey')
+    return <JourneyPage key={`${id}/${levelText}`} id={id} part={levelText} />;
   if (page === 'house') return <HousePage toy={id} />;
   if (page === 'gift') return <GiftPage />;
   if (page === 'adult') return <AdultPage />;
@@ -396,6 +430,7 @@ function Page({ route }: { route: string[] }) {
 function worldOf(page: string, id: string, lesson?: Lesson): WorldId {
   if (page === 'topic') return TOPICS.find((x) => x.id === id)?.id ?? 'home';
   if (page === 'levels' || page === 'play') return lesson?.topic ?? 'home';
+  if (page === 'journey') return 'vietnam';
   if (page === 'stickers') return 'sea';
   if (page === 'gift') return 'night';
   return 'home';
@@ -420,7 +455,13 @@ export function App() {
     >
       {route[0] !== 'adult' && <Scene id={worldOf(route[0], route[1], lesson)} />}
       {/* Playing: the whole screen is for the game, Player has its own close button. */}
-      <header className={cn(route[0] === 'play' ? 'hidden' : 'flex', 'mb-3 items-center gap-3')}>
+      <header
+        className={cn(
+          route[0] === 'play' ? 'hidden' : 'flex',
+          route[0] === 'journey' && 'short:hidden',
+          'mb-3 items-center gap-3',
+        )}
+      >
         <a href={paths.home} className="flex flex-1 items-center gap-3" aria-label="Về nhà">
           <span className="flex size-14 shrink-0 items-center justify-center rounded-full border-4 border-white bg-sun shadow-md">
             <Picture id="monkey-face" className="size-10" />

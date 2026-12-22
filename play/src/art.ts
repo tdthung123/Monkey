@@ -1,4 +1,5 @@
 import icons from './content/icons.json';
+import { VN_ICONS, VN_NAMES, VN_SCENES } from './content/vietnam-art';
 import { ICON_NAMES } from './content/vocab';
 
 /**
@@ -9,6 +10,7 @@ import { ICON_NAMES } from './content/vocab';
  *   scale:0.5:elephant        a smaller elephant in the same frame
  *   shadow:cat                the silhouette
  *   row:cat,dog,?             pictures side by side, "?" is an empty box
+ *   scene:hue                 a place in Vietnam, 160x100; `scene:hue:square` is its middle
  *   grid:sky:a,b,c,...        a 3x3 picture (jigsaw, spot the difference), "" is an empty place
  */
 export interface Art {
@@ -16,7 +18,7 @@ export interface Art {
   alt: string;
 }
 
-const ICONS = icons as Record<string, string>;
+const ICONS: Record<string, string> = { ...icons, ...VN_ICONS };
 
 export const COLORS: Record<string, { hex: string; name: string }> = {
   red: { hex: '#ef4444', name: 'đỏ' },
@@ -116,6 +118,13 @@ function body(id: string): { svg: string; w: number; h: number; alt: string } {
     const alt = parts.map((p) => (p === '?' ? 'ô trống' : body(p).alt)).join(', ');
     return { svg, w: parts.length * 36 - 4, h: 32, alt };
   }
+  if (kind === 'scene') {
+    const svg = VN_SCENES[rest[0]];
+    if (!svg) throw new Error(`Thiếu cảnh: ${id}`);
+    return rest[1] === 'square'
+      ? { svg: `<g transform="translate(-30 0)">${svg}</g>`, w: 100, h: 100, alt: 'bức tranh' }
+      : { svg, w: 160, h: 100, alt: 'bức tranh' };
+  }
   if (kind === 'grid') {
     const places = inner.split(',');
     const svg =
@@ -127,7 +136,7 @@ function body(id: string): { svg: string; w: number; h: number; alt: string } {
   }
   const icon = ICONS[id];
   if (!icon) throw new Error(`Thiếu hình: ${id}`);
-  return { svg: icon, w: 32, h: 32, alt: ICON_NAMES[id] ?? '' };
+  return { svg: icon, w: 32, h: 32, alt: ICON_NAMES[id] ?? VN_NAMES[id] ?? '' };
 }
 
 const cache = new Map<string, Art>();

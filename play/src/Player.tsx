@@ -12,7 +12,7 @@ import { roundButton } from './styles';
 import type { Activity, Outcome } from './types';
 
 /** Nothing to get right or wrong in these. */
-const isQuestion = (a: Activity) => a.type !== 'explore' && a.type !== 'breathe';
+const isQuestion = (a: Activity) => !['explore', 'breathe', 'rhyme', 'o_an_quan'].includes(a.type);
 
 const NEXT_DELAY_MS = 1400;
 const MISS_MESSAGE_MS = 1600;

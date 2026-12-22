@@ -54,6 +54,11 @@ def start(voice_path, asr_dir):
     )
 
 
+def spoken(text):
+    """How the voice should read a name it does not know."""
+    return text.replace("Mina", "Mi Na")
+
+
 def words(text):
     return re.sub(r"[^\w ]", "", unicodedata.normalize("NFC", text).lower()).split()
 
@@ -73,9 +78,9 @@ def record(text):
     rate = _voice.config.sample_rate
     for take in range(TAKES):
         config = SynthesisConfig(length_scale=SPEEDS[take % len(SPEEDS)])
-        samples = np.concatenate([c.audio_float_array for c in _voice.synthesize(text, config)])
+        samples = np.concatenate([c.audio_float_array for c in _voice.synthesize(spoken(text), config)])
         heard = hear(samples.astype("float32"), rate)
-        score = difflib.SequenceMatcher(None, words(text), words(heard)).ratio()
+        score = difflib.SequenceMatcher(None, words(spoken(text)), words(heard)).ratio()
         if score > best[0]:
             best = (score, heard.lower(), samples)
         if score == 1:

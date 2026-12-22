@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { HOUSE_ITEMS } from './content/house';
+import { STOPS } from './content/journey';
 import { LESSONS } from './content/lessons';
 import {
   buy,
@@ -8,10 +9,13 @@ import {
   current,
   feedMonkey,
   finishLevel,
+  finishStop,
   giftsWaiting,
+  goldenBananas,
   openGift,
   parse,
   roundsPlayed,
+  stopState,
   toggleItem,
 } from './store';
 
@@ -49,6 +53,26 @@ describe('progress saved by the first version', () => {
 
   it('broken data starts fresh instead of crashing', () => {
     for (const raw of [null, '', '{', '[]', '7']) expect(roundsPlayed(parse(raw))).toBe(0);
+  });
+});
+
+describe('the journey', () => {
+  it('starts at the first stop for old progress, whose rounds count', () => {
+    const p = parse(JSON.stringify({ done: { 'farm#1': { times: 9 } } }));
+    expect(p.journey).toEqual([]);
+    expect(stopState(p, 0)).toBe('open');
+    expect(stopState(p, 1)).toBe('locked');
+  });
+
+  it('opens the next stop after this one and enough rounds, and gives a souvenir once', () => {
+    finishStop(STOPS[0]);
+    finishStop(STOPS[0]);
+    expect(current().owned).toEqual([STOPS[0].souvenir.icon]);
+    expect(goldenBananas(current())).toBe(1);
+    expect(stopState(current(), 0)).toBe('done');
+    expect(stopState(current(), 1)).toBe('soon');
+    finishLevel('farm', 1, 1, 5);
+    expect(stopState(current(), 1)).toBe('open');
   });
 });
 

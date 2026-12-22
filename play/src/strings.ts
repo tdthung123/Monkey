@@ -22,7 +22,7 @@ const STRINGS = {
   'runner.traceArea': 'Khung tô',
   'runner.eraseTrace': 'Tô lại',
   'runner.table': 'Đồ ăn trên bàn',
-  'runner.plate': 'Đĩa của khỉ',
+  'runner.plate': 'Đĩa của Mina',
   'runner.dot': 'Số {{n}}',
   'runner.sample': 'Hình mẫu',
   'runner.canvas': 'Hình để tô',
@@ -31,6 +31,12 @@ const STRINGS = {
   'runner.watch': 'Bé nhìn nhé',
   'runner.yourTurn': 'Đến lượt bé',
   'runner.remembered': 'Bé nhớ rồi',
+  'runner.drum': 'Gõ trống',
+  'runner.again': 'Đọc lại',
+  'runner.square': 'Ô có {{n}} viên sỏi',
+  'runner.left': 'Rải sang trái',
+  'runner.right': 'Rải sang phải',
+  'runner.oanquan': 'Bàn ô ăn quan',
   'runner.progress': 'Câu {{n}} trên {{total}}',
 };
 

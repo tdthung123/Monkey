@@ -125,6 +125,21 @@ export const WORLDS = {
     ],
     hero: 'teddy-bear',
   },
+  vietnam: {
+    sky: ['#58c4f0', '#fdf3cf'],
+    hills: ['#8fcf8a', '#f0d150', '#7fbd45'],
+    clouds: true,
+    ground: [
+      ['palm-tree', 0, 13, 27],
+      ['water-buffalo', 74, 7, 19],
+      ['lotus', 30, 2, 12],
+    ],
+    air: [
+      ['kite', 82, 14, 16],
+      ['red-paper-lantern', 5, 40, 11],
+    ],
+    hero: 'non-la',
+  },
   sea: {
     sky: ['#8be4f5', '#1c8fd6'],
     hills: ['#177cc0', '#f0d38a', '#e2bb66'],

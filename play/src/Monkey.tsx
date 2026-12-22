@@ -31,7 +31,17 @@ export function Monkey({
       <span className="absolute left-[7%] top-[8%] block aspect-square w-[86%]">
         <Picture id="monkey-face" className="size-full" />
         {face && <Picture id={face} className="absolute left-[20%] top-[14%] size-[60%]" />}
-        {hat && <Picture id={hat} className="absolute -top-[36%] left-[18%] size-[64%]" />}
+        {hat && (
+          <Picture
+            id={hat}
+            className={cn(
+              'absolute',
+              hat === 'non-la'
+                ? '-top-[58%] left-0 size-full max-w-none'
+                : '-top-[36%] left-[18%] size-[64%]',
+            )}
+          />
+        )}
       </span>
     </span>
   );

@@ -61,7 +61,7 @@ export function GiftPage() {
               )}
               <a href={paths.house} className={goButton}>
                 <Picture id="house-with-garden" className="size-10" />
-                Vào nhà khỉ
+                Vào nhà Mina
               </a>
             </div>
           </>

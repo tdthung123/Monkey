@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { HOUSE_ITEMS, isWorn, type HouseItem } from './content/house';
+import { STOPS, type Stop } from './content/journey';
 import { STICKERS } from './content/vocab';
 
 // Everything stays on this device. Nothing is ever sent anywhere.
@@ -26,6 +27,8 @@ export interface Progress {
   hat: string | null;
   face: string | null;
   giftsOpened: number;
+  /** Stops of Mina's journey where the golden banana was found; `intro` once it was told. */
+  journey: string[];
 }
 
 /** Bananas for every finished round, plus one when nearly all was right at once. */
@@ -45,6 +48,7 @@ const empty = (): Progress => ({
   hat: null,
   face: null,
   giftsOpened: 0,
+  journey: [],
 });
 
 export const roundsPlayed = (p: Pick<Progress, 'done'>) =>
@@ -71,6 +75,7 @@ export function parse(raw: string | null): Progress {
       hat: typeof value.hat === 'string' ? value.hat : null,
       face: typeof value.face === 'string' ? value.face : null,
       giftsOpened: typeof value.giftsOpened === 'number' ? value.giftsOpened : 0,
+      journey: Array.isArray(value.journey) ? value.journey : [],
     };
   } catch {
     return empty();
@@ -209,6 +214,25 @@ export function toggleItem(item: HouseItem) {
 
 export const moveItem = (icon: string, x: number, y: number) =>
   save({ ...state, room: { ...state.room, [icon]: { x, y } } });
+
+export const seeIntro = () => {
+  if (!state.journey.includes('intro')) save({ ...state, journey: [...state.journey, 'intro'] });
+};
+
+export const goldenBananas = (p: Progress) => STOPS.filter((s) => p.journey.includes(s.id)).length;
+
+/** Whether Mina can go there: the stop before is done and enough rounds were played. */
+export function stopState(p: Progress, index: number): 'done' | 'open' | 'soon' | 'locked' {
+  if (p.journey.includes(STOPS[index].id)) return 'done';
+  if (index > 0 && !p.journey.includes(STOPS[index - 1].id)) return 'locked';
+  return roundsPlayed(p) >= STOPS[index].rounds ? 'open' : 'soon';
+}
+
+/** The golden banana of a stop was found: its souvenir goes to the house. Only once. */
+export function finishStop(stop: Stop) {
+  if (state.journey.includes(stop.id)) return;
+  save(withItem({ ...state, journey: [...state.journey, stop.id] }, stop.souvenir));
+}
 
 export function feedMonkey(): boolean {
   if (state.bananas < 1) return false;

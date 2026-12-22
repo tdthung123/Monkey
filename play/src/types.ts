@@ -21,7 +21,9 @@ export type InteractionType =
   | 'simon'
   | 'vanish'
   | 'order'
-  | 'breathe';
+  | 'breathe'
+  | 'rhyme'
+  | 'o_an_quan';
 
 export interface CardContent {
   image_id?: string;
@@ -120,6 +122,20 @@ export interface BreatheConfig {
   breatheOut: string;
 }
 
+export interface RhymeConfig {
+  image_id: string;
+  /** Read one after the other. */
+  lines: string[];
+}
+export interface OAnQuanConfig {
+  /** Stones in every small square at the start. */
+  stones: number;
+  /** What a big stone is worth. */
+  quan: number;
+  /** The game ends after this many moves of each player at the latest. */
+  turns: number;
+}
+
 interface ActivityBase {
   /** Shown on screen. Never gives the answer away. */
   prompt: string;
@@ -148,9 +164,19 @@ export type Activity = ActivityBase &
     | { type: 'vanish'; config: VanishConfig }
     | { type: 'order'; config: OrderConfig }
     | { type: 'breathe'; config: BreatheConfig }
+    | { type: 'rhyme'; config: RhymeConfig }
+    | { type: 'o_an_quan'; config: OAnQuanConfig }
   );
 
-export type TopicId = 'letters' | 'math' | 'shapes' | 'world' | 'thinking' | 'emotions';
+export type TopicId =
+  | 'letters'
+  | 'math'
+  | 'shapes'
+  | 'world'
+  | 'thinking'
+  | 'emotions'
+  /** Mina's journey: found on the map, not among the topics. */
+  | 'vietnam';
 
 export interface Topic {
   id: TopicId;
