@@ -36,7 +36,7 @@ export function Paint({ config, onSolved, onMiss, onHit }: RunnerProps<PaintConf
         viewBox="0 0 100 100"
         role="img"
         aria-label={t('runner.sample')}
-        className="w-28 shrink-0 rounded-2xl bg-white p-1 shadow-lg shadow-black/10 sm:w-40"
+        className="w-[min(7rem,14dvh)] shrink-0 rounded-2xl bg-white p-1 shadow-lg shadow-black/10 sm:w-40"
       >
         {config.regions.map((r) => (
           <path key={r.id} d={r.d} fill={COLORS[r.color].hex} stroke="#1f2937" />
@@ -46,7 +46,7 @@ export function Paint({ config, onSolved, onMiss, onHit }: RunnerProps<PaintConf
         viewBox="0 0 100 100"
         role="group"
         aria-label={t('runner.canvas')}
-        className="w-full max-w-[min(26rem,44dvh)] rounded-child bg-white p-2 shadow-lg shadow-black/10 landscape:max-w-[62dvh]"
+        className="w-full max-w-[clamp(12.5rem,100dvh-25rem,26rem)] rounded-child bg-white p-2 shadow-lg shadow-black/10 landscape:max-w-[62dvh]"
       >
         {config.regions.map((r) => (
           <path
@@ -65,7 +65,7 @@ export function Paint({ config, onSolved, onMiss, onHit }: RunnerProps<PaintConf
       <div
         role="group"
         aria-label={t('runner.palette')}
-        className="flex flex-wrap justify-center gap-3 landscape:flex-col"
+        className="flex flex-wrap justify-center gap-3 landscape:flex-col short:gap-2"
       >
         {config.palette.map((c) => (
           <button
@@ -76,7 +76,7 @@ export function Paint({ config, onSolved, onMiss, onHit }: RunnerProps<PaintConf
             aria-pressed={c === color}
             aria-label={`màu ${COLORS[c].name}`}
             className={cn(
-              'size-16 rounded-full border-4 shadow-lg shadow-black/10 transition-transform',
+              'size-16 rounded-full border-4 short:size-13 shadow-lg shadow-black/10 transition-transform',
               c === color ? 'scale-110 border-ink' : 'border-white',
             )}
             style={{ background: COLORS[c].hex }}

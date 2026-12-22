@@ -34,19 +34,19 @@ export function Move({ onEnd }: DuoProps) {
       <div
         className={cn(
           panel,
-          'flex w-full max-w-xl flex-col items-center gap-4 p-6 text-center short:flex-row short:gap-6 short:p-3',
+          'flex w-full max-w-xl flex-col items-center gap-4 p-6 text-center max-sm:gap-3 max-sm:p-4 short:flex-row short:gap-6 short:p-3',
         )}
       >
         <span className="flex shrink-0 items-end">
           <span className="animate-[jog_500ms_ease-in-out_infinite]">
-            <Mina className="w-28 short:w-16" />
+            <Mina className="w-[min(7rem,14dvh)] short:w-16" />
           </span>
           <Picture
             id={icon}
-            className="size-36 animate-[float_2s_ease-in-out_infinite] short:size-16"
+            className="size-[min(9rem,17dvh)] animate-[float_2s_ease-in-out_infinite] short:size-16"
           />
         </span>
-        <p className="font-black text-3xl leading-tight sm:text-4xl short:text-2xl">{text}</p>
+        <p className="font-black text-2xl leading-tight sm:text-4xl short:text-2xl">{text}</p>
         <div className="flex w-full flex-col items-center gap-4">
           <p className="font-black text-5xl tabular-nums" role="timer">
             {left || 'Hay quá!'}

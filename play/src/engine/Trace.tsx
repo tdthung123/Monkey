@@ -56,6 +56,9 @@ export function Trace({ config, onSolved }: RunnerProps<TraceConfig>) {
   /** The rest of the stroke to write now, and its number. */
   const [guide, setGuide] = useState<{ line: Point[]; stroke: number } | null>(null);
 
+  /** Counts the times a finger landed away from the dot: then the dot jumps, to be seen. */
+  const [astray, setAstray] = useState(0);
+
   const redraw = () => {
     const ctx = canvas.current?.getContext('2d');
     const w = work.current;
@@ -118,16 +121,19 @@ export function Trace({ config, onSolved }: RunnerProps<TraceConfig>) {
       ((e.clientX - box.left) / box.width) * SIZE,
       ((e.clientY - box.top) / box.height) * SIZE,
     ];
-    if (starting) follower.down(to);
-    else follower.move(to);
+    if (starting) {
+      const { stroke } = follower;
+      follower.down(to);
+      if (!follower.writing && follower.stroke === stroke) setAstray((n) => n + 1);
+    } else follower.move(to);
     redraw();
     if (follower.done) onSolved({ answer: config.text, tries: 1, hintUsed: false });
   };
   const lift = () => work.current?.follower.up();
 
   return (
-    <div className="flex w-full flex-col items-center gap-4">
-      <div className="relative w-full max-w-[min(26rem,62dvh)]">
+    <div className="flex w-full flex-col items-center gap-4 max-sm:gap-3 short:flex-row short:justify-center">
+      <div className="relative w-full max-w-[min(26rem,52dvh)] short:max-w-[68dvh]">
         <canvas
           ref={canvas}
           width={SIZE}
@@ -143,7 +149,7 @@ export function Trace({ config, onSolved }: RunnerProps<TraceConfig>) {
           onPointerCancel={lift}
           className="block aspect-square w-full touch-none rounded-child bg-white shadow-lg shadow-black/10"
         />
-        {guide && <Guide {...guide} />}
+        {guide && <Guide {...guide} astray={astray} />}
       </div>
       <Tile
         onClick={() => !work.current?.follower.done && reset()}
@@ -156,7 +162,7 @@ export function Trace({ config, onSolved }: RunnerProps<TraceConfig>) {
 }
 
 /** The dot to start from, with the number of the stroke, and the way to go. */
-function Guide({ line, stroke }: { line: Point[]; stroke: number }) {
+function Guide({ line, stroke, astray }: { line: Point[]; stroke: number; astray: number }) {
   const [x, y] = line[0];
   // A closed line ends where it starts: only an arrow near the dot shows which way to go.
   const arrow: Point[] = [line[0]];
@@ -192,6 +198,18 @@ function Guide({ line, stroke }: { line: Point[]; stroke: number }) {
         <path d={pathOf(arrow)} stroke="#14407f" strokeWidth="11" markerEnd="url(#trace-arrow)" />
       )}
       <circle cx={x} cy={y} r="40" fill="#ffd84d" className="animate-pulse" />
+      {astray > 0 && (
+        <circle
+          key={astray}
+          cx={x}
+          cy={y}
+          r="62"
+          stroke="#c2410c"
+          strokeWidth="12"
+          opacity="0"
+          className="origin-center animate-[beckon_600ms_ease-out_2] [transform-box:fill-box]"
+        />
+      )}
       <circle cx={x} cy={y} r="29" fill="#c2410c" stroke="#fff" strokeWidth="5" />
       <text
         x={x}

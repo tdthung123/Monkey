@@ -77,7 +77,7 @@ export function Simon({ config, onSolved, onMiss, onHit }: RunnerProps<SimonConf
         {watching ? t('runner.watch') : t('runner.yourTurn')}
       </p>
       <div
-        className="grid w-full max-w-[min(28rem,60dvh)] grid-cols-2 gap-4"
+        className="grid w-full max-w-[min(28rem,54dvh)] grid-cols-2 gap-4"
         data-order={order.slice(0, length).join('')}
         data-watching={watching}
       >

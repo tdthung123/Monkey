@@ -53,17 +53,22 @@ export function MemoryFlip({ config, onSolved, onMiss, onHit }: RunnerProps<Memo
     closeTimer.current = setTimeout(() => setOpen([]), FLIP_BACK_MS);
   };
 
+  // As wide as it may be for all rows to fit the height.
   const columns =
     cards.length <= 4
       ? 'grid-cols-2'
-      : cards.length <= 12
-        ? 'grid-cols-3 sm:grid-cols-4'
-        : 'grid-cols-4 sm:grid-cols-5 short:grid-cols-8';
+      : cards.length <= 6
+        ? 'grid-cols-3 landscape:max-w-[min(48rem,96dvh)] short:landscape:max-w-3xl short:grid-cols-6'
+        : cards.length <= 8
+          ? 'grid-cols-3 sm:grid-cols-4 max-sm:portrait:max-w-[62dvh] short:max-w-md'
+          : cards.length <= 12
+            ? 'grid-cols-3 sm:grid-cols-4 max-sm:portrait:max-w-[48dvh] landscape:max-w-[min(48rem,88dvh)] short:landscape:max-w-2xl short:grid-cols-6'
+            : 'grid-cols-4 sm:grid-cols-5 max-sm:portrait:max-w-[52dvh] landscape:max-w-[min(48rem,74dvh)] short:landscape:max-w-3xl short:grid-cols-8';
   const imageOf = (card: string) => config.pairs.find((p) => p.id === pairOf(card))?.image_id;
 
   return (
     <ul
-      className={`grid w-full max-w-3xl gap-3 sm:gap-4 ${columns}`}
+      className={cn('grid w-full max-w-3xl gap-3 sm:gap-4', columns)}
       aria-label={t('runner.memoryCards')}
     >
       {cards.map((card, index) => {

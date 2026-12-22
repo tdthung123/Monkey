@@ -38,9 +38,9 @@ export function Counting({ config, onSolved, onMiss }: RunnerProps<CountingConfi
   };
 
   return (
-    <div className="flex w-full flex-col items-center gap-6">
+    <div className="flex w-full flex-col items-center gap-6 max-sm:gap-4 short:flex-row short:justify-center">
       <ul
-        className="flex max-w-3xl flex-wrap justify-center gap-3 rounded-child border-4 border-white bg-white/85 p-4 shadow-lg shadow-black/10"
+        className="flex max-w-3xl flex-wrap short:flex-1 short:gap-1 short:p-2 justify-center gap-3 rounded-child border-4 border-white bg-white/85 p-4 shadow-lg shadow-black/10"
         aria-label={t('runner.countThese')}
       >
         {Array.from({ length: config.count }, (_, index) => {
@@ -51,12 +51,12 @@ export function Counting({ config, onSolved, onMiss }: RunnerProps<CountingConfi
                 type="button"
                 onClick={() => mark(index)}
                 className={cn(
-                  'relative flex size-20 items-center justify-center rounded-child transition-transform duration-150 active:scale-95 sm:size-24',
+                  'relative flex size-[min(5rem,11dvh)] items-center justify-center rounded-child transition-transform duration-150 active:scale-95 sm:size-24 short:size-15',
                   order >= 0 ? 'bg-sun-50' : 'bg-transparent',
                 )}
                 aria-label={order >= 0 ? String(order + 1) : t('runner.tapToCount')}
               >
-                <MediaImage mediaId={config.object_image_id} className="size-16 sm:size-20" />
+                <MediaImage mediaId={config.object_image_id} className="size-4/5" />
                 {order >= 0 && (
                   <span className="absolute -right-1 -top-1 flex size-8 items-center justify-center rounded-full bg-brand text-lg font-extrabold text-white">
                     {order + 1}

@@ -25,9 +25,12 @@ const tool = 'flex size-10 items-center justify-center rounded-full border-4 sha
 
 export function Board({
   full,
+  small,
   onSave,
 }: {
   full: boolean;
+  /** Something stands above it: leave room for the colours below. */
+  small?: boolean;
   onSave: (image: string) => Promise<void>;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -124,7 +127,12 @@ export function Board({
         onPointerMove={draw}
         onPointerUp={lift}
         onPointerCancel={lift}
-        className="aspect-square w-full max-w-[54dvh] touch-none rounded-child border-4 border-white bg-white shadow-lg short:max-w-[70dvh] lg:landscape:max-w-[max(16rem,min(38rem,100dvh-13rem))]"
+        className={cn(
+          'aspect-square w-full touch-none rounded-child border-4 border-white bg-white shadow-lg',
+          small
+            ? 'max-w-[38dvh] sm:max-w-[40dvh] short:max-w-[55dvh] lg:landscape:max-w-[max(16rem,min(38rem,100dvh-19rem))]'
+            : 'max-w-[54dvh] short:max-w-[70dvh] lg:landscape:max-w-[max(16rem,min(38rem,100dvh-13rem))]',
+        )}
       />
       <div className="flex max-w-xl flex-col items-center gap-3">
         <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Bút màu">

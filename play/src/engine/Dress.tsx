@@ -50,11 +50,11 @@ export function Dress({ config, onSolved, onMiss, onHit }: RunnerProps<DressConf
   return (
     <div
       data-game="dress"
-      className="flex w-full max-w-2xl flex-col items-center gap-4 short:flex-row"
+      className="flex w-full max-w-2xl flex-col items-center gap-4 max-sm:gap-3 landscape:max-w-4xl landscape:flex-row"
     >
       <div
         className={cn(
-          'relative flex h-[40dvh] min-h-60 w-full items-end justify-center overflow-hidden rounded-child border-4 border-white bg-linear-to-b pb-3 shadow-lg short:h-[calc(100dvh-7rem)] short:min-h-0 short:w-1/2',
+          'relative flex h-[36dvh] w-full landscape:h-[58dvh] landscape:w-1/2 items-end justify-center overflow-hidden rounded-child border-4 border-white bg-linear-to-b pb-3 shadow-lg short:landscape:h-[calc(100dvh-7.5rem)]',
           SKIES[config.weather],
         )}
       >
@@ -102,7 +102,7 @@ export function Dress({ config, onSolved, onMiss, onHit }: RunnerProps<DressConf
           })}
         </span>
       </div>
-      <div className="grid w-full grid-cols-3 gap-3 short:w-1/2">
+      <div className="grid w-full grid-cols-3 gap-3 landscape:w-1/2">
         {config.closet.map((item) => {
           const on = worn.includes(item);
           return (
@@ -120,7 +120,7 @@ export function Dress({ config, onSolved, onMiss, onHit }: RunnerProps<DressConf
                       : 'idle'
               }
               onClick={() => take(item)}
-              className={cn('h-24 sm:h-32 short:h-20', on && 'opacity-30')}
+              className={cn('h-[min(6rem,13dvh)] sm:h-32 short:h-20', on && 'opacity-30')}
             >
               <MediaImage mediaId={item.icon} className="h-full" />
             </Tile>

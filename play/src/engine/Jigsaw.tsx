@@ -114,10 +114,12 @@ export function Jigsaw({ config, onSolved, onMiss, onHit }: RunnerProps<JigsawCo
             .filter((piece) => !placed.includes(piece))
             .map((piece) => (
               <li key={piece}>
-                <Draggable id={`P:${piece}`}>
+                <Draggable
+                  id={`P:${piece}`}
+                  onTap={() => setSelected((s) => (s === piece ? null : piece))}
+                >
                   <button
                     type="button"
-                    onClick={() => setSelected((s) => (s === piece ? null : piece))}
                     aria-pressed={selected === piece}
                     aria-label={t('runner.piece', { n: piece + 1 })}
                     className={cn(

@@ -133,7 +133,7 @@ export function Choices({
   onChoose: (id: string) => void;
 }) {
   return (
-    <div className="grid w-full max-w-[min(28rem,40dvh)] grid-cols-2 gap-4 short:max-w-2xl short:grid-cols-4">
+    <div className="grid w-full max-w-[min(28rem,37dvh)] grid-cols-2 gap-4 short:max-w-2xl short:grid-cols-4">
       {ids.map((id) => (
         <button
           key={id}

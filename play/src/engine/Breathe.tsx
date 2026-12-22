@@ -46,7 +46,7 @@ export function Breathe({ config, onSolved }: RunnerProps<BreatheConfig>) {
       </div>
       <p
         aria-live="polite"
-        className="min-h-12 rounded-full bg-white px-5 py-1 font-extrabold shadow-md shadow-black/10 text-4xl"
+        className="min-h-12 rounded-full bg-white px-5 empty:invisible py-1 font-extrabold shadow-md shadow-black/10 text-4xl"
       >
         {half < 0 ? '' : breathingIn ? config.breatheIn : config.breatheOut}
       </p>

@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, BookOpen, Lock, Star } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { cn } from './cn';
 import { Confetti } from './Confetti';
@@ -84,9 +84,18 @@ function MapPage() {
   const here = whereIs(progress.journey);
   const rounds = roundsPlayed(progress);
   const nextState = stopState(progress, STOPS.indexOf(here));
+  const hereRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (nextState !== 'done') say(nextState === 'soon' ? MORE_ROUNDS : NEXT_STOP);
+    if (nextState === 'done' || nextState === 'soon') return;
+    // The south is below the edge of a phone. A frame later, because each new page first
+    // scrolls to its top.
+    const frame = requestAnimationFrame(() => {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      hereRef.current?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+    });
+    return () => cancelAnimationFrame(frame);
     // Only on arrival, not again when the child taps around.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -164,6 +173,7 @@ function MapPage() {
             const pin = (
               <>
                 <span
+                  ref={stop === here ? hereRef : undefined}
                   className={cn(
                     'relative flex size-13 items-center justify-center rounded-full border-4 sm:size-20',
                     state === 'done' ? 'border-sun' : 'border-white',
@@ -408,7 +418,7 @@ function Found({ stop, last }: { stop: Stop; last: boolean }) {
           <Picture id="house-with-garden" className="size-10" />
           Vào nhà Mina
         </a>
-        <a href={last ? paths.story('ending') : paths.stop(stop.id)} className={goButton}>
+        <a href={last ? paths.story('ending') : paths.journey} className={goButton}>
           Đi tiếp
           <ArrowRight className="size-8" aria-hidden />
         </a>

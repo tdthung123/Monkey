@@ -35,14 +35,14 @@ export function Rhyme({ config, onSolved }: RunnerProps<RhymeConfig>) {
 
   const finished = line >= lines.length;
   return (
-    <div className="flex w-full max-w-3xl flex-col items-center gap-5 landscape:flex-row landscape:justify-center">
+    <div className="flex w-full max-w-3xl flex-col items-center gap-5 max-sm:gap-3 landscape:flex-row landscape:justify-center">
       <ol className="w-full max-w-md rounded-child border-4 border-white bg-white/95 p-4 text-center shadow-lg shadow-black/10 short:max-h-[62dvh] short:overflow-y-auto">
         {lines.map((text, i) => (
           <li
             key={i}
             ref={i === line ? current : null}
             className={cn(
-              'rounded-2xl px-2 py-1 text-xl font-extrabold transition-colors sm:text-2xl',
+              'rounded-2xl px-2 py-1 text-xl max-sm:py-0.5 max-sm:text-lg font-extrabold transition-colors sm:text-2xl',
               i === line ? 'bg-sun' : i < line ? 'text-ink' : 'text-ink-soft',
             )}
           >
@@ -58,10 +58,13 @@ export function Rhyme({ config, onSolved }: RunnerProps<RhymeConfig>) {
             note(beats % 2 ? 110 : 147);
             setBeats(beats + 1);
           })}
-          className="chunky edge-amber-600 flex size-36 touch-manipulation items-center justify-center rounded-full border-4 border-white bg-sun short:size-28"
+          className="chunky edge-amber-600 flex size-[min(9rem,15dvh)] sm:size-36 touch-manipulation items-center justify-center rounded-full border-4 border-white bg-sun short:size-28"
         >
           <span key={beats} className={cn(beats > 0 && 'animate-[celebrate_200ms_ease-out]')}>
-            <MediaImage mediaId="drum" className="size-24 short:size-18" />
+            <MediaImage
+              mediaId="drum"
+              className="size-[min(6rem,10dvh)] sm:size-24 short:size-18"
+            />
           </span>
         </button>
         <div className="flex min-h-18 items-center gap-4">
@@ -77,6 +80,8 @@ export function Rhyme({ config, onSolved }: RunnerProps<RhymeConfig>) {
               </button>
               <button
                 type="button"
+                // A long rhyme fills a small screen: bring the arrow into view.
+                ref={(button) => button?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })}
                 onClick={() => onSolved({ answer: null, tries: 1, hintUsed: false })}
                 aria-label={t('runner.next')}
                 className="chunky edge-green-900 flex h-16 w-28 items-center justify-center rounded-child bg-go text-white"

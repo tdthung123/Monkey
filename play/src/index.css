@@ -151,6 +151,18 @@
   }
 }
 
+/* A ring that draws the eye to the dot in it. */
+@keyframes beckon {
+  from {
+    opacity: 1;
+    transform: scale(1.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
 @keyframes confetti {
   from {
     transform: translateY(-10vh) rotate(0);

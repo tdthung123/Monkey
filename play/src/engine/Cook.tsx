@@ -105,7 +105,7 @@ export function Cook({ config, onSolved, onMiss, onHit }: RunnerProps<CookConfig
   return (
     <div
       data-game="cook"
-      className="flex w-full max-w-2xl flex-col items-center gap-3 short:flex-row"
+      className="flex w-full max-w-2xl flex-col items-center gap-3 landscape:max-w-4xl landscape:flex-row"
     >
       <div className="flex w-full flex-col items-center gap-3">
         <ol
@@ -140,7 +140,7 @@ export function Cook({ config, onSolved, onMiss, onHit }: RunnerProps<CookConfig
           onPointerUp={() => (last.current = null)}
           onPointerCancel={() => (last.current = null)}
           onClick={() => stir(1 / STIR_TAPS)}
-          className="relative w-56 touch-none sm:w-72 short:w-44"
+          className="relative w-[min(14rem,27dvh)] touch-none sm:w-72 short:w-44"
         >
           <Pot filled={recipe.slice(0, added)} turn={stirred * 20} />
           {stirring && (

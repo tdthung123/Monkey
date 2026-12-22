@@ -150,30 +150,32 @@ export function OAnQuan({
   );
 
   return (
-    <div className="flex w-full max-w-2xl flex-col items-center gap-4 short:gap-2">
-      <div className="flex w-full items-center justify-between">
-        {score(0)}
-        <span
-          aria-live="polite"
-          className="rounded-full bg-white whitespace-nowrap px-3 py-1 text-base font-extrabold sm:text-xl"
+    <div className="flex w-full max-w-2xl flex-col items-center gap-4 short:flex-row short:justify-center">
+      <div className="flex w-full flex-col items-center gap-4 short:max-w-lg short:gap-2">
+        <div className="flex w-full items-center justify-between">
+          {score(0)}
+          <span
+            aria-live="polite"
+            className="rounded-full bg-white whitespace-nowrap px-3 py-1 text-base font-extrabold sm:text-xl"
+          >
+            {over
+              ? 'Hết ván!'
+              : player === 0
+                ? 'Đến lượt bé'
+                : friend
+                  ? 'Đến lượt bố mẹ'
+                  : 'Mina đang chơi'}
+          </span>
+          {score(1)}
+        </div>
+        <div
+          role="group"
+          aria-label={t('runner.oanquan')}
+          data-turn={myTurn ? 'child' : over ? 'over' : 'wait'}
+          className="grid w-full grid-cols-[1.2fr_repeat(5,1fr)_1.2fr] rounded-[4.5rem] border-8 border-[#c98f52] bg-[#c98f52] shadow-xl shadow-black/15"
         >
-          {over
-            ? 'Hết ván!'
-            : player === 0
-              ? 'Đến lượt bé'
-              : friend
-                ? 'Đến lượt bố mẹ'
-                : 'Mina đang chơi'}
-        </span>
-        {score(1)}
-      </div>
-      <div
-        role="group"
-        aria-label={t('runner.oanquan')}
-        data-turn={myTurn ? 'child' : over ? 'over' : 'wait'}
-        className="grid w-full grid-cols-[1.2fr_repeat(5,1fr)_1.2fr] rounded-[4.5rem] border-8 border-[#c98f52] bg-[#c98f52] shadow-xl shadow-black/15 short:max-w-lg"
-      >
-        {[11, 10, 9, 8, 7, 6, 5, 0, 1, 2, 3, 4].map(square)}
+          {[11, 10, 9, 8, 7, 6, 5, 0, 1, 2, 3, 4].map(square)}
+        </div>
       </div>
       {over ? (
         <button
@@ -185,7 +187,7 @@ export function OAnQuan({
           <ArrowRight className="size-12" aria-hidden />
         </button>
       ) : (
-        <div className="flex gap-6">
+        <div className="flex gap-6 short:flex-col">
           {([-1, 1] as const).map((direction) => (
             <button
               key={direction}

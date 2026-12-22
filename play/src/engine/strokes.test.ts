@@ -54,4 +54,54 @@ describe('writing', () => {
     write(f, [f.ahead[0], ...line.slice(half)]);
     expect(f.done).toBe(true);
   });
+
+  describe('slipping off a straight line', () => {
+    const halfway = () => {
+      const f = new Follower(
+        [
+          [
+            [300, 50],
+            [300, 600],
+          ],
+        ],
+        97,
+      );
+      f.down([300, 50]);
+      f.move([300, 300]);
+      return f;
+    };
+
+    it('and coming straight back goes on without lifting', () => {
+      const f = halfway();
+      f.move([430, 300]);
+      expect(f.writing).toBe(false);
+      f.move([300, 300]);
+      expect(f.writing).toBe(true);
+      f.move([300, 600]);
+      expect(f.done).toBe(true);
+    });
+
+    it('and wandering far off does not', () => {
+      const f = halfway();
+      f.move([700, 300]);
+      f.move([300, 300]);
+      f.move([300, 600]);
+      expect(f.done).toBe(false);
+    });
+  });
+
+  it('every try that fails gives more room, up to a limit', () => {
+    const [line] = lines('l');
+    const beside = (by: number) => line.map(([x, y]): Point => [x + by, y]);
+    const f = follower('l');
+    write(f, beside(130));
+    expect(f.at).toBe(0);
+    write(f, beside(130));
+    write(f, beside(130));
+    write(f, beside(130));
+    expect(f.done).toBe(true);
+    const g = follower('l');
+    for (let i = 0; i < 20; i++) write(g, beside(200));
+    expect(g.done).toBe(false);
+  });
 });
