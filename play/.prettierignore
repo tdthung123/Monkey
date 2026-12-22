@@ -1,0 +1,5 @@
+dist
+public
+package-lock.json
+src/content/icons.json
+src/content/audio.json

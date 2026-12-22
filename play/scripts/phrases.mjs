@@ -1,0 +1,31 @@
+// Prints, as a JSON list, every sentence the site can read aloud (input of make-audio.py).
+import { createServer } from 'vite';
+
+const server = await createServer({
+  root: `${import.meta.dirname}/..`,
+  server: { middlewareMode: true, hmr: false },
+  logLevel: 'error',
+});
+const { LESSONS, PRAISE, TRY_AGAIN, FINISHED } =
+  await server.ssrLoadModule('/src/content/lessons.ts');
+const phrases = new Set([...PRAISE, TRY_AGAIN, FINISHED]);
+for (const lesson of LESSONS) {
+  for (let level = 1; level <= lesson.levels; level++) {
+    // Questions are random: build many rounds to meet every sentence.
+    for (let i = 0; i < 400; i++) {
+      for (const a of lesson.build(level)) {
+        phrases.add(a.say);
+        if (a.type === 'explore') a.config.cards.forEach((c) => phrases.add(c.say));
+      }
+    }
+  }
+}
+await server.close();
+process.stdout.write(
+  JSON.stringify(
+    [...phrases].sort((a, b) => a.localeCompare(b, 'vi')),
+    null,
+    1,
+  ),
+);
+process.exit(0);
