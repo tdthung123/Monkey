@@ -55,6 +55,13 @@ describe('several children on one device', () => {
     expect(store.roundsPlayed(store.progressOf(second))).toBe(1);
   });
 
+  it('a new child can have a name, or none', () => {
+    store.playAsNew('panda', 4, 'Bình');
+    expect(profiles.currentChild(profiles.children()).name).toBe('Bình');
+    store.playAsNew('fox', 3);
+    expect(profiles.currentChild(profiles.children()).name).toBe('');
+  });
+
   it('clears or removes one child without touching the other', () => {
     store.playAsNew('panda');
     store.finishLevel('farm', 1, 5, 5);

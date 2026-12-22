@@ -1,8 +1,9 @@
 import { Play } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { AgeChoice, AnimalChoice } from './Choose';
-import { ASK_AGE, ASK_ANIMAL, READY, WELCOME } from './content/daily';
+import { AgeChoice, AnimalChoice, NameChoice } from './Choose';
+import type { Age } from './content/ages';
+import { ASK_AGE, ASK_ANIMAL, ASK_NAME, READY, WELCOME } from './content/daily';
 import { Mina } from './Mina';
 import { changeChild, type Child } from './profiles';
 import { paths } from './route';
@@ -14,12 +15,13 @@ import type { Progress } from './store';
 export const isNew = (child: Child, p: Progress) =>
   !child.animal && !child.age && !p.days.length && !p.journey.length && !p.hung.length;
 
-/** The very first visit: three taps, no reading needed, and then playing. */
+/** The very first visit: a few taps, no reading needed, and then playing. */
 export function WelcomePage({ child }: { child: Child }) {
   const { say, effect } = useSound();
   const [animal, setAnimal] = useState<string | null>(null);
+  const [age, setAge] = useState<Age | null>(null);
   const [started, setStarted] = useState(false);
-  const words = !started ? WELCOME : !animal ? ASK_ANIMAL : ASK_AGE;
+  const words = !started ? WELCOME : !animal ? ASK_ANIMAL : !age ? ASK_AGE : ASK_NAME;
 
   useEffect(() => {
     say(words);
@@ -73,10 +75,18 @@ export function WelcomePage({ child }: { child: Child }) {
                 setAnimal(chosen);
               }}
             />
-          ) : (
+          ) : !age ? (
             <AgeChoice
-              onChoose={(age) => {
-                changeChild(child.id, { animal, age });
+              onChoose={(chosen) => {
+                effect('correct');
+                setAge(chosen);
+              }}
+            />
+          ) : (
+            <NameChoice
+              animal={animal}
+              onChoose={(name) => {
+                changeChild(child.id, { animal, age, name });
                 effect('cheer');
                 say(READY, 0.4);
               }}

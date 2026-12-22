@@ -27,7 +27,7 @@ export interface Child {
   id: string;
   /** Empty until chosen. */
   animal: string;
-  /** Typed by a grown-up, for the certificate; may stay empty. */
+  /** Typed by a grown-up; may stay empty. */
   name: string;
   /** The grown-up who looks after this child, e.g. "Mẹ Lan"; may stay empty. */
   parent: string;
@@ -112,14 +112,19 @@ export const currentChild = (c: Children) => c.list.find((x) => x.id === c.curre
 export const faceOf = (c: Child) => c.animal || 'child';
 
 export const selectChild = (id: string) => save({ ...state, current: id });
-export function addChild(animal: string, age: Age | null = null): string {
-  const id = Date.now().toString(36);
-  save({ current: id, list: [...state.list, { id, animal, name: '', parent: '', age }] });
+function newId(): string {
+  let n = Date.now();
+  while (state.list.some((c) => c.id === n.toString(36))) n++;
+  return n.toString(36);
+}
+export function addChild(animal: string, age: Age | null = null, name = ''): string {
+  const id = newId();
+  save({ current: id, list: [...state.list, { id, animal, name, parent: '', age }] });
   return id;
 }
 /** Another child, while the current one goes on playing. */
 export function addAside(child: Omit<Child, 'id'>): string {
-  const id = Date.now().toString(36);
+  const id = newId();
   save({ ...state, list: [...state.list, { ...child, id }] });
   return id;
 }

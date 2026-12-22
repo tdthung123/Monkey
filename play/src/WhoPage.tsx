@@ -1,9 +1,10 @@
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { AgeChoice, AnimalChoice, choiceCard } from './Choose';
+import { AgeChoice, AnimalChoice, choiceCard, NameChoice } from './Choose';
 import { cn } from './cn';
-import { ASK_AGE, WHO } from './content/daily';
+import type { Age } from './content/ages';
+import { ASK_AGE, ASK_NAME, WHO } from './content/daily';
 import { Picture } from './Picture';
 import { changeChild, children, faceOf, MAX_CHILDREN, useChildren } from './profiles';
 import { copyRest } from './rest';
@@ -34,6 +35,7 @@ export function WhoPage() {
   /** Choosing an animal, for this child or for a new one. */
   const [choosing, setChoosing] = useState<string | null>(null);
   const [animal, setAnimal] = useState<string | null>(null);
+  const [age, setAge] = useState<Age | null>(null);
   const taken = list.map((c) => c.animal);
 
   useEffect(() => {
@@ -45,16 +47,30 @@ export function WhoPage() {
     }
   }, [say]);
 
+  if (choosing === 'new' && animal && age)
+    return (
+      <>
+        <Title back={paths.home}>Bé tên là gì?</Title>
+        <NameChoice
+          animal={animal}
+          onChoose={(name) => {
+            playAsNew(animal, age, name);
+            copyRest(current, children().current);
+            effect('cheer');
+            goHome();
+          }}
+        />
+      </>
+    );
   if (choosing === 'new' && animal)
     return (
       <>
         <Title back={paths.home}>{ASK_AGE}</Title>
         <AgeChoice
-          onChoose={(age) => {
-            playAsNew(animal, age);
-            copyRest(current, children().current);
-            effect('cheer');
-            goHome();
+          onChoose={(chosen) => {
+            effect('tap');
+            setAge(chosen);
+            say(ASK_NAME);
           }}
         />
       </>

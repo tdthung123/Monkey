@@ -237,7 +237,14 @@ function HomePage() {
           />
           <span className="flex items-center gap-3 text-left">
             <Picture id={next.icon} className="size-14 shrink-0 sm:size-18" />
-            <span className="font-black text-2xl leading-tight sm:text-3xl">{next.title}</span>
+            <span className="min-w-0 font-black text-2xl leading-tight sm:text-3xl">
+              {child.name && (
+                <span className="block break-words text-lg text-brand-dark sm:text-2xl">
+                  {child.name} ơi!
+                </span>
+              )}
+              {next.title}
+            </span>
           </span>
           <span
             className={cn(
