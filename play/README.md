@@ -9,6 +9,8 @@ Bản rút gọn của AI Kids để chơi ngay trên GitHub Pages: không máy 
 1. Vào **Settings > Pages** của repo, mục **Source** chọn **GitHub Actions**.
 2. Gộp thay đổi vào `main`. Workflow `play-pages` tự kiểm tra và đăng trang.
 
+Mỗi lần đăng, trang tự tải bản mới ở phía sau rồi tự mở lại khi bé không đang chơi dở (`src/sw.js`, `src/update.ts`).
+
 ## Chạy trên máy
 
 ```bash
@@ -26,7 +28,7 @@ npm run build    # ra thư mục dist/
 - Cảnh nền và con vật của từng chủ đề: `src/worlds.ts`
 - Chuyến đi của Mina (truyện, bản đồ, quà lưu niệm): `src/content/journey.ts`; trò chơi và đồng dao của từng chặng:
   `src/content/vietnam.ts`; hình tự vẽ: `src/content/vietnam-art.ts`
-- Đồ trong nhà khỉ con, giá và đồ chơi thưởng: `src/content/house.ts`
+- Đồ trong nhà Mina, giá và đồ chơi thưởng: `src/content/house.ts`
 
 Đừng đổi `id` của bài học đã có: tiến độ của bé lưu theo `id` đó.
 
