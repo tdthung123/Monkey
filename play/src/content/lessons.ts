@@ -1207,6 +1207,9 @@ export const LESSONS: Lesson[] = [
 
 /** Sentences the app itself says, outside the questions. */
 export const PRAISE = ['Giỏi quá!', 'Đúng rồi!', 'Hay lắm!'];
+/** Mina's plate: what is wrong with it. */
+export const TOO_MANY = 'Nhiều quá rồi! Bé bớt ra nhé!';
+export const TOO_FEW = 'Chưa đủ đâu! Bé thêm vào nhé!';
 export const TRY_AGAIN = 'Bé thử lại nhé!';
 export const GIFT = 'Có quà cho bé! Bé mở ra xem nhé!';
 export const HOUSE_HELLO = 'Chào bé! Đây là nhà của Mina.';

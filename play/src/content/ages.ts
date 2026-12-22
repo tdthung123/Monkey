@@ -35,6 +35,16 @@ const IN_TURN = (() => {
   return Array.from({ length: longest }, (_, i) => byTopic.flatMap((list) => list[i] ?? [])).flat();
 })();
 
+/** After a finished lesson: the next one of its topic, else of any; none when all is done. */
+export function nextLesson(
+  done: Lesson,
+  age: Age | null,
+  levelsDone: (l: Lesson) => number,
+): Lesson | undefined {
+  const open = suggestions(age, levelsDone).filter((l) => l !== done);
+  return open.find((l) => l.topic === done.topic) ?? open[0];
+}
+
 /** What to play next, best first: unfinished lessons of this age, then younger, then older. */
 export function suggestions(age: Age | null, levelsDone: (l: Lesson) => number): Lesson[] {
   const order = age

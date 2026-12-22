@@ -55,6 +55,7 @@ Một phần trình chạy trò chơi trong `src/engine/` lấy từ `frontend/s
 
 - `src/content/fun.ts` và `src/engine/{Run,Cook,Fish,Rhythm,Stack,Dress}.tsx`: sáu trò trong Khu vui chơi. Thêm món ăn, bài nhạc hay thời tiết thì sửa ở `fun.ts`.
 - `src/GardenPage.tsx`, `src/content/garden.ts`: cây lớn một bậc mỗi ngày được tưới, bỏ ngày nào cũng không héo.
+- `src/engine/strokes.ts`: nét viết của từng chữ và số trong trò tô chữ, tô số, đo theo phông Nunito đậm 800. Đổi phông hoặc thêm chữ thì sửa ở đây.
 - `src/pace.ts`: tốc độ của trò chuyển động và màn nên chơi, theo tuổi và kết quả lần trước.
 
 ## Chơi cùng bố mẹ

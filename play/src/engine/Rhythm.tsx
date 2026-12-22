@@ -6,6 +6,7 @@ import type { RhythmConfig } from '../types';
 import { onTouch, StarCount, useFrames } from './action';
 import { Playground } from './Playground';
 import { MediaImage, type RunnerProps } from './shared';
+import { clampTries } from './utils';
 
 /** Seconds a note is in sight before its time. */
 const LEAD_S = 2.4;
@@ -14,12 +15,18 @@ const WINDOW_S = 0.32;
 /** Where the notes meet the drums, from the top. */
 const LINE = 0.74;
 const STARS = 5;
+/** With fewer stars the tune starts again, slower. */
+const ENOUGH = 2;
+const SLOWER = 0.8;
+/** After a tap without a note the drum is still for so long: hitting all the time gets nothing. */
+const REST_S = 0.35;
 const COLORS = ['#ff6b8b', '#ffb52e', '#4cc36a', '#3aa5ef'];
 
 /** rhythm: notes come down to the drums; a tap in time plays the tune. */
-export function Rhythm({ config, onSolved }: RunnerProps<RhythmConfig>) {
+export function Rhythm({ config, onSolved, onMiss }: RunnerProps<RhythmConfig>) {
   const { note, effect } = useSound();
-  const beat = config.beat / config.speed;
+  const [misses, setMisses] = useState(0);
+  const beat = config.beat / (config.speed * SLOWER ** Math.min(misses, 3));
   const notes = useMemo(() => {
     const pitches = [...new Set(config.tune.map(([hz]) => hz))].sort((a, b) => a - b);
     let at = LEAD_S;
@@ -34,21 +41,34 @@ export function Rhythm({ config, onSolved }: RunnerProps<RhythmConfig>) {
   const [hits, setHits] = useState<number[]>([]);
   const [flash, setFlash] = useState<Record<number, number>>({});
   const ended = useRef(false);
+  /** Until when each drum is still. */
+  const still = useRef<Record<number, number>>({});
   const got = Math.round((hits.length / notes.length) * STARS);
 
   useFrames((seconds) => {
     if (ended.current) return;
     setNow(now + seconds);
     if (now < notes[notes.length - 1].due + 1) return;
+    if (got < ENOUGH) {
+      still.current = {};
+      setMisses(misses + 1);
+      setHits([]);
+      setFlash({});
+      setNow(0);
+      onMiss();
+      return;
+    }
     ended.current = true;
-    onSolved({ answer: hits.length, tries: 1, hintUsed: false });
+    onSolved({ answer: hits.length, tries: clampTries(misses + 1), hintUsed: false });
   });
 
   const hit = (lane: number) => {
+    const resting = now < (still.current[lane] ?? 0);
     const best = notes
       .filter((n) => n.lane === lane && !hits.includes(n.key) && Math.abs(n.due - now) <= WINDOW_S)
       .sort((a, b) => Math.abs(a.due - now) - Math.abs(b.due - now))[0];
-    if (!best) {
+    if (!best || resting) {
+      still.current[lane] = now + REST_S;
       effect('tap');
       return;
     }

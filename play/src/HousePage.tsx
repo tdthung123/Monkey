@@ -17,10 +17,13 @@ import { useChildren } from './profiles';
 import { Title } from './Title';
 import { BubblesToy, PianoToy } from './Toys';
 
+/** Put into the room just now; `n` tells the same thing apart when it comes again. */
+type Fresh = { item: HouseItem; n: number };
+
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 /** A thing in the room; drag it anywhere. */
-function Movable({ item, x, y }: { item: HouseItem; x: number; y: number }) {
+function Movable({ item, x, y, fresh }: { item: HouseItem; x: number; y: number; fresh: boolean }) {
   // Where the finger is now; saved when it lifts.
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
   const at = drag ?? { x, y };
@@ -53,7 +56,13 @@ function Movable({ item, x, y }: { item: HouseItem; x: number; y: number }) {
       // What stands lower in the room is nearer.
       style={{ left: `${at.x}%`, top: `${at.y}%`, zIndex: drag ? 200 : Math.round(at.y) }}
     >
-      <Picture id={item.icon} className="pointer-events-none size-full" />
+      <Picture
+        id={item.icon}
+        className={cn(
+          'pointer-events-none size-full',
+          fresh && 'animate-[celebrate_600ms_ease-out_500ms_2]',
+        )}
+      />
     </span>
   );
 }
@@ -144,10 +153,17 @@ function Awning() {
   );
 }
 
-function Room() {
+/** `fresh`: what was just put there. */
+function Room({ fresh }: { fresh: Fresh | null }) {
   const { room, bananas } = useProgress();
   const { say, note } = useSound();
   const [hops, setHops] = useState(0);
+  const top = useRef<HTMLDivElement>(null);
+  // The shop is far below: go and see the new thing.
+  useEffect(() => {
+    if (fresh) top.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [fresh]);
+  const worn = fresh && isWorn(fresh.item);
   const hop = () => {
     setHops((n) => n + 1);
     note(523);
@@ -160,6 +176,7 @@ function Room() {
   return (
     <div className="mx-auto w-full max-w-2xl">
       <div
+        ref={top}
         role="group"
         aria-label="Phòng của Mina"
         className="relative aspect-square w-full overflow-hidden rounded-child border-6 border-white shadow-xl shadow-black/15 sm:aspect-4/3"
@@ -172,14 +189,22 @@ function Room() {
           aria-label="Mina"
           className="absolute left-1/2 top-[56%] z-[62] w-[30%] -translate-x-1/2 -translate-y-1/2 sm:w-[25%]"
         >
-          <span key={hops} className={cn('block', hops > 0 && 'animate-[hop_500ms_ease-out]')}>
+          <span
+            key={`${hops}/${worn ? fresh.n : 0}`}
+            className={cn(
+              'block',
+              worn
+                ? 'animate-[hop_500ms_ease-out_500ms_2]'
+                : hops > 0 && 'animate-[hop_500ms_ease-out]',
+            )}
+          >
             <Mina className="w-full drop-shadow-md" />
           </span>
         </button>
         {[...HOUSE_ITEMS, ...SOUVENIRS]
           .filter((i) => room[i.icon])
           .map((i) => (
-            <Movable key={i.icon} item={i} {...room[i.icon]} />
+            <Movable key={i.icon} item={i} {...room[i.icon]} fresh={fresh?.item.icon === i.icon} />
           ))}
       </div>
       <button
@@ -196,7 +221,7 @@ function Room() {
 }
 
 /** What Mina brought home from the journey. The rest are still shadows. */
-function Souvenirs() {
+function Souvenirs({ onShow }: { onShow: (item: HouseItem) => void }) {
   const { owned, room, hat } = useProgress();
   const { effect } = useSound();
   return (
@@ -211,6 +236,7 @@ function Souvenirs() {
               type="button"
               onClick={() => {
                 toggleItem(item);
+                if (!inUse) onShow(item);
                 effect('tap');
               }}
               aria-pressed={inUse}
@@ -240,15 +266,19 @@ function Souvenirs() {
   );
 }
 
-function Shop() {
+function Shop({ onShow }: { onShow: (item: HouseItem) => void }) {
   const { bananas, owned, room, hat, face } = useProgress();
   const { effect } = useSound();
-  const tap = (item: HouseItem) => {
+  const tap = (item: HouseItem, inUse: boolean) => {
     if (owned.includes(item.icon)) {
       toggleItem(item);
       effect('tap');
+      if (!inUse) onShow(item);
+    } else if (buy(item)) {
+      effect('cheer');
+      onShow(item);
     } else {
-      effect(buy(item) ? 'cheer' : 'retry');
+      effect('retry');
     }
   };
   return (
@@ -272,7 +302,7 @@ function Shop() {
             <button
               key={item.icon}
               type="button"
-              onClick={() => tap(item)}
+              onClick={() => tap(item, inUse)}
               aria-pressed={mine ? inUse : undefined}
               aria-label={mine ? item.name : `${item.name}, giá ${item.price} quả chuối`}
               className={cn(
@@ -311,6 +341,8 @@ export function HousePage({ toy }: { toy?: string }) {
   const { say } = useSound();
   const rounds = roundsPlayed(useProgress());
   const greeted = useRef(false);
+  const [fresh, setFresh] = useState<Fresh | null>(null);
+  const show = (item: HouseItem) => setFresh((old) => ({ item, n: (old?.n ?? 0) + 1 }));
   useEffect(() => {
     if (toy || greeted.current) return;
     greeted.current = true;
@@ -328,7 +360,7 @@ export function HousePage({ toy }: { toy?: string }) {
   return (
     <>
       <Title back={paths.home}>Nhà của Mina</Title>
-      <Room />
+      <Room fresh={fresh} />
       <section className="mt-6">
         <h2 className={cn(sign, 'mb-3 w-fit text-2xl')}>Đồ chơi</h2>
         <div className="grid grid-cols-3 gap-3">
@@ -356,8 +388,8 @@ export function HousePage({ toy }: { toy?: string }) {
           })}
         </div>
       </section>
-      <Souvenirs />
-      <Shop />
+      <Souvenirs onShow={show} />
+      <Shop onShow={show} />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import { useState } from 'react';
 
+import { TOO_FEW, TOO_MANY } from '../content/lessons';
 import { t } from '../strings';
 import type { FeedConfig } from '../types';
 import { MediaImage, Tile, type RunnerProps } from './shared';
@@ -26,7 +27,7 @@ export function Feed({ config, onSolved, onMiss, onHit }: RunnerProps<FeedConfig
       onSolved({ answer: given.length, tries: clampTries(misses + 1), hintUsed: hint });
     } else {
       setMisses((n) => n + 1);
-      onMiss();
+      onMiss(given.length > config.count ? TOO_MANY : TOO_FEW);
     }
   };
   const food = (i: number) => (

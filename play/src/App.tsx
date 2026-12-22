@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 
 import { AboutLink, AboutPage } from './AboutPage';
 import { AdultPage } from './AdultPage';
-import { suggestions } from './content/ages';
+import { nextLesson, suggestions } from './content/ages';
 import { DUO_GAMES } from './content/duo';
 import { InstallCard } from './InstallHelp';
 import { playMusic } from './music';
@@ -48,6 +48,7 @@ import {
   levelKey,
   localDay,
   questState,
+  roundsPlayed,
   useProgress,
   type Progress,
 } from './store';
@@ -253,7 +254,7 @@ function HomePage() {
             )}
           >
             <Play className="size-6 shrink-0 fill-white sm:size-8" aria-hidden />
-            Chơi tiếp nào!
+            {roundsPlayed(progress) > 0 ? 'Chơi tiếp nào!' : 'Bắt đầu nào!'}
           </span>
         </a>
       </div>
@@ -508,6 +509,10 @@ function LevelsPage({ lesson }: { lesson: Lesson }) {
   );
 }
 
+/** Two of these fit side by side on a phone. */
+const smallButton =
+  'max-sm:flex-1 max-sm:gap-2! max-sm:whitespace-nowrap max-sm:px-3! max-sm:text-xl!';
+
 function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
   const { say, stop, effect } = useSound();
   const { age } = currentChild(useChildren());
@@ -536,6 +541,7 @@ function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
   if (reward) {
     // Hard this time: once more is the better idea than the next level.
     const hard = wasHard(progress.done[levelKey(lesson.id, level)]);
+    const next = nextLesson(lesson, age, (l) => levelsDone(l, progress));
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-5 rounded-child border-4 border-white bg-white/95 p-6 text-center shadow-xl">
         <Confetti />
@@ -569,8 +575,12 @@ function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
             Mở quà
           </a>
         )}
-        <div className="flex flex-wrap justify-center gap-4">
-          <button type="button" onClick={again} className={hard ? goButton : sunButton}>
+        <div className="flex flex-wrap justify-center gap-3 self-stretch sm:gap-4">
+          <button
+            type="button"
+            onClick={again}
+            className={cn(hard ? goButton : sunButton, smallButton)}
+          >
             <RotateCcw className="size-8" aria-hidden />
             Chơi lại
           </button>
@@ -585,10 +595,23 @@ function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
               Đi tiếp
             </a>
           ) : (
-            <a href={paths.home} className={goButton}>
-              <Home className="size-8" aria-hidden />
-              Về nhà
-            </a>
+            <>
+              <a href={paths.home} className={cn(next ? sunButton : goButton, smallButton)}>
+                <Home className="size-8" aria-hidden />
+                Về nhà
+              </a>
+              {next && (
+                <a
+                  href={paths.play(next.id, levelFor(next, progress))}
+                  className={cn(hard ? sunButton : goButton, 'w-full whitespace-nowrap px-4!')}
+                >
+                  <Play className="size-8 shrink-0 fill-white" aria-hidden />
+                  Bài tiếp theo
+                  <Picture id={next.icon} className="size-12 shrink-0 rounded-xl bg-white p-1" />
+                  <span className="sr-only">: {next.title}</span>
+                </a>
+              )}
+            </>
           )}
         </div>
       </div>

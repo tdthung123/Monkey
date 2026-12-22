@@ -70,7 +70,7 @@ export function Jigsaw({ config, onSolved, onMiss, onHit }: RunnerProps<JigsawCo
     <DragArea onDrop={(piece, slot) => drop(Number(piece.slice(2)), Number(slot.slice(2)))}>
       <div className="flex w-full max-w-4xl flex-col items-center gap-6 sm:flex-row sm:items-start">
         <div
-          className="grid w-full max-w-[min(28rem,44dvh)] gap-1 landscape:max-w-[min(28rem,70dvh)] rounded-child bg-white p-2 shadow-lg shadow-black/10"
+          className="grid w-full max-w-[clamp(11rem,100dvh-25rem,28rem)] gap-1 landscape:max-w-[min(28rem,70dvh)] short:landscape:max-w-[66dvh] rounded-child bg-white p-2 shadow-lg shadow-black/10"
           style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
           aria-label={t('runner.board')}
         >
@@ -99,7 +99,15 @@ export function Jigsaw({ config, onSolved, onMiss, onHit }: RunnerProps<JigsawCo
           ))}
         </div>
         <ul
-          className="grid w-full max-w-md grid-cols-3 gap-3 sm:grid-cols-2"
+          // Few enough rows to see every piece below or beside the board.
+          className={cn(
+            'grid w-full max-w-md gap-2 sm:gap-3',
+            total <= 4
+              ? 'grid-cols-4 sm:grid-cols-2 short:grid-cols-4'
+              : total <= 6
+                ? 'grid-cols-6 sm:grid-cols-3 short:grid-cols-6'
+                : 'grid-cols-5 sm:grid-cols-3 short:grid-cols-5',
+          )}
           aria-label={t('runner.pieces')}
         >
           {pieces

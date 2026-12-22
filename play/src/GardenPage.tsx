@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { cn } from './cn';
 import {
@@ -63,7 +63,12 @@ export function GardenPage() {
   const [planting, setPlanting] = useState<number | null>(null);
   const [joy, setJoy] = useState(0);
   const today = localDay();
+  const seeds = useRef<HTMLElement>(null);
 
+  // On a low screen the seeds are below the edge: bring them into sight.
+  useEffect(() => {
+    if (planting !== null) seeds.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [planting]);
   useEffect(() => {
     say(GARDEN_HELLO);
   }, [say]);
@@ -141,7 +146,7 @@ export function GardenPage() {
           ))}
         </div>
         {planting !== null ? (
-          <section className="mt-5 rounded-child bg-white/95 p-4 shadow-lg">
+          <section ref={seeds} className="mt-5 scroll-mb-4 rounded-child bg-white/95 p-4 shadow-lg">
             <h2 className="mb-3 text-center font-black text-2xl">{CHOOSE_SEED}</h2>
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
               {SEEDS.map(([seed, name]) => (

@@ -6,14 +6,23 @@ const server = await createServer({
   server: { middlewareMode: true, hmr: false },
   logLevel: 'error',
 });
-const { LESSONS, PRAISE, TRY_AGAIN, FINISHED, GIFT, HOUSE_HELLO, THANKS } =
+const { LESSONS, PRAISE, TRY_AGAIN, TOO_MANY, TOO_FEW, FINISHED, GIFT, HOUSE_HELLO, THANKS } =
   await server.ssrLoadModule('/src/content/lessons.ts');
 const journey = await server.ssrLoadModule('/src/content/journey.ts');
 const daily = await server.ssrLoadModule('/src/content/daily.ts');
 const duo = await server.ssrLoadModule('/src/content/duo.ts');
 const garden = await server.ssrLoadModule('/src/content/garden.ts');
 const seasons = await server.ssrLoadModule('/src/season.ts');
-const phrases = new Set([...PRAISE, TRY_AGAIN, FINISHED, GIFT, HOUSE_HELLO, THANKS]);
+const phrases = new Set([
+  ...PRAISE,
+  TRY_AGAIN,
+  TOO_MANY,
+  TOO_FEW,
+  FINISHED,
+  GIFT,
+  HOUSE_HELLO,
+  THANKS,
+]);
 journey.sentences().forEach((s) => phrases.add(s));
 duo.duoSentences().forEach((s) => phrases.add(s));
 garden.gardenSentences().forEach((s) => phrases.add(s));
