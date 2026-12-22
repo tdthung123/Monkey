@@ -5,7 +5,8 @@ import { AgeChoice, AnimalChoice, choiceCard } from './Choose';
 import { cn } from './cn';
 import { ASK_AGE, WHO } from './content/daily';
 import { Picture } from './Picture';
-import { changeChild, faceOf, MAX_CHILDREN, useChildren } from './profiles';
+import { changeChild, children, faceOf, MAX_CHILDREN, useChildren } from './profiles';
+import { copyRest } from './rest';
 import { paths } from './route';
 import { useSound } from './sound';
 import { playAs, playAsNew } from './store';
@@ -51,6 +52,7 @@ export function WhoPage() {
         <AgeChoice
           onChoose={(age) => {
             playAsNew(animal, age);
+            copyRest(current, children().current);
             effect('cheer');
             goHome();
           }}

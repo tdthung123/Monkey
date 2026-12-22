@@ -1,20 +1,22 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import { useState } from 'react';
 
 import { CertificateMaker } from './Certificate';
 import { cn } from './cn';
 import { ageName, AGES, isAge } from './content/ages';
 import { LESSONS, TOPICS } from './content/lessons';
-import { Gate } from './Gate';
 import { InstallHelp } from './InstallHelp';
-import { setMusic, useMusic } from './music';
+import { cancelReset, lockOf, removePin } from './pin';
+import { dateAndTime, ForgotPin, PinForm, Unlock } from './PinForms';
+import { musicOf, setMusic } from './music';
 import { Picture } from './Picture';
-import { changeChild, children, faceOf, useChildren, type Child } from './profiles';
-import { PLAY_CHOICES, REST_CHOICES, setRest, useRest } from './rest';
+import { changeChild, faceOf, useChildren, type Child } from './profiles';
+import { PLAY_CHOICES, REST_CHOICES, restOf, setRest } from './rest';
 import { paths } from './route';
 import {
   clearProgressOf,
   localDay,
+  playAs,
   progressOf,
   removeChild,
   roundsPlayed,
@@ -66,7 +68,7 @@ function Week({ progress }: { progress: Progress }) {
   );
 }
 
-function Learned({ progress }: { progress: Progress }) {
+function Learned({ child, progress }: { child: Child; progress: Progress }) {
   const records = Object.entries(progress.done).map(([key, record]) => {
     const [id, level] = key.split('#');
     return { lesson: lessonOf[id], level: Number(level), record };
@@ -139,6 +141,8 @@ function Learned({ progress }: { progress: Progress }) {
               <li key={nameOfLevel(row)}>
                 <a
                   href={paths.play(row.lesson.id, row.level)}
+                  // Whoever played last, this round is for the child of this report.
+                  onClick={() => playAs(child.id)}
                   className="inline-block py-1 text-brand underline"
                 >
                   {nameOfLevel(row)}
@@ -152,21 +156,25 @@ function Learned({ progress }: { progress: Progress }) {
   );
 }
 
-function RestSettings() {
-  const { play, rest } = useRest();
+function RestSettings({ child }: { child: Child }) {
+  const [{ play, rest }, setShown] = useState(() => restOf(child.id));
+  const change = (nextPlay: number, nextRest: number) => {
+    setRest(child.id, nextPlay, nextRest);
+    setShown({ ...restOf(child.id), play: nextPlay, rest: nextRest });
+  };
   return (
     <section className={box}>
       <h2 className="text-xl font-bold">Giờ nghỉ</h2>
       <p className="mt-1">
         Đến giờ, Mina đi ngủ và mời bé đứng dậy chơi việc khác. Nếu bé đang chơi dở một màn, trang
-        chờ thêm nhiều nhất 3 phút. Người lớn có thể mở khóa sớm.
+        chờ thêm nhiều nhất 3 phút. Người lớn có thể mở khóa sớm. Giờ chơi tính riêng cho từng bé.
       </p>
       <div className="mt-3 flex flex-wrap gap-4">
         <label className="flex items-center gap-2">
           Chơi
           <select
             value={play}
-            onChange={(e) => setRest(Number(e.target.value), rest)}
+            onChange={(e) => change(Number(e.target.value), rest)}
             className={field}
           >
             {PLAY_CHOICES.map((m) => (
@@ -181,7 +189,7 @@ function RestSettings() {
             rồi nghỉ
             <select
               value={rest}
-              onChange={(e) => setRest(play, Number(e.target.value))}
+              onChange={(e) => change(play, Number(e.target.value))}
               className={field}
             >
               {REST_CHOICES.map((m) => (
@@ -197,8 +205,8 @@ function RestSettings() {
   );
 }
 
-function MusicSetting() {
-  const on = useMusic();
+function MusicSetting({ child }: { child: Child }) {
+  const [on, setOn] = useState(() => musicOf(child.id));
   return (
     <section className={box}>
       <h2 className="text-xl font-bold">Âm thanh</h2>
@@ -206,7 +214,10 @@ function MusicSetting() {
         <input
           type="checkbox"
           checked={on}
-          onChange={(e) => setMusic(e.target.checked)}
+          onChange={(e) => {
+            setMusic(child.id, e.target.checked);
+            setOn(e.target.checked);
+          }}
           className="size-6 accent-brand"
         />
         Nhạc nền ở các trang chọn bài
@@ -214,6 +225,37 @@ function MusicSetting() {
       <p className="text-sm text-ink-soft">
         Trong lúc bé làm bài không có nhạc. Nút loa ở đầu trang tắt mọi tiếng.
       </p>
+    </section>
+  );
+}
+
+function PinSetting({ child, onChange }: { child: Child; onChange: () => void }) {
+  const [locked, setLocked] = useState(() => lockOf(child.id) !== null);
+  return (
+    <section className={box}>
+      <h2 className="text-xl font-bold">Mã của phụ huynh</h2>
+      <p className="mt-1">
+        {locked
+          ? 'Phần này của bé đang có mã riêng.'
+          : 'Chưa có mã: người lớn nào trả lời được phép nhân đều mở được phần này.'}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-3">
+        <button type="button" onClick={onChange} className={plainButton}>
+          {locked ? 'Đổi mã' : 'Đặt mã'}
+        </button>
+        {locked && (
+          <button
+            type="button"
+            onClick={() => {
+              removePin(child.id);
+              setLocked(false);
+            }}
+            className={plainButton}
+          >
+            Bỏ mã
+          </button>
+        )}
+      </div>
     </section>
   );
 }
@@ -276,40 +318,26 @@ function ChildSettings({ child, onRemoved }: { child: Child; onRemoved: () => vo
   );
 }
 
-function Report() {
-  const { list, current } = useChildren();
+/** Everything about one child, for the grown-up who looks after it. */
+function Report({
+  child,
+  onPin,
+  onRemoved,
+}: {
+  child: Child;
+  onPin: () => void;
+  onRemoved: () => void;
+}) {
   // Draws again when the progress of the current child changes.
   useProgress();
-  const [chosen, setChosen] = useState(current);
-  const child = list.find((c) => c.id === chosen) ?? list[0];
   const progress = progressOf(child.id);
   return (
     <div className="flex flex-col gap-6">
       <section className={box}>
-        {list.length > 1 && (
-          <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Chọn bé">
-            {list.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setChosen(c.id)}
-                aria-pressed={c === child}
-                className={cn(
-                  'flex min-h-12 items-center gap-2 rounded-full border-2 px-4 font-bold',
-                  c === child ? 'border-brand bg-brand-50' : 'border-line',
-                )}
-              >
-                <Picture id={faceOf(c)} className="size-8" />
-                {nameOf(c, list)}
-              </button>
-            ))}
-          </div>
-        )}
         <h2 className="text-xl font-bold">Bé học được gì</h2>
         <label className="mt-2 flex flex-wrap items-center gap-2">
           Tên của bé
           <input
-            key={child.id}
             defaultValue={child.name}
             maxLength={30}
             autoComplete="off"
@@ -336,12 +364,13 @@ function Report() {
             ))}
           </select>
         </label>
-        <Learned progress={progress} />
+        <Learned child={child} progress={progress} />
       </section>
-      <RestSettings />
-      <MusicSetting />
-      <CertificateMaker key={child.id} child={child} progress={progress} />
-      <ChildSettings child={child} onRemoved={() => setChosen(children().current)} />
+      <RestSettings child={child} />
+      <MusicSetting child={child} />
+      <PinSetting child={child} onChange={onPin} />
+      <CertificateMaker child={child} progress={progress} />
+      <ChildSettings child={child} onRemoved={onRemoved} />
 
       <section className={box}>
         <h2 className="text-xl font-bold">Đưa ra màn hình chính</h2>
@@ -363,24 +392,118 @@ function Report() {
   );
 }
 
+/** Which child it is about. Shows nothing about how they do. */
+function ChildList({ onChoose }: { onChoose: (id: string) => void }) {
+  const { list } = useChildren();
+  return (
+    <section>
+      <h2 className="text-xl font-bold">Phụ huynh của bé nào?</h2>
+      <p className="mt-1">Mỗi bé có kết quả, cài đặt và mã riêng.</p>
+      <ul className="mt-4 flex flex-col gap-3">
+        {list.map((c) => {
+          const locked = lockOf(c.id) !== null;
+          return (
+            <li key={c.id}>
+              <button
+                type="button"
+                data-parent-of={c.id}
+                onClick={() => onChoose(c.id)}
+                className={cn(box, 'flex w-full items-center gap-4 text-left')}
+              >
+                <Picture id={faceOf(c)} className="size-14 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <strong className="block truncate text-lg">{nameOf(c, list)}</strong>
+                  <span className="block truncate text-ink-soft">
+                    {c.parent || (locked ? 'Đã có mã riêng' : 'Chưa đặt mã')}
+                  </span>
+                </span>
+                {locked && <Lock className="size-5 shrink-0 text-ink-soft" aria-label="Có mã" />}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <a href={paths.who} className="mt-3 inline-block py-3 text-brand underline">
+        Thêm một bé
+      </a>
+    </section>
+  );
+}
+
+type Step = 'ask' | 'forgot' | 'new-pin' | 'open';
+
+/** The part of one child: closed until its grown-up opens it, and again after leaving. */
+function ParentOf({ child, onRemoved }: { child: Child; onRemoved: () => void }) {
+  const [step, setStep] = useState<Step>('ask');
+  /** When somebody else asked for a new code. */
+  const [asked, setAsked] = useState(0);
+  const open = () => {
+    setAsked(cancelReset(child.id));
+    // The first time: this is the moment to choose a code.
+    setStep(lockOf(child.id) ? 'open' : 'new-pin');
+  };
+  if (step === 'ask')
+    return <Unlock child={child} onOpen={open} onForgot={() => setStep('forgot')} />;
+  if (step === 'forgot')
+    return (
+      <ForgotPin child={child} onReset={() => setStep('new-pin')} onBack={() => setStep('ask')} />
+    );
+  if (step === 'new-pin')
+    return (
+      <PinForm
+        child={child}
+        onSaved={() => setStep('open')}
+        onSkip={() => setStep('open')}
+        skip={lockOf(child.id) ? 'Giữ mã cũ' : 'Để sau'}
+      />
+    );
+  return (
+    <>
+      {asked > 0 && (
+        <p role="status" className="mb-4 rounded-adult bg-sun-50 p-4">
+          Lúc {dateAndTime(asked)} có người xin đặt lại mã của bé này. Yêu cầu đó đã được hủy vì mã
+          cũ vẫn dùng được.
+        </p>
+      )}
+      <Report child={child} onPin={() => setStep('new-pin')} onRemoved={onRemoved} />
+    </>
+  );
+}
+
 export function AdultPage() {
-  const [open, setOpen] = useState(false);
+  const { list } = useChildren();
+  const [chosen, setChosen] = useState<string | null>(null);
+  const child = list.length > 1 ? list.find((c) => c.id === chosen) : list[0];
+  const back = 'flex size-12 items-center justify-center rounded-full bg-white shadow-sm';
   return (
     <div className="mx-auto max-w-2xl font-sans">
       <div className="mb-5 flex items-center gap-3">
-        <a
-          href={paths.home}
-          aria-label="Quay lại"
-          className="flex size-12 items-center justify-center rounded-full bg-white shadow-sm"
-        >
-          <ArrowLeft className="size-6" aria-hidden />
-        </a>
-        <h1 className="text-2xl font-bold">Góc người lớn</h1>
-        <a href={paths.about} className="ml-auto py-3 text-brand underline">
+        {child && list.length > 1 ? (
+          <button
+            type="button"
+            onClick={() => setChosen(null)}
+            aria-label="Chọn bé khác"
+            className={back}
+          >
+            <ArrowLeft className="size-6" aria-hidden />
+          </button>
+        ) : (
+          <a href={paths.home} aria-label="Quay lại" className={back}>
+            <ArrowLeft className="size-6" aria-hidden />
+          </a>
+        )}
+        <h1 className="min-w-0 truncate text-2xl font-bold">
+          {child && list.length > 1 ? nameOf(child, list) : 'Góc người lớn'}
+        </h1>
+        <a href={paths.about} className="ml-auto shrink-0 py-3 text-brand underline">
           Giới thiệu
         </a>
       </div>
-      {open ? <Report /> : <Gate onOpen={() => setOpen(true)} />}
+      {child ? (
+        <ParentOf key={child.id} child={child} onRemoved={() => setChosen(null)} />
+      ) : (
+        <ChildList onChoose={setChosen} />
+      )}
     </div>
   );
 }

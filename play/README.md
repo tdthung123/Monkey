@@ -41,7 +41,8 @@ Một phần trình chạy trò chơi trong `src/engine/` lấy từ `frontend/s
 - `src/profiles.ts`: danh sách bé trên máy. Bé đầu tiên dùng khóa cũ `be-vui-hoc.v1`, nên tiến độ có từ trước vẫn còn.
 - `src/content/daily.ts`: nhiệm vụ và điều bất ngờ mỗi ngày. Câu nào đọc lên cũng phải có trong `dailySentences()`.
 - `src/season.ts`: ngày lễ và đồ của Mina. Ngày Tết và Trung thu theo âm lịch được ghi sẵn đến đầu năm 2036.
-- `src/rest.ts`: đếm giờ chơi và giờ nghỉ, chung cho cả máy.
+- `src/rest.ts`: đếm giờ chơi và giờ nghỉ, riêng cho từng bé. Cài đặt chung cho cả máy của bản cũ vẫn có hiệu lực cho đến khi đổi riêng.
+- `src/pin.ts`, `src/PinForms.tsx`: mã 4 số của phụ huynh từng bé. Quên mã thì xin đặt lại và chờ một ngày. Mã chỉ để trẻ không tự vào, không phải khóa bảo mật.
 
 ## Lần đầu vào, chia sẻ, âm nhạc
 

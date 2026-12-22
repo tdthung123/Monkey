@@ -718,7 +718,7 @@ export function App() {
           </Problem>
         </main>
       </div>
-      {resting && <RestScreen />}
+      {resting && <RestScreen key={child} />}
     </>
   );
 }

@@ -73,7 +73,7 @@ describe('several children on one device', () => {
   it('children chosen before there were ages keep their name and animal', () => {
     const raw = '{"current":"x","list":[{"id":"x","animal":"cat-face","name":"An"}]}';
     expect(profiles.parseChildren(raw).list).toEqual([
-      { id: 'x', animal: 'cat-face', name: 'An', age: null },
+      { id: 'x', animal: 'cat-face', name: 'An', parent: '', age: null },
     ]);
   });
 
