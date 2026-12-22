@@ -14,6 +14,9 @@ export const paths = {
   toy: (id: string) => `#/house/${id}`,
   gift: '#/gift',
   adult: '#/adult',
+  /** Straight to where a saved file can be opened. */
+  restore: '#/adult/restore',
+  lessons: '#/lessons',
   about: '#/about',
   garden: '#/garden',
   who: '#/who',

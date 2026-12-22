@@ -42,7 +42,7 @@ export interface Children {
 export const progressKey = (id: string) => (id === FIRST ? 'be-vui-hoc.v1' : `be-vui-hoc.p.${id}`);
 
 /** What a grown-up sets for one child, each saved on its own. */
-export const SETTINGS = ['rest', 'music', 'lock'] as const;
+export const SETTINGS = ['rest', 'music', 'lock', 'backup'] as const;
 export const settingKey = (what: (typeof SETTINGS)[number], id: string) =>
   `be-vui-hoc.${what}.${id}`;
 
@@ -115,6 +115,12 @@ export const selectChild = (id: string) => save({ ...state, current: id });
 export function addChild(animal: string, age: Age | null = null): string {
   const id = Date.now().toString(36);
   save({ current: id, list: [...state.list, { id, animal, name: '', parent: '', age }] });
+  return id;
+}
+/** Another child, while the current one goes on playing. */
+export function addAside(child: Omit<Child, 'id'>): string {
+  const id = Date.now().toString(36);
+  save({ ...state, list: [...state.list, { ...child, id }] });
   return id;
 }
 export const changeChild = (id: string, change: Partial<Omit<Child, 'id'>>) =>

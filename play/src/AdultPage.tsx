@@ -1,10 +1,13 @@
 import { ArrowLeft, Lock } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
+import { lastBackup } from './backup';
+import { BackupSection, RestoreFile } from './BackupSection';
 import { CertificateMaker } from './Certificate';
 import { cn } from './cn';
 import { ageName, AGES, isAge } from './content/ages';
 import { LESSONS, TOPICS } from './content/lessons';
+import { Gate } from './Gate';
 import { InstallHelp } from './InstallHelp';
 import { cancelReset, lockOf, removePin } from './pin';
 import { dateAndTime, ForgotPin, PinForm, Unlock } from './PinForms';
@@ -267,8 +270,8 @@ function ChildSettings({ child, onRemoved }: { child: Child; onRemoved: () => vo
     <section className={box}>
       <h2 className="text-xl font-bold">Dữ liệu của bé</h2>
       <p className="mt-1">
-        Tên, tiến độ và tranh vẽ chỉ nằm trên máy này, không gửi đi đâu. Đổi máy hoặc xóa dữ liệu
-        trình duyệt thì bé bắt đầu lại từ đầu.
+        Tên, tiến độ và tranh vẽ chỉ nằm trên máy này, không gửi đi đâu. Trước khi xóa, mời sao lưu
+        nếu sau này còn cần.
       </p>
       <div className="mt-3 flex flex-wrap gap-3">
         {confirming ? (
@@ -318,21 +321,43 @@ function ChildSettings({ child, onRemoved }: { child: Child; onRemoved: () => vo
   );
 }
 
+/** Longer ago than this, a new backup is suggested. */
+const REMIND_MS = 30 * 24 * 60 * 60 * 1000;
+
 /** Everything about one child, for the grown-up who looks after it. */
 function Report({
   child,
+  toBackup,
   onPin,
+  onRestored,
   onRemoved,
 }: {
   child: Child;
+  toBackup: boolean;
   onPin: () => void;
+  onRestored: (message: string) => void;
   onRemoved: () => void;
 }) {
   // Draws again when the progress of the current child changes.
   useProgress();
   const progress = progressOf(child.id);
+  /** Fields that keep what they show are drawn anew after a file was opened. */
+  const [version, setVersion] = useState(0);
+  const old = Date.now() - lastBackup(child.id) > REMIND_MS;
+  const showBackup = () => document.getElementById('backup')?.scrollIntoView();
+  useEffect(() => {
+    if (toBackup) showBackup();
+  }, [toBackup]);
   return (
-    <div className="flex flex-col gap-6">
+    <div key={version} className="flex flex-col gap-6">
+      {old && roundsPlayed(progress) >= 10 && (
+        <p className="flex flex-wrap items-center justify-between gap-x-4 rounded-adult bg-sun-50 px-4 py-2">
+          Đã lâu chưa sao lưu kết quả của bé.
+          <button type="button" onClick={showBackup} className="min-h-11 text-brand underline">
+            Sao lưu ngay
+          </button>
+        </p>
+      )}
       <section className={box}>
         <h2 className="text-xl font-bold">Bé học được gì</h2>
         <label className="mt-2 flex flex-wrap items-center gap-2">
@@ -369,6 +394,13 @@ function Report({
       <RestSettings child={child} />
       <MusicSetting child={child} />
       <PinSetting child={child} onChange={onPin} />
+      <BackupSection
+        child={child}
+        onDone={(message) => {
+          setVersion(version + 1);
+          onRestored(message);
+        }}
+      />
       <CertificateMaker child={child} progress={progress} />
       <ChildSettings child={child} onRemoved={onRemoved} />
 
@@ -393,8 +425,15 @@ function Report({
 }
 
 /** Which child it is about. Shows nothing about how they do. */
-function ChildList({ onChoose }: { onChoose: (id: string) => void }) {
+function ChildList({
+  onChoose,
+  onRestored,
+}: {
+  onChoose: (id: string) => void;
+  onRestored: (message: string) => void;
+}) {
   const { list } = useChildren();
+  const [restoring, setRestoring] = useState<'ask' | 'open' | null>(null);
   return (
     <section>
       <h2 className="text-xl font-bold">Phụ huynh của bé nào?</h2>
@@ -426,6 +465,21 @@ function ChildList({ onChoose }: { onChoose: (id: string) => void }) {
       <a href={paths.who} className="mt-3 inline-block py-3 text-brand underline">
         Thêm một bé
       </a>
+      <div className="mt-2">
+        {restoring === 'open' ? (
+          <RestoreFile onDone={onRestored} />
+        ) : restoring === 'ask' ? (
+          <Gate onOpen={() => setRestoring('open')} />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setRestoring('ask')}
+            className="min-h-11 text-brand underline"
+          >
+            Thêm bé từ tệp sao lưu
+          </button>
+        )}
+      </div>
     </section>
   );
 }
@@ -433,14 +487,24 @@ function ChildList({ onChoose }: { onChoose: (id: string) => void }) {
 type Step = 'ask' | 'forgot' | 'new-pin' | 'open';
 
 /** The part of one child: closed until its grown-up opens it, and again after leaving. */
-function ParentOf({ child, onRemoved }: { child: Child; onRemoved: () => void }) {
+function ParentOf({
+  child,
+  toBackup,
+  onRestored,
+  onRemoved,
+}: {
+  child: Child;
+  toBackup: boolean;
+  onRestored: (message: string) => void;
+  onRemoved: () => void;
+}) {
   const [step, setStep] = useState<Step>('ask');
   /** When somebody else asked for a new code. */
   const [asked, setAsked] = useState(0);
   const open = () => {
     setAsked(cancelReset(child.id));
     // The first time: this is the moment to choose a code.
-    setStep(lockOf(child.id) ? 'open' : 'new-pin');
+    setStep(lockOf(child.id) || toBackup ? 'open' : 'new-pin');
   };
   if (step === 'ask')
     return <Unlock child={child} onOpen={open} onForgot={() => setStep('forgot')} />;
@@ -465,14 +529,26 @@ function ParentOf({ child, onRemoved }: { child: Child; onRemoved: () => void })
           cũ vẫn dùng được.
         </p>
       )}
-      <Report child={child} onPin={() => setStep('new-pin')} onRemoved={onRemoved} />
+      <Report
+        child={child}
+        toBackup={toBackup}
+        onPin={() => setStep('new-pin')}
+        onRestored={onRestored}
+        onRemoved={onRemoved}
+      />
     </>
   );
 }
 
-export function AdultPage() {
+export function AdultPage({ toBackup = false }: { toBackup?: boolean }) {
   const { list } = useChildren();
   const [chosen, setChosen] = useState<string | null>(null);
+  /** What came of opening a saved file. */
+  const [notice, setNotice] = useState('');
+  const showNotice = (message: string) => {
+    setNotice(message);
+    window.scrollTo(0, 0);
+  };
   const child = list.length > 1 ? list.find((c) => c.id === chosen) : list[0];
   const back = 'flex size-12 items-center justify-center rounded-full bg-white shadow-sm';
   return (
@@ -499,10 +575,19 @@ export function AdultPage() {
           Giới thiệu
         </a>
       </div>
+      <p role="status" className="mb-4 rounded-adult bg-success-50 p-4 font-bold empty:hidden">
+        {notice}
+      </p>
       {child ? (
-        <ParentOf key={child.id} child={child} onRemoved={() => setChosen(null)} />
+        <ParentOf
+          key={child.id}
+          child={child}
+          toBackup={toBackup}
+          onRestored={showNotice}
+          onRemoved={() => setChosen(null)}
+        />
       ) : (
-        <ChildList onChoose={setChosen} />
+        <ChildList onChoose={setChosen} onRestored={showNotice} />
       )}
     </div>
   );

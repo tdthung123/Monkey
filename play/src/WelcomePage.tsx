@@ -54,6 +54,12 @@ export function WelcomePage({ child }: { child: Child }) {
             >
               Bố mẹ xem giới thiệu
             </a>
+            <a
+              href={paths.restore}
+              className="rounded-full bg-white/90 px-4 py-2 text-base font-bold text-brand-dark underline short:py-1"
+            >
+              Lấy lại kết quả từ máy cũ
+            </a>
           </div>
         </div>
       ) : (

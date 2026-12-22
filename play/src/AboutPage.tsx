@@ -50,6 +50,10 @@ const QUESTIONS: Array<[string, ReactNode]> = [
     'Trong Góc người lớn, chọn bé rồi bấm “Quên mã?”. Một ngày sau, mở lại trên máy đó để đặt mã mới. Kết quả của bé vẫn còn.',
   ],
   [
+    'Đổi máy thì kết quả của bé có mất không?',
+    'Trong Góc người lớn có mục Sao lưu. Tạo tệp trên máy cũ, gửi sang máy mới, rồi chọn “Lấy lại từ tệp”. Nên sao lưu thỉnh thoảng, phòng khi trình duyệt bị xóa dữ liệu.',
+  ],
+  [
     'Ai soạn nội dung?',
     'Chủ đề dựa theo Chương trình giáo dục mầm non. Các câu hỏi chưa được giáo viên mầm non duyệt, và giọng đọc là giọng máy. Bố mẹ nên ngồi chơi cùng bé những lần đầu.',
   ],

@@ -48,6 +48,20 @@ export async function addDrawing(child: string, image: string): Promise<string> 
   changed();
   return id;
 }
+/** Several at once, all or none; returns their ids in the same order. */
+export async function addDrawings(child: string, images: string[]): Promise<string[]> {
+  if (!images.length) return [];
+  const now = Date.now();
+  const ids = images.map((_, i) => `${now + i}`);
+  await run('readwrite', (s) =>
+    images.map((image, i) => s.add({ id: ids[i], child, image })).at(-1)!,
+  );
+  changed();
+  return ids;
+}
+/** Oldest first. */
+export const drawingsOf = async (child: string) =>
+  (await all(child)).sort((a, b) => Number(a.id) - Number(b.id));
 export async function removeDrawing(id: string) {
   await run('readwrite', (s) => s.delete(id));
   changed();
