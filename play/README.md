@@ -2,7 +2,7 @@
 
 Bản rút gọn của AI Kids để chơi ngay trên GitHub Pages: không máy chủ, không đăng nhập. Tiến độ lưu trong `localStorage` của trình duyệt, không gửi đi đâu.
 
-Địa chỉ sau khi bật Pages: https://tdthung123.github.io/monkey/
+Địa chỉ sau khi bật Pages: https://tdthung123.github.io/Monkey/
 
 ## Bật GitHub Pages (một lần)
 
