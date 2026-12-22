@@ -1,0 +1,36 @@
+# Bé vui học
+
+Bản rút gọn của AI Kids để chơi ngay trên GitHub Pages: không máy chủ, không đăng nhập. Tiến độ lưu trong `localStorage` của trình duyệt, không gửi đi đâu.
+
+Địa chỉ sau khi bật Pages: https://tdthung123.github.io/monkey/
+
+## Bật GitHub Pages (một lần)
+
+1. Vào **Settings > Pages** của repo, mục **Source** chọn **GitHub Actions**.
+2. Gộp thay đổi vào `main`. Workflow `play-pages` tự kiểm tra và đăng trang.
+
+## Chạy trên máy
+
+```bash
+cd play
+npm ci
+npm run dev      # mở http://localhost:5173
+npm test         # kiểm tra mọi câu hỏi có đáp án, hình và tiếng
+npm run build    # ra thư mục dist/
+```
+
+## Sửa nội dung
+
+- Từ vựng, chữ cái, hình dán: `src/content/vocab.ts`
+- Bài học và trò chơi: `src/content/lessons.ts`
+
+Các câu hỏi được trộn ngẫu nhiên mỗi lần chơi. Sau khi thêm hình mới, chạy `npm run icons`. Sau khi thêm hoặc sửa câu nói, tạo lại tiếng theo hướng dẫn ở đầu `scripts/make-audio.py`; `npm test` sẽ báo câu nào còn thiếu tiếng.
+
+Các trình chạy trò chơi trong `src/engine/` lấy từ `frontend/src/features/learning/engine/` của bản đầy đủ (nhánh `sprint-10-legal`).
+
+## Nguồn
+
+- Chủ đề bài học theo Chương trình giáo dục mầm non (01/VBHN-BGDĐT). Câu hỏi chưa được giáo viên mầm non duyệt.
+- Hình: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) của Microsoft, giấy phép MIT.
+- Tiếng: giọng Piper `vi_VN-vais1000-medium`, huấn luyện từ VAIS-1000, giấy phép CC BY 4.0.
+- Phông chữ: Nunito và Be Vietnam Pro, giấy phép OFL.

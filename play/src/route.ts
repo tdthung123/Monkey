@@ -1,0 +1,21 @@
+import { useSyncExternalStore } from 'react';
+
+// Hash routes, because GitHub Pages only serves files: "#/play/farm/1".
+export const paths = {
+  home: '#/',
+  topic: (id: string) => `#/topic/${id}`,
+  levels: (id: string) => `#/levels/${id}`,
+  play: (id: string, level: number) => `#/play/${id}/${level}`,
+  stickers: '#/stickers',
+  adult: '#/adult',
+};
+
+const subscribe = (fn: () => void) => {
+  window.addEventListener('hashchange', fn);
+  return () => window.removeEventListener('hashchange', fn);
+};
+
+export function useRoute(): string[] {
+  const hash = useSyncExternalStore(subscribe, () => window.location.hash);
+  return hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+}
