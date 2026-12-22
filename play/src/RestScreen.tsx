@@ -2,18 +2,28 @@ import { useEffect, useState } from 'react';
 
 import { REST, RESTED } from './content/daily';
 import { Gate } from './Gate';
+import { Unlock } from './PinForms';
 import { Monkey } from './Monkey';
 import { Picture } from './Picture';
+import { currentChild, faceOf, useChildren } from './profiles';
 import { endRest, useRest } from './rest';
+import { paths } from './route';
 import { useSound } from './sound';
+import { playAs } from './store';
 import { goButton } from './styles';
+
+const quietButton = 'min-h-12 rounded-full border-2 border-white/60 px-5 font-bold';
 
 /** Mina sleeps for a while, over whatever was being played. */
 export function RestScreen() {
   const { say } = useSound();
   const { until, rest } = useRest();
   const [now, setNow] = useState(() => Date.now());
-  const [asking, setAsking] = useState(false);
+  const all = useChildren();
+  const others = all.list.filter((c) => c.id !== all.current);
+  /** What a grown-up is about to do: end the break, or hand over to another child. */
+  const [asking, setAsking] = useState<'end' | 'other' | null>(null);
+  const [handing, setHanding] = useState(false);
   // A clock that was set back must not make the break longer.
   const left = Math.max(0, Math.min(rest * 60, Math.ceil((until - now) / 1000)));
   const over = left === 0;
@@ -52,20 +62,48 @@ export function RestScreen() {
         </p>
       )}
       <div className="mb-auto mt-4">
-        {!over &&
-          (asking ? (
-            <div className="rounded-adult bg-white p-4 text-left font-sans text-ink">
-              <Gate onOpen={endRest} />
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setAsking(true)}
-              className="min-h-12 rounded-full border-2 border-white/60 px-5 font-bold"
-            >
+        {over ? null : handing ? (
+          <div
+            className="flex flex-wrap justify-center gap-3"
+            role="group"
+            aria-label="Bé chơi tiếp"
+          >
+            {others.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-label={c.name || 'Bé'}
+                onClick={() => {
+                  playAs(c.id);
+                  window.location.hash = paths.home;
+                }}
+                className="flex min-w-24 flex-col items-center rounded-child bg-white p-3 font-black text-ink"
+              >
+                <Picture id={faceOf(c)} className="size-16" />
+                {c.name}
+              </button>
+            ))}
+          </div>
+        ) : asking ? (
+          <div className="rounded-adult bg-white p-4 text-left font-sans text-ink">
+            {asking === 'end' ? (
+              <Unlock child={currentChild(all)} onOpen={endRest} />
+            ) : (
+              <Gate onOpen={() => setHanding(true)} />
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-wrap justify-center gap-3">
+            <button type="button" onClick={() => setAsking('end')} className={quietButton}>
               Người lớn mở khóa
             </button>
-          ))}
+            {others.length > 0 && (
+              <button type="button" onClick={() => setAsking('other')} className={quietButton}>
+                Đến lượt bé khác
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

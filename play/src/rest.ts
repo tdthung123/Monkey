@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from 'react';
 
+import { children, onChildren, settingKey } from './profiles';
 import { addSeconds } from './store';
 import { isBusy } from './update';
 
-// Counts the time spent playing, and tells when it is time for a break. One setting for the
-// device: tired eyes do not depend on who holds it next.
-const KEY = 'be-vui-hoc.rest';
+// Counts the time spent playing, and tells when it is time for a break. Every child has
+// its own time, set by its own grown-up.
+/** From when there was one setting for the device: holds for a child until its own is set. */
+const SHARED = 'be-vui-hoc.rest';
 const TICK_S = 10;
 /** Nobody touched the screen for this long: not playing any more. */
 const AWAY_MS = 2 * 60 * 1000;
@@ -52,23 +54,37 @@ export function tick(s: Rest, seconds: number, now: number, busy: boolean): Rest
     : { ...s, played, seen: now };
 }
 
-let state = (() => {
+export function restOf(id: string): Rest {
   try {
-    return parseRest(localStorage.getItem(KEY));
+    const own = localStorage.getItem(settingKey('rest', id));
+    if (own !== null) return parseRest(own);
+    const { play, rest } = parseRest(localStorage.getItem(SHARED));
+    return { ...DEFAULT, play, rest };
   } catch {
     return DEFAULT;
   }
-})();
+}
+
+let who = children().current;
+let state = restOf(who);
 const listeners = new Set<() => void>();
-function save(next: Rest) {
-  state = next;
+function save(next: Rest, id = who) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(next));
+    localStorage.setItem(settingKey('rest', id), JSON.stringify(next));
   } catch {
     // Lasts until the page is closed.
   }
+  if (id !== who) return;
+  state = next;
   listeners.forEach((fn) => fn());
 }
+// Another child plays now.
+onChildren(() => {
+  if (children().current === who) return;
+  who = children().current;
+  state = restOf(who);
+  listeners.forEach((fn) => fn());
+});
 
 export const restNow = () => state;
 export const useRest = () =>
@@ -79,8 +95,10 @@ export const useRest = () =>
     },
     () => state,
   );
-export const setRest = (play: number, rest: number) =>
-  save({ ...state, play, rest, played: 0, until: 0 });
+export const setRest = (id: string, play: number, rest: number) =>
+  save({ ...restOf(id), play, rest, played: 0, until: 0 }, id);
+/** A child that was just added is no way around the time limit of the one who added it. */
+export const copyRest = (from: string, to: string) => save({ ...restOf(from), until: 0 }, to);
 export const endRest = () => save({ ...state, played: 0, until: 0, seen: Date.now() });
 
 /** Starts counting; returns how to stop. */

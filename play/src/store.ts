@@ -8,7 +8,15 @@ import { GROWN, HARVEST_BANANAS, PLOTS } from './content/garden';
 import { LESSONS } from './content/lessons';
 import { STICKERS } from './content/vocab';
 import { removeDrawingsOf } from './drawings';
-import { addChild, children, dropChild, progressKey, selectChild } from './profiles';
+import {
+  addChild,
+  children,
+  dropChild,
+  progressKey,
+  selectChild,
+  settingKey,
+  SETTINGS,
+} from './profiles';
 import type { TopicId } from './types';
 
 // Everything stays on this device. Nothing is ever sent anywhere.
@@ -383,6 +391,7 @@ export function removeChild(id: string) {
   dropChild(id);
   try {
     localStorage.removeItem(progressKey(id));
+    for (const what of SETTINGS) localStorage.removeItem(settingKey(what, id));
   } catch {
     // Nothing was saved then.
   }

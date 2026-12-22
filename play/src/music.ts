@@ -1,10 +1,10 @@
-import { useSyncExternalStore } from 'react';
-
+import { children, onChildren, settingKey } from './profiles';
 import { isMuted, isSpeaking, runningAudio } from './sound';
 
 // A little music box, played note by note: nothing to download. The tune was made for this site,
 // on the five notes of Vietnamese folk songs. Quiet while Mina speaks, silent during a round.
-const KEY = 'be-vui-hoc.music';
+/** From when there was one setting for the device: holds for a child until its own is set. */
+const SHARED = 'be-vui-hoc.music';
 const BEAT_S = 0.42;
 const LOUD = 0.05;
 const AHEAD_S = 0.6;
@@ -19,30 +19,24 @@ const TUNE =
 const BASS = [0, 3, 1, 0, 2, 4, 3, 0];
 const BASS_EVERY = 8;
 
-let on = (() => {
+export function musicOf(id: string): boolean {
   try {
-    return localStorage.getItem(KEY) !== '0';
+    return (localStorage.getItem(settingKey('music', id)) ?? localStorage.getItem(SHARED)) !== '0';
   } catch {
     return true;
   }
-})();
-const listeners = new Set<() => void>();
-export const useMusic = () =>
-  useSyncExternalStore(
-    (fn) => {
-      listeners.add(fn);
-      return () => listeners.delete(fn);
-    },
-    () => on,
-  );
-export function setMusic(next: boolean) {
-  on = next;
+}
+let on = musicOf(children().current);
+onChildren(() => {
+  on = musicOf(children().current);
+});
+export function setMusic(id: string, next: boolean) {
   try {
-    localStorage.setItem(KEY, next ? '1' : '0');
+    localStorage.setItem(settingKey('music', id), next ? '1' : '0');
   } catch {
     // Lasts until the page is closed.
   }
-  listeners.forEach((fn) => fn());
+  if (id === children().current) on = next;
 }
 
 /** Only where the child looks around: no music under a question, a toy or a story. */

@@ -29,6 +29,8 @@ export interface Child {
   animal: string;
   /** Typed by a grown-up, for the certificate; may stay empty. */
   name: string;
+  /** The grown-up who looks after this child, e.g. "Mẹ Lan"; may stay empty. */
+  parent: string;
   /** To suggest what fits; `null` when nobody said. */
   age: Age | null;
 }
@@ -39,10 +41,15 @@ export interface Children {
 
 export const progressKey = (id: string) => (id === FIRST ? 'be-vui-hoc.v1' : `be-vui-hoc.p.${id}`);
 
+/** What a grown-up sets for one child, each saved on its own. */
+export const SETTINGS = ['rest', 'music', 'lock'] as const;
+export const settingKey = (what: (typeof SETTINGS)[number], id: string) =>
+  `be-vui-hoc.${what}.${id}`;
+
 export function parseChildren(raw: string | null): Children {
   const first: Children = {
     current: FIRST,
-    list: [{ id: FIRST, animal: '', name: '', age: null }],
+    list: [{ id: FIRST, animal: '', name: '', parent: '', age: null }],
   };
   try {
     const value = JSON.parse(raw ?? '') as Partial<Children> | null;
@@ -52,6 +59,7 @@ export function parseChildren(raw: string | null): Children {
         id: c.id,
         animal: String(c.animal ?? ''),
         name: String(c.name ?? ''),
+        parent: String(c.parent ?? ''),
         age: isAge(c.age) ? c.age : null,
       }));
     if (!list.length) return first;
@@ -95,21 +103,18 @@ if (typeof window !== 'undefined') {
 }
 
 export const children = () => state;
-export const useChildren = () =>
-  useSyncExternalStore(
-    (fn) => {
-      listeners.add(fn);
-      return () => listeners.delete(fn);
-    },
-    () => state,
-  );
+export const onChildren = (fn: () => void) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+export const useChildren = () => useSyncExternalStore(onChildren, () => state);
 export const currentChild = (c: Children) => c.list.find((x) => x.id === c.current)!;
 export const faceOf = (c: Child) => c.animal || 'child';
 
 export const selectChild = (id: string) => save({ ...state, current: id });
 export function addChild(animal: string, age: Age | null = null): string {
   const id = Date.now().toString(36);
-  save({ current: id, list: [...state.list, { id, animal, name: '', age }] });
+  save({ current: id, list: [...state.list, { id, animal, name: '', parent: '', age }] });
   return id;
 }
 export const changeChild = (id: string, change: Partial<Omit<Child, 'id'>>) =>

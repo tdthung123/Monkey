@@ -80,7 +80,7 @@ export function CertificateMaker({ child, progress }: { child: Child; progress: 
   ];
   const [typed, setTyped] = useState<string | null>(null);
   const [reason, setReason] = useState(reasons[0]);
-  const [from, setFrom] = useState('');
+  const [from, setFrom] = useState(child.parent);
   const name = typed ?? child.name;
   const sheet = { name, reason, from };
   return (

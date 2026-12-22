@@ -36,7 +36,7 @@ const QUESTIONS: Array<[string, ReactNode]> = [
   ],
   [
     'Nhà có nhiều bé thì sao?',
-    'Mỗi bé chọn một con vật và có kết quả riêng. Bấm hình tròn cạnh nút loa để đổi bé.',
+    'Mỗi bé chọn một con vật và có kết quả riêng. Bấm hình tròn cạnh nút loa để đổi bé. Phụ huynh của từng bé có thể đặt mã riêng trong Góc người lớn.',
   ],
   [
     'Tôi xem bé học được gì ở đâu?',
@@ -44,6 +44,10 @@ const QUESTIONS: Array<[string, ReactNode]> = [
       Trong <a href={paths.adult}>Góc người lớn</a>, nút hình ổ khóa. Ở đó cũng có giờ nghỉ, nhạc
       nền và giấy khen.
     </>,
+  ],
+  [
+    'Tôi quên mã thì sao?',
+    'Trong Góc người lớn, chọn bé rồi bấm “Quên mã?”. Một ngày sau, mở lại trên máy đó để đặt mã mới. Kết quả của bé vẫn còn.',
   ],
   [
     'Ai soạn nội dung?',
