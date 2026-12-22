@@ -14,6 +14,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { App } from './App';
+import { keepUpToDate } from './update';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -22,11 +23,7 @@ createRoot(document.getElementById('root')!).render(
 );
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {
-      // Without it the site still works, only not offline.
-    });
-  });
+  window.addEventListener('load', keepUpToDate);
   // Ask the browser not to clear the progress when the device is low on space.
   void navigator.storage?.persist?.().catch(() => {});
 }
