@@ -5,10 +5,13 @@ import { Picture } from './Picture';
 export function Monkey({
   hat,
   face,
+  prop,
   className,
 }: {
   hat?: string | null;
   face?: string | null;
+  /** Held in the raised hand. */
+  prop?: string;
   className?: string;
 }) {
   return (
@@ -38,11 +41,18 @@ export function Monkey({
               'absolute',
               hat === 'non-la'
                 ? '-top-[58%] left-0 size-full max-w-none'
-                : '-top-[36%] left-[18%] size-[64%]',
+                : hat === 'khan-dong'
+                  ? '-top-[22%] left-[18%] size-[64%]'
+                  : hat === 'graduation-cap'
+                    ? '-top-[30%] left-[18%] size-[64%]'
+                    : '-top-[36%] left-[18%] size-[64%]',
             )}
           />
         )}
       </span>
+      {prop && (
+        <Picture id={prop} className="absolute -right-[16%] top-[24%] size-[42%] max-w-none" />
+      )}
     </span>
   );
 }

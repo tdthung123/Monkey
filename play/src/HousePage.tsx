@@ -5,14 +5,17 @@ import { cn } from './cn';
 import { HOUSE_ITEMS, isWorn, TOYS, type HouseItem, type Toy } from './content/house';
 import { SOUVENIRS } from './content/journey';
 import { HOUSE_HELLO, THANKS } from './content/lessons';
-import { Monkey } from './Monkey';
+import { DrawingPage } from './DrawingPage';
+import { useDrawings } from './drawings';
+import { Mina } from './Mina';
 import { Picture } from './Picture';
 import { paths } from './route';
 import { useSound } from './sound';
 import { sign, sunButton } from './styles';
 import { buy, feedMonkey, moveItem, roundsPlayed, toggleItem, useProgress } from './store';
+import { useChildren } from './profiles';
 import { Title } from './Title';
-import { BubblesToy, DrawingToy, PianoToy } from './Toys';
+import { BubblesToy, PianoToy } from './Toys';
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
@@ -98,6 +101,35 @@ function Walls() {
   );
 }
 
+/** Up to three drawings of the child, over the window's right. */
+const PLACES = [
+  { left: '66%', top: '15%' },
+  { left: '82.5%', top: '15%' },
+  { left: '82.5%', top: '36%' },
+];
+function Frames() {
+  const { hung } = useProgress();
+  const drawings = useDrawings(useChildren().current) ?? [];
+  return hung
+    .flatMap((id) => drawings.find((d) => d.id === id) ?? [])
+    .slice(0, PLACES.length)
+    .map((d, i) => (
+      <a
+        key={d.id}
+        href={paths.toy('drawing')}
+        aria-label="Tranh của bé"
+        className="absolute z-1 block w-[15%]"
+        style={PLACES[i]}
+      >
+        <img
+          src={d.image}
+          alt=""
+          className="aspect-square w-full rounded-md border-4 border-[#b9733a] bg-white shadow-md"
+        />
+      </a>
+    ));
+}
+
 /** The striped roof of the shop. */
 function Awning() {
   return (
@@ -113,7 +145,7 @@ function Awning() {
 }
 
 function Room() {
-  const { room, hat, face, bananas } = useProgress();
+  const { room, bananas } = useProgress();
   const { say, note } = useSound();
   const [hops, setHops] = useState(0);
   const hop = () => {
@@ -133,6 +165,7 @@ function Room() {
         className="relative aspect-square w-full overflow-hidden rounded-child border-6 border-white shadow-xl shadow-black/15 sm:aspect-4/3"
       >
         <Walls />
+        <Frames />
         <button
           type="button"
           onClick={hop}
@@ -140,7 +173,7 @@ function Room() {
           className="absolute left-1/2 top-[56%] z-[62] w-[30%] -translate-x-1/2 -translate-y-1/2 sm:w-[25%]"
         >
           <span key={hops} className={cn('block', hops > 0 && 'animate-[hop_500ms_ease-out]')}>
-            <Monkey hat={hat} face={face} className="w-full drop-shadow-md" />
+            <Mina className="w-full drop-shadow-md" />
           </span>
         </button>
         {[...HOUSE_ITEMS, ...SOUVENIRS]
@@ -288,7 +321,7 @@ export function HousePage({ toy }: { toy?: string }) {
     return (
       <>
         <Title back={paths.house}>{TOYS[toy as Toy].name}</Title>
-        {toy === 'bubbles' ? <BubblesToy /> : toy === 'piano' ? <PianoToy /> : <DrawingToy />}
+        {toy === 'bubbles' ? <BubblesToy /> : toy === 'piano' ? <PianoToy /> : <DrawingPage />}
       </>
     );
   }

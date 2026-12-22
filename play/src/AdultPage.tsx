@@ -1,139 +1,316 @@
 import { ArrowLeft } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 
+import { CertificateMaker } from './Certificate';
+import { cn } from './cn';
 import { LESSONS, TOPICS } from './content/lessons';
+import { Gate } from './Gate';
+import { Picture } from './Picture';
+import { changeChild, children, faceOf, useChildren, type Child } from './profiles';
+import { PLAY_CHOICES, REST_CHOICES, setRest, useRest } from './rest';
 import { paths } from './route';
-import { clearProgress, levelKey, useProgress } from './store';
+import {
+  clearProgressOf,
+  localDay,
+  progressOf,
+  removeChild,
+  roundsPlayed,
+  useProgress,
+  type Progress,
+} from './store';
 
-function Gate({ onOpen }: { onOpen: () => void }) {
-  const [[a, b]] = useState(() => [6, 6].map((n) => n + Math.floor(Math.random() * 4)));
-  const [wrong, setWrong] = useState(false);
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const answer = new FormData(event.currentTarget).get('answer');
-    if (Number(answer) === a * b) onOpen();
-    else setWrong(true);
-  };
+const box = 'rounded-adult bg-white p-4 shadow-sm';
+const field = 'h-12 rounded-adult border-2 border-line bg-white px-3';
+const plainButton = 'min-h-12 rounded-adult border-2 border-line px-5 font-bold';
+
+const ALL_TOPICS = [...TOPICS, { id: 'vietnam', name: 'Mina du lịch Việt Nam' }];
+const topicOf = Object.fromEntries(LESSONS.map((l) => [l.id, l.topic]));
+const lessonOf = Object.fromEntries(LESSONS.map((l) => [l.id, l]));
+const nameOf = (c: Child, list: Child[]) => c.name || `Bé ${list.indexOf(c) + 1}`;
+
+/** The last seven days, oldest first. */
+function Week({ progress }: { progress: Progress }) {
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date();
+    date.setDate(date.getDate() - 6 + i);
+    const day = progress.perDay[localDay(date)];
+    return {
+      label: date.getDay() ? `T${date.getDay() + 1}` : 'CN',
+      minutes: Math.round((day?.seconds ?? 0) / 60),
+      rounds: day?.rounds ?? 0,
+    };
+  });
+  const most = Math.max(10, ...days.map((d) => d.minutes));
   return (
-    <form onSubmit={submit} className="flex flex-col items-start gap-3">
-      <label htmlFor="answer" className="text-lg">
-        Phần này dành cho người lớn. {a} × {b} bằng bao nhiêu?
-      </label>
-      <div className="flex gap-3">
-        <input
-          id="answer"
-          name="answer"
-          inputMode="numeric"
-          autoComplete="off"
-          className="h-12 w-28 rounded-adult border-2 border-line bg-white px-3 text-xl"
-        />
-        <button type="submit" className="h-12 rounded-adult bg-brand px-6 font-bold text-white">
-          Mở
-        </button>
-      </div>
-      <p aria-live="polite" className="min-h-6 text-warning">
-        {wrong ? 'Chưa đúng, mời thử lại.' : ''}
+    <>
+      <h3 className="mt-5 font-bold">Số phút chơi trong 7 ngày qua</h3>
+      <ul className="mt-2 grid grid-cols-7 gap-2 text-center text-sm">
+        {days.map((d, i) => (
+          <li key={i} className="flex flex-col items-center">
+            <span className="flex h-28 w-full flex-col items-center justify-end">
+              <span className="font-bold">{d.minutes || ''}</span>
+              <span
+                className="w-full max-w-8 rounded-t bg-brand"
+                style={{ height: `${(d.minutes / most) * 80}%` }}
+              />
+            </span>
+            <span className="w-full border-t border-line pt-1">{d.label}</span>
+            <span className="text-ink-soft">{d.rounds ? `${d.rounds} màn` : '–'}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Learned({ progress }: { progress: Progress }) {
+  const records = Object.entries(progress.done).map(([key, record]) => {
+    const [id, level] = key.split('#');
+    return { lesson: lessonOf[id], level: Number(level), record };
+  });
+  const known = records.filter((r) => r.lesson);
+  if (!known.length) return <p className="mt-3">Bé chưa chơi bài nào.</p>;
+  const nameOfLevel = ({ lesson, level }: (typeof known)[number]) =>
+    lesson.levels > 1 ? `${lesson.title}, màn ${level}` : lesson.title;
+  // Fewer than six in ten right at once, among those with enough questions to say so.
+  const hard = known
+    .filter(({ record: r }) => r.questions >= 3 && r.firstTry / r.questions < 0.6)
+    .sort((a, b) => a.record.firstTry / a.record.questions - b.record.firstTry / b.record.questions)
+    .slice(0, 4);
+  return (
+    <>
+      <p className="mt-1">
+        Đã học {progress.days.length} ngày, chơi {roundsPlayed(progress)} màn.
       </p>
-    </form>
+      <Week progress={progress} />
+      <h3 className="mt-5 font-bold">Theo chủ đề</h3>
+      <p className="text-sm text-ink-soft">
+        “Đúng ngay” là số câu bé làm đúng ở lần chạm đầu tiên, tính cho lần chơi gần nhất. Bấm vào
+        chủ đề để xem từng bài.
+      </p>
+      <div className="mt-2">
+        {ALL_TOPICS.map((topic) => {
+          const rows = known.filter((r) => topicOf[r.lesson.id] === topic.id);
+          if (!rows.length) return null;
+          const lessons = LESSONS.filter((l) => l.topic === topic.id);
+          const levels = lessons.reduce((sum, l) => sum + l.levels, 0);
+          const questions = rows.reduce((sum, r) => sum + r.record.questions, 0);
+          const right = rows.reduce((sum, r) => sum + r.record.firstTry, 0);
+          return (
+            <details key={topic.id} className="border-t border-line py-2">
+              <summary className="min-h-10 cursor-pointer content-center">
+                <strong>{topic.name}</strong>: đã chơi {rows.length}/{levels} màn
+                {questions > 0 && `, đúng ngay ${Math.round((right / questions) * 100)}%`}
+              </summary>
+              <table className="mt-1 w-full text-left">
+                <thead className="text-sm text-ink-soft">
+                  <tr>
+                    <th className="py-1 font-normal">Bài</th>
+                    <th className="px-2 font-normal">Đúng ngay</th>
+                    <th className="font-normal">Số lần chơi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={nameOfLevel(row)} className="border-t border-line">
+                      <td className="py-2">{nameOfLevel(row)}</td>
+                      <td className="px-2">
+                        {row.record.questions
+                          ? `${row.record.firstTry}/${row.record.questions}`
+                          : '–'}
+                      </td>
+                      <td>{row.record.times}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          );
+        })}
+      </div>
+      {hard.length > 0 && (
+        <>
+          <h3 className="mt-4 font-bold">Nên chơi thêm cùng bé</h3>
+          <ul className="mt-1 list-disc pl-5">
+            {hard.map((row) => (
+              <li key={nameOfLevel(row)}>
+                <a
+                  href={paths.play(row.lesson.id, row.level)}
+                  className="inline-block py-1 text-brand underline"
+                >
+                  {nameOfLevel(row)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
+  );
+}
+
+function RestSettings() {
+  const { play, rest } = useRest();
+  return (
+    <section className={box}>
+      <h2 className="text-xl font-bold">Giờ nghỉ</h2>
+      <p className="mt-1">
+        Đến giờ, Mina đi ngủ và mời bé đứng dậy chơi việc khác. Nếu bé đang chơi dở một màn, trang
+        chờ thêm nhiều nhất 3 phút. Người lớn có thể mở khóa sớm.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-4">
+        <label className="flex items-center gap-2">
+          Chơi
+          <select
+            value={play}
+            onChange={(e) => setRest(Number(e.target.value), rest)}
+            className={field}
+          >
+            {PLAY_CHOICES.map((m) => (
+              <option key={m} value={m}>
+                {m ? `${m} phút` : 'không giới hạn'}
+              </option>
+            ))}
+          </select>
+        </label>
+        {play > 0 && (
+          <label className="flex items-center gap-2">
+            rồi nghỉ
+            <select
+              value={rest}
+              onChange={(e) => setRest(play, Number(e.target.value))}
+              className={field}
+            >
+              {REST_CHOICES.map((m) => (
+                <option key={m} value={m}>
+                  {m} phút
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function ChildSettings({ child, onRemoved }: { child: Child; onRemoved: () => void }) {
+  const alone = useChildren().list.length < 2;
+  const [confirming, setConfirming] = useState<'progress' | 'child' | null>(null);
+  return (
+    <section className={box}>
+      <h2 className="text-xl font-bold">Dữ liệu của bé</h2>
+      <p className="mt-1">
+        Tên, tiến độ và tranh vẽ chỉ nằm trên máy này, không gửi đi đâu. Đổi máy hoặc xóa dữ liệu
+        trình duyệt thì bé bắt đầu lại từ đầu.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-3">
+        {confirming ? (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                if (confirming === 'progress') clearProgressOf(child.id);
+                else {
+                  removeChild(child.id);
+                  onRemoved();
+                }
+                setConfirming(null);
+              }}
+              className="min-h-12 rounded-adult bg-danger px-5 font-bold text-white"
+            >
+              {confirming === 'progress'
+                ? 'Xóa tiến độ, không lấy lại được'
+                : 'Xóa bé này và mọi tranh vẽ'}
+            </button>
+            <button type="button" onClick={() => setConfirming(null)} className={plainButton}>
+              Giữ lại
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => setConfirming('progress')}
+              className="min-h-12 rounded-adult border-2 border-danger px-5 font-bold text-danger"
+            >
+              Xóa tiến độ, chơi lại từ đầu
+            </button>
+            {!alone && (
+              <button
+                type="button"
+                onClick={() => setConfirming('child')}
+                className="min-h-12 rounded-adult border-2 border-danger px-5 font-bold text-danger"
+              >
+                Xóa bé này khỏi máy
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </section>
   );
 }
 
 function Report() {
-  const progress = useProgress();
-  const [confirming, setConfirming] = useState(false);
+  const { list, current } = useChildren();
+  // Draws again when the progress of the current child changes.
+  useProgress();
+  const [chosen, setChosen] = useState(current);
+  const child = list.find((c) => c.id === chosen) ?? list[0];
+  const progress = progressOf(child.id);
   return (
     <div className="flex flex-col gap-6">
-      <section className="rounded-adult bg-white p-4 shadow-sm">
-        <h2 className="text-xl font-bold">Kết quả của cháu</h2>
-        <p className="mt-1 text-ink-soft">
-          Đã học {progress.days.length} ngày. Cột “Đúng ngay” là số câu cháu làm đúng ở lần chạm đầu
-          tiên, tính cho lần chơi gần nhất.
-        </p>
-        {Object.keys(progress.done).length === 0 && <p className="mt-3">Cháu chưa chơi bài nào.</p>}
-        {[...TOPICS, { id: 'vietnam', name: 'Mina du lịch Việt Nam' }].map((topic) => {
-          const rows = LESSONS.filter((l) => l.topic === topic.id).flatMap((l) =>
-            Array.from({ length: l.levels }, (_, i) => ({
-              name: l.levels > 1 ? `${l.title}, màn ${i + 1}` : l.title,
-              record: progress.done[levelKey(l.id, i + 1)],
-            })).filter((r) => r.record),
-          );
-          if (!rows.length) return null;
-          return (
-            <table key={topic.id} className="mt-4 w-full text-left">
-              <caption className="text-left text-lg font-bold">{topic.name}</caption>
-              <thead className="text-sm text-ink-soft">
-                <tr>
-                  <th className="py-1 font-normal">Bài</th>
-                  <th className="px-2 font-normal">Đúng ngay</th>
-                  <th className="font-normal">Số lần chơi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(({ name, record }) => (
-                  <tr key={name} className="border-t border-line">
-                    <td className="py-2">{name}</td>
-                    <td className="px-2">
-                      {record.questions ? `${record.firstTry}/${record.questions}` : '–'}
-                    </td>
-                    <td>{record.times}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          );
-        })}
+      <section className={box}>
+        {list.length > 1 && (
+          <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Chọn bé">
+            {list.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setChosen(c.id)}
+                aria-pressed={c === child}
+                className={cn(
+                  'flex min-h-12 items-center gap-2 rounded-full border-2 px-4 font-bold',
+                  c === child ? 'border-brand bg-brand-50' : 'border-line',
+                )}
+              >
+                <Picture id={faceOf(c)} className="size-8" />
+                {nameOf(c, list)}
+              </button>
+            ))}
+          </div>
+        )}
+        <h2 className="text-xl font-bold">Bé học được gì</h2>
+        <label className="mt-2 flex flex-wrap items-center gap-2">
+          Tên của bé
+          <input
+            key={child.id}
+            defaultValue={child.name}
+            maxLength={30}
+            autoComplete="off"
+            placeholder="không bắt buộc"
+            onChange={(e) => changeChild(child.id, { name: e.target.value.trim() })}
+            className={cn(field, 'min-w-0 flex-1')}
+          />
+        </label>
+        <Learned progress={progress} />
       </section>
+      <RestSettings />
+      <CertificateMaker key={child.id} child={child} progress={progress} />
+      <ChildSettings child={child} onRemoved={() => setChosen(children().current)} />
 
-      <section className="rounded-adult bg-white p-4 shadow-sm">
+      <section className={box}>
         <h2 className="text-xl font-bold">Đưa ra màn hình chính</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>iPhone, iPad: mở bằng Safari, bấm nút Chia sẻ, chọn “Thêm vào MH chính”.</li>
           <li>Android: mở bằng Chrome, bấm dấu ba chấm, chọn “Thêm vào màn hình chính”.</li>
         </ul>
         <p className="mt-2">
-          Trên iPhone và iPad nên làm bước này trước khi cho cháu chơi. Safari có thể tự xóa tiến độ
+          Trên iPhone và iPad nên làm bước này trước khi cho bé chơi. Safari có thể tự xóa tiến độ
           nếu trang không được mở trong 7 ngày, còn biểu tượng ngoài màn hình chính thì không bị.
           Sau lần mở đầu tiên có mạng, trang chơi được cả khi mất mạng.
         </p>
-      </section>
-
-      <section className="rounded-adult bg-white p-4 shadow-sm">
-        <h2 className="text-xl font-bold">Dữ liệu</h2>
-        <p className="mt-1">
-          Tiến độ chỉ nằm trên máy này và không gửi đi đâu. Đổi máy hoặc xóa dữ liệu trình duyệt thì
-          cháu bắt đầu lại từ đầu.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-3">
-          {confirming ? (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  clearProgress();
-                  setConfirming(false);
-                }}
-                className="min-h-12 rounded-adult bg-danger px-5 font-bold text-white"
-              >
-                Xóa hết, không lấy lại được
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                className="min-h-12 rounded-adult border-2 border-line px-5 font-bold"
-              >
-                Giữ lại
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              className="min-h-12 rounded-adult border-2 border-danger px-5 font-bold text-danger"
-            >
-              Xóa tiến độ, chơi lại từ đầu
-            </button>
-          )}
-        </div>
       </section>
 
       <section className="text-sm text-ink-soft">

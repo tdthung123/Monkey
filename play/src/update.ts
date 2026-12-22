@@ -4,7 +4,8 @@
 const CHECK_EVERY_MS = 10 * 60 * 1000;
 
 /** A round, a story, a gift or a drawing would be lost by a reload. */
-export const isBusy = (hash: string) => /^#\/(play|gift|house\/.|journey\/[^/]+\/story)/.test(hash);
+export const isBusy = (hash: string) =>
+  /^#\/(play|gift|daily|adult|house\/.|duo\/.|journey\/[^/]+\/story)/.test(hash);
 
 export function keepUpToDate() {
   const workers = navigator.serviceWorker;

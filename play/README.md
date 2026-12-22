@@ -1,6 +1,6 @@
 # Bé vui học
 
-Bản rút gọn của AI Kids để chơi ngay trên GitHub Pages: không máy chủ, không đăng nhập. Tiến độ lưu trong `localStorage` của trình duyệt, không gửi đi đâu.
+Bản rút gọn của AI Kids để chơi ngay trên GitHub Pages: không máy chủ, không đăng nhập. Tiến độ của từng bé lưu trong `localStorage` của trình duyệt, tranh vẽ lưu trong `IndexedDB`; không gửi đi đâu.
 
 Địa chỉ sau khi bật Pages: https://tdthung123.github.io/Monkey/
 
@@ -35,6 +35,13 @@ npm run build    # ra thư mục dist/
 Các câu hỏi được trộn ngẫu nhiên mỗi lần chơi. Sau khi thêm hình mới, chạy `npm run icons`. Sau khi thêm hoặc sửa câu nói, tạo lại tiếng theo hướng dẫn ở đầu `scripts/make-audio.py`; `npm test` sẽ báo câu nào còn thiếu tiếng.
 
 Một phần trình chạy trò chơi trong `src/engine/` lấy từ `frontend/src/features/learning/engine/` của bản đầy đủ (nhánh `sprint-10-legal`).
+
+## Nhiều bé, ngày lễ, giờ nghỉ
+
+- `src/profiles.ts`: danh sách bé trên máy. Bé đầu tiên dùng khóa cũ `be-vui-hoc.v1`, nên tiến độ có từ trước vẫn còn.
+- `src/content/daily.ts`: nhiệm vụ và điều bất ngờ mỗi ngày. Câu nào đọc lên cũng phải có trong `dailySentences()`.
+- `src/season.ts`: ngày lễ và đồ của Mina. Ngày Tết và Trung thu theo âm lịch được ghi sẵn đến đầu năm 2036.
+- `src/rest.ts`: đếm giờ chơi và giờ nghỉ, chung cho cả máy.
 
 ## Nguồn
 

@@ -1,5 +1,4 @@
-import { Eraser } from 'lucide-react';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { COLORS } from './art';
 import { cn } from './cn';
@@ -98,80 +97,6 @@ export function PianoToy() {
           <span className="rounded-full bg-white/80 px-1.5">{NAMES[i]}</span>
         </button>
       ))}
-    </div>
-  );
-}
-
-const PENS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'black'];
-
-export function DrawingToy() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const last = useRef(new Map<number, [number, number]>());
-  const [color, setColor] = useState('red');
-
-  const draw = (e: PointerEvent<HTMLCanvasElement>, starting: boolean) => {
-    const from = last.current.get(e.pointerId);
-    if (!starting && !from) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    const to: [number, number] = [
-      ((e.clientX - box.left) / box.width) * e.currentTarget.width,
-      ((e.clientY - box.top) / box.height) * e.currentTarget.height,
-    ];
-    last.current.set(e.pointerId, to);
-    const ctx = e.currentTarget.getContext('2d');
-    if (!ctx) return;
-    ctx.strokeStyle = COLORS[color].hex;
-    ctx.lineWidth = 22;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(...(starting || !from ? to : from));
-    ctx.lineTo(...to);
-    ctx.stroke();
-  };
-  const lift = (e: PointerEvent) => last.current.delete(e.pointerId);
-  const clear = () => canvas.current?.getContext('2d')?.clearRect(0, 0, 900, 900);
-
-  return (
-    <div className="flex flex-col items-center gap-4">
-      <canvas
-        ref={canvas}
-        width={900}
-        height={900}
-        role="img"
-        aria-label="Bảng vẽ"
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          draw(e, true);
-        }}
-        onPointerMove={(e) => draw(e, false)}
-        onPointerUp={lift}
-        onPointerCancel={lift}
-        className="aspect-square w-full max-w-[62dvh] touch-none rounded-child bg-white shadow-sm"
-      />
-      <div className="flex flex-wrap justify-center gap-2">
-        {PENS.map((c) => (
-          <button
-            key={c}
-            type="button"
-            onClick={() => setColor(c)}
-            aria-pressed={c === color}
-            aria-label={`màu ${COLORS[c].name}`}
-            className={cn(
-              'size-13 rounded-full border-4',
-              c === color ? 'scale-110 border-ink' : 'border-white',
-            )}
-            style={{ background: COLORS[c].hex }}
-          />
-        ))}
-        <button
-          type="button"
-          onClick={clear}
-          aria-label="Xóa hết để vẽ lại"
-          className="flex size-13 items-center justify-center rounded-full bg-white shadow-sm active:scale-95"
-        >
-          <Eraser className="size-7" aria-hidden />
-        </button>
-      </div>
     </div>
   );
 }

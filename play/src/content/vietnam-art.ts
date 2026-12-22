@@ -34,6 +34,10 @@ export const VN_ICONS: Record<string, string> = {
     '<path d="M2 23h28l-5 7H7Z" fill="#7a4526"/><path d="M2 23h28l-1 2H3Z" fill="#a9653a"/><path d="M16 3v20" stroke="#5b3218" stroke-width="1.5"/><path d="M15 3Q4 9 4 21h11Z" fill="#d2622f"/><path d="M17 5q10 4 11 16H17Z" fill="#e88145"/><path d="M8.5 9H15M5.5 15H15M17 10h8M17 16h10" stroke="#8c3a17" stroke-width=".9"/>',
   'gio-trai-cay':
     '<circle cx="10" cy="13" r="5" fill="#ffa62e"/><circle cx="21" cy="12" r="5.5" fill="#e8434d"/><path d="M12 15q-1-10 6-11 3 6-1 12Z" fill="#ffd22e"/><path d="M20 6q1-4 5-4-1 4-5 4Z" fill="#4faa45"/><circle cx="16" cy="15" r="4" fill="#8a5bd6"/><path d="M3 15h26l-3 14H6Z" fill="#c98b45"/><path d="M4 20h24M5 25h22M10 15l1 14M16 15v14M22 15l-1 14" stroke="#99602a" stroke-width="1.2"/><path d="M2 14h28v3H2Z" fill="#e0a55c"/>',
+  'mu-noel':
+    '<path d="M4 24Q6 6 19 5q9 0 9 13l-3 1q-1-7-5-8 6 6 6 13Z" fill="#e23b3b"/><path d="M4 24Q6 6 19 5 9 10 9 24Z" fill="#c42b2b"/><rect x="2" y="22" width="26" height="6.5" rx="3.2" fill="#fff"/><circle cx="26.5" cy="19.5" r="3.5" fill="#fff"/><path d="M4 26.500q11 2.5 22 0" stroke="#dfe7ee" stroke-width="1" fill="none"/>',
+  'mu-tiec':
+    '<path d="M16 5 6 28q10 3 20 0Z" fill="#3fa9f5"/><path d="M13.5 11l6.5 3.5 1.7 4-10-5.500ZM10 18.500l13 6.5 1.3 2.5-15.5-6Z" fill="#ffd84d"/><path d="M6 28q10 3 20 0l-.7-1.800q-9.3 2.8-18.6 0Z" fill="#f0508c"/><circle cx="16" cy="5" r="3.2" fill="#f0508c"/>',
   'khan-dong':
     '<path d="M3 25Q2 11 16 11t13 14q-13-7-26 0Z" fill="#7b4fc9"/><path d="M4 21q12-10 24 0M5 17q11-9 22 0" stroke="#a98ae6" stroke-width="1.3" fill="none"/>',
 };

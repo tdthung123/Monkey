@@ -9,8 +9,12 @@ const server = await createServer({
 const { LESSONS, PRAISE, TRY_AGAIN, FINISHED, GIFT, HOUSE_HELLO, THANKS } =
   await server.ssrLoadModule('/src/content/lessons.ts');
 const journey = await server.ssrLoadModule('/src/content/journey.ts');
+const daily = await server.ssrLoadModule('/src/content/daily.ts');
+const seasons = await server.ssrLoadModule('/src/season.ts');
 const phrases = new Set([...PRAISE, TRY_AGAIN, FINISHED, GIFT, HOUSE_HELLO, THANKS]);
 journey.sentences().forEach((s) => phrases.add(s));
+daily.dailySentences().forEach((s) => phrases.add(s));
+seasons.allSeasons().forEach((s) => phrases.add(s.hello));
 for (const lesson of LESSONS) {
   for (let level = 1; level <= lesson.levels; level++) {
     // Questions are random: build many rounds to meet every sentence.
