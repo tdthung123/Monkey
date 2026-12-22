@@ -1,7 +1,14 @@
 import { Home, Lock, Play, RotateCcw, Star } from 'lucide-react';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 
+import { AboutLink, AboutPage } from './AboutPage';
 import { AdultPage } from './AdultPage';
+import { suggestions } from './content/ages';
+import { InstallCard } from './InstallHelp';
+import { playMusic } from './music';
+import { Problem } from './Problem';
+import { isNew, WelcomePage } from './WelcomePage';
 import { cn } from './cn';
 import { MINA_SAYS, stopOf } from './content/journey';
 import { FINISHED, LESSONS, TOPICS } from './content/lessons';
@@ -17,13 +24,13 @@ import { Player } from './Player';
 import { paths, useRoute } from './route';
 import { Rays } from './Rays';
 import { Hills, Scene } from './Scene';
-import { useSound } from './sound';
+import { effect, useSound } from './sound';
 import { giftButton, goButton, roundButton, sign, sunButton } from './styles';
 import { Title } from './Title';
 import { DailyBanner, DailyPage } from './DailyPage';
 import { DuoPage } from './DuoPage';
 import { children, currentChild, faceOf, useChildren } from './profiles';
-import { countPlayTime, useRest } from './rest';
+import { countPlayTime, restNow, useRest } from './rest';
 import { RestScreen } from './RestScreen';
 import { seasonOf } from './season';
 import { wasAsked, WhoPage } from './WhoPage';
@@ -44,19 +51,6 @@ const listOf = (l: Lesson) =>
   l.topic === 'vietnam' ? paths.stop(stopOf(l.id)?.id ?? '') : paths.topic(l.topic);
 const levelsDone = (l: Lesson, p: Progress) =>
   Array.from({ length: l.levels }, (_, i) => p.done[levelKey(l.id, i + 1)]).filter(Boolean).length;
-
-/** First lesson not finished yet, taking the topics in turn so that days are varied. */
-function suggest(progress: Progress): Lesson {
-  const byTopic = TOPICS.map((topic) => LESSONS.filter((l) => l.topic === topic.id));
-  const longest = Math.max(...byTopic.map((list) => list.length));
-  const inTurn = Array.from({ length: longest }, (_, i) =>
-    byTopic.flatMap((list) => list[i] ?? []),
-  ).flat();
-  return (
-    inTurn.find((l) => levelsDone(l, progress) < l.levels) ??
-    inTurn[progress.days.length % inTurn.length]
-  );
-}
 
 function DoneStar() {
   return (
@@ -103,28 +97,36 @@ function SeasonSign() {
         <Picture id={season.prop} className="size-8" />
         {season.name}
       </p>
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        {Array.from({ length: 12 }, (_, i) => (
-          <Picture
-            key={i}
-            id={season.falling[i % season.falling.length]}
-            className="absolute -top-12 animate-[confetti_linear_infinite] opacity-80 motion-reduce:hidden"
-            style={{
-              left: `${(i * 37 + 5) % 100}%`,
-              width: 18 + ((i * 7) % 18),
-              animationDuration: `${14 + ((i * 5) % 11)}s`,
-              animationDelay: `${-i * 2.1}s`,
-            }}
-          />
-        ))}
-      </div>
+      {/* Outside of the page, whose entrance would move it. */}
+      {createPortal(
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+          {Array.from({ length: 12 }, (_, i) => (
+            <Picture
+              key={i}
+              id={season.falling[i % season.falling.length]}
+              className="absolute -top-12 animate-[confetti_linear_infinite] opacity-80 motion-reduce:hidden"
+              style={{
+                left: `${(i * 37 + 5) % 100}%`,
+                width: 18 + ((i * 7) % 18),
+                animationDuration: `${14 + ((i * 5) % 11)}s`,
+                animationDelay: `${-i * 2.1}s`,
+              }}
+            />
+          ))}
+        </div>,
+        document.body,
+      )}
     </>
   );
 }
 
 function HomePage() {
   const progress = useProgress();
-  const next = suggest(progress);
+  const child = currentChild(useChildren());
+  const inTurn = suggestions(child.age, (l) => levelsDone(l, progress));
+  // Everything is finished: start over, another one every day.
+  const next = inTurn[0] ?? LESSONS[progress.days.length % LESSONS.length];
+  const fitting = child.age ? inTurn.slice(1, 4) : [];
   const collected = STICKERS.filter((s) => progress.stickers[s]).length;
   return (
     <div className="flex flex-col gap-6">
@@ -165,6 +167,32 @@ function HomePage() {
       )}
       <DailyBanner />
       <JourneyBanner />
+      {fitting.length > 0 && (
+        <section>
+          <h2 className={cn(sign, 'mb-3 w-fit text-2xl')}>Hợp với bé</h2>
+          <div className="grid grid-cols-3 gap-3">
+            {fitting.map((l, i) => {
+              const tint = TINTS[i % TINTS.length];
+              return (
+                <a
+                  key={l.id}
+                  href={lessonPath(l)}
+                  data-fitting={l.id}
+                  className="chunky flex animate-[pop-in_300ms_ease-out_backwards] flex-col items-center gap-2 rounded-child border-4 border-white p-2 text-center font-black leading-tight sm:text-2xl"
+                  style={{
+                    ...edge(tint.edge),
+                    background: `linear-gradient(${tint.from}, ${tint.to})`,
+                    animationDelay: `${i * 70}ms`,
+                  }}
+                >
+                  <Picture id={l.icon} className="size-16 drop-shadow-md sm:size-24" />
+                  {l.title}
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
       <nav className="grid grid-cols-2 gap-4 md:grid-cols-3" aria-label="Chủ đề">
         {TOPICS.map((topic, i) => {
           const lessons = LESSONS.filter((l) => l.topic === topic.id);
@@ -245,6 +273,8 @@ function HomePage() {
           <span className="leading-tight">Chơi hai người</span>
         </a>
       </div>
+      <InstallCard />
+      <AboutLink />
     </div>
   );
 }
@@ -479,6 +509,8 @@ function StickersPage() {
 }
 
 function Page({ route }: { route: string[] }) {
+  const child = currentChild(useChildren());
+  const progress = useProgress();
   const [page, id, levelText] = route;
   const lesson = LESSONS.find((l) => l.id === id);
   if (page === 'topic') return <TopicPage id={id} />;
@@ -488,6 +520,7 @@ function Page({ route }: { route: string[] }) {
   if (page === 'house') return <HousePage toy={id} />;
   if (page === 'gift') return <GiftPage />;
   if (page === 'adult') return <AdultPage />;
+  if (page === 'about') return <AboutPage />;
   if (page === 'who') return <WhoPage />;
   if (page === 'daily') return <DailyPage />;
   if (page === 'duo') return <DuoPage key={id} id={id} />;
@@ -496,7 +529,7 @@ function Page({ route }: { route: string[] }) {
     const level = Math.min(lesson.levels, Math.max(1, Math.trunc(Number(levelText)) || 1));
     return <PlayPage key={`${id}/${level}`} lesson={lesson} level={level} />;
   }
-  return <HomePage />;
+  return isNew(child, progress) ? <WelcomePage child={child} /> : <HomePage />;
 }
 
 function worldOf(page: string, id: string, lesson?: Lesson): WorldId {
@@ -530,10 +563,30 @@ export function App() {
   const lesson = LESSONS.find((l) => l.id === route[1]);
   const child = useChildren().current;
 
+  const main = useRef<HTMLElement>(null);
+  const first = useRef(true);
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    main.current?.animate([{ opacity: 0, transform: 'translateY(14px)' }, {}], {
+      duration: 260,
+      easing: 'ease-out',
+    });
   }, [path]);
   useEffect(countPlayTime, []);
+  useEffect(() => playMusic(() => restNow().until > 0), []);
+  // A soft sound under every step from page to page.
+  useEffect(() => {
+    const tap = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.('a[href^="#"]')) effect('tap');
+    };
+    window.addEventListener('click', tap);
+    return () => window.removeEventListener('click', tap);
+  }, []);
   // Several children: ask once who it is today.
   useEffect(() => {
     if (children().list.length < 2 || path) return;
@@ -578,8 +631,10 @@ export function App() {
             <Lock className="size-5" aria-hidden />
           </a>
         </header>
-        <main>
-          <Page key={child} route={route} />
+        <main ref={main}>
+          <Problem path={path}>
+            <Page key={child} route={route} />
+          </Problem>
         </main>
       </div>
       {resting && <RestScreen />}

@@ -14,6 +14,7 @@ export const paths = {
   toy: (id: string) => `#/house/${id}`,
   gift: '#/gift',
   adult: '#/adult',
+  about: '#/about',
   who: '#/who',
   daily: '#/daily',
   duo: '#/duo',

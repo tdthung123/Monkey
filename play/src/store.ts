@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import { HOUSE_ITEMS, isWorn, type HouseItem } from './content/house';
 import { STOPS, type Stop } from './content/journey';
+import type { Age } from './content/ages';
 import { questOf } from './content/daily';
 import { LESSONS } from './content/lessons';
 import { STICKERS } from './content/vocab';
@@ -334,8 +335,8 @@ export function playAs(id: string) {
   selectChild(id);
   reload();
 }
-export function playAsNew(animal: string) {
-  addChild(animal);
+export function playAsNew(animal: string, age: Age | null = null) {
+  addChild(animal, age);
   reload();
 }
 /** Forgets a child and everything saved for it. */

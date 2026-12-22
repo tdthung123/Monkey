@@ -70,6 +70,13 @@ describe('several children on one device', () => {
     expect(profiles.children().list).toHaveLength(1);
   });
 
+  it('children chosen before there were ages keep their name and animal', () => {
+    const raw = '{"current":"x","list":[{"id":"x","animal":"cat-face","name":"An"}]}';
+    expect(profiles.parseChildren(raw).list).toEqual([
+      { id: 'x', animal: 'cat-face', name: 'An', age: null },
+    ]);
+  });
+
   it('a broken list falls back to the first child', () => {
     for (const raw of [null, '', '{', '[]', '7', '{"list":[]}', '{"list":[null]}'])
       expect(profiles.parseChildren(raw).current).toBe(profiles.FIRST);

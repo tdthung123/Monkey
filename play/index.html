@@ -6,16 +6,69 @@
     <meta name="theme-color" content="#5cc3ff" />
     <meta
       name="description"
-      content="Bài học và trò chơi cho bé 3–6 tuổi. Không quảng cáo, không đăng nhập."
+      content="Hơn 80 bài học và trò chơi tiếng Việt có giọng đọc cho bé 3–6 tuổi. Miễn phí, không quảng cáo, không cần đăng nhập."
     />
+    <!-- What Zalo, Facebook and others show when the link is sent. They need full addresses. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="Bé vui học" />
+    <meta property="og:url" content="https://tdthung123.github.io/Monkey/" />
+    <meta property="og:title" content="Bé vui học cùng khỉ con Mina" />
+    <meta
+      property="og:description"
+      content="Hơn 80 bài học và trò chơi tiếng Việt cho bé 3–6 tuổi. Miễn phí, không quảng cáo, không cần đăng nhập."
+    />
+    <meta property="og:image" content="https://tdthung123.github.io/Monkey/share/link.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Khỉ con Mina và dòng chữ Bé vui học" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="robots" content="noindex" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-180.png" />
-    <title>Bé vui học</title>
+    <title>Bé vui học cùng Mina</title>
+    <meta name="apple-mobile-web-app-title" content="Bé vui học" />
+    <style>
+      /* Shown while the page loads; React puts the real page in its place. */
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 1rem;
+        background: linear-gradient(#5cc3ff, #d9f2ff);
+        color: #14407f;
+        font:
+          800 1.5rem system-ui,
+          sans-serif;
+      }
+      #boot img {
+        width: 8rem;
+        border-radius: 2rem;
+        animation: boot 0.9s ease-in-out infinite alternate;
+      }
+      @keyframes boot {
+        to {
+          transform: translateY(-1rem) rotate(4deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot img {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot">
+        <img src="./icon.svg" alt="" />
+        <span>Mina đang tới…</span>
+        <noscript>Trang cần bật JavaScript để chạy.</noscript>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

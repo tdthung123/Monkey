@@ -15,6 +15,8 @@ function offline(): Plugin {
       const files = readdirSync(dist, { recursive: true, withFileTypes: true })
         .filter((f) => f.isFile() && f.name !== 'sw.js' && !f.name.endsWith('.woff'))
         .map((f) => join(f.parentPath, f.name))
+        // Pictures for link previews and the install window: never shown on the site itself.
+        .filter((f) => !f.startsWith(join(dist, 'share')))
         .sort();
       const hash = createHash('sha256');
       files.forEach((f) => hash.update(f).update(readFileSync(f)));

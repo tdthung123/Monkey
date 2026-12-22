@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
+import { isAge, type Age } from './content/ages';
+
 // Which children play on this device. Like everything else, this never leaves it.
 const KEY = 'be-vui-hoc.profiles';
 /** The first child keeps the progress saved before there were profiles. */
@@ -27,6 +29,8 @@ export interface Child {
   animal: string;
   /** Typed by a grown-up, for the certificate; may stay empty. */
   name: string;
+  /** To suggest what fits; `null` when nobody said. */
+  age: Age | null;
 }
 export interface Children {
   current: string;
@@ -36,12 +40,20 @@ export interface Children {
 export const progressKey = (id: string) => (id === FIRST ? 'be-vui-hoc.v1' : `be-vui-hoc.p.${id}`);
 
 export function parseChildren(raw: string | null): Children {
-  const first: Children = { current: FIRST, list: [{ id: FIRST, animal: '', name: '' }] };
+  const first: Children = {
+    current: FIRST,
+    list: [{ id: FIRST, animal: '', name: '', age: null }],
+  };
   try {
     const value = JSON.parse(raw ?? '') as Partial<Children> | null;
     const list = (Array.isArray(value?.list) ? value.list : [])
       .filter((c) => typeof c?.id === 'string')
-      .map((c) => ({ id: c.id, animal: String(c.animal ?? ''), name: String(c.name ?? '') }));
+      .map((c) => ({
+        id: c.id,
+        animal: String(c.animal ?? ''),
+        name: String(c.name ?? ''),
+        age: isAge(c.age) ? c.age : null,
+      }));
     if (!list.length) return first;
     const current = list.find((c) => c.id === value?.current) ?? list[0];
     return { current: current.id, list };
@@ -95,9 +107,9 @@ export const currentChild = (c: Children) => c.list.find((x) => x.id === c.curre
 export const faceOf = (c: Child) => c.animal || 'child';
 
 export const selectChild = (id: string) => save({ ...state, current: id });
-export function addChild(animal: string): string {
+export function addChild(animal: string, age: Age | null = null): string {
   const id = Date.now().toString(36);
-  save({ current: id, list: [...state.list, { id, animal, name: '' }] });
+  save({ current: id, list: [...state.list, { id, animal, name: '', age }] });
   return id;
 }
 export const changeChild = (id: string, change: Partial<Omit<Child, 'id'>>) =>
