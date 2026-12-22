@@ -9,8 +9,8 @@ export interface RunnerProps<C> {
   config: C;
   /** The child solved the activity. */
   onSolved: (outcome: Outcome) => void;
-  /** A wrong move: gentle "try again" feedback, never red (doc 11). */
-  onMiss: () => void;
+  /** A wrong move: gentle "try again" feedback, never red (doc 11). `hint`: a sentence that helps, instead. */
+  onMiss: (hint?: string) => void;
   /** A correct partial move (one pair matched, one item sorted...). */
   onHit: () => void;
 }

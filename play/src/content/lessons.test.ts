@@ -3,11 +3,12 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { art, COLORS } from '../art';
+import { strokesOf } from '../engine/strokes';
 import type { Activity } from '../types';
 import clips from './audio.json';
 import { ANIMALS } from '../profiles';
 import { allSeasons } from '../season';
-import { ageOf, AGES, listedIds, suggestions } from './ages';
+import { ageOf, AGES, listedIds, nextLesson, suggestions } from './ages';
 import { dailySentences, FACTS, QUESTS } from './daily';
 import {
   ACT_ROUNDS,
@@ -27,7 +28,18 @@ import {
 } from './duo';
 import { gardenSentences, SEEDS } from './garden';
 import { HOUSE_ITEMS, TOYS } from './house';
-import { FINISHED, GIFT, HOUSE_HELLO, LESSONS, PRAISE, THANKS, TOPICS, TRY_AGAIN } from './lessons';
+import {
+  FINISHED,
+  GIFT,
+  HOUSE_HELLO,
+  LESSONS,
+  PRAISE,
+  THANKS,
+  TOO_FEW,
+  TOO_MANY,
+  TOPICS,
+  TRY_AGAIN,
+} from './lessons';
 import { ENDING, INTRO, sentences, stopOf, STOPS } from './journey';
 import { LETTERS, STICKERS } from './vocab';
 
@@ -92,7 +104,7 @@ function problems(a: Activity): string[] {
       break;
     }
     case 'trace':
-      bad(a.config.text.length > 0, 'không có chữ');
+      bad(strokesOf(a.config.text).length > 0, `chưa có nét: ${a.config.text}`);
       break;
     case 'feed':
       bad(a.config.available > a.config.count, 'thiếu đồ ăn');
@@ -216,7 +228,16 @@ describe('lessons', () => {
     const things = [...LESSONS, ...TOPICS, ...HOUSE_ITEMS, ...Object.values(TOYS)];
     for (const id of [...STICKERS, ...things.map((x) => x.icon)]) art(id);
     expect(unique(STICKERS)).toBe(true);
-    for (const s of [...PRAISE, TRY_AGAIN, FINISHED, GIFT, HOUSE_HELLO, THANKS]) {
+    for (const s of [
+      ...PRAISE,
+      TRY_AGAIN,
+      TOO_MANY,
+      TOO_FEW,
+      FINISHED,
+      GIFT,
+      HOUSE_HELLO,
+      THANKS,
+    ]) {
       expect(CLIPS[s], s).toBeTruthy();
     }
   });
@@ -258,6 +279,32 @@ describe('lessons', () => {
     expect(order.indexOf(memory)).toBeGreaterThan(order.length / 2);
     expect(suggestions(3, (l) => l.levels)).toEqual([]);
     expect(suggestions(null, () => 0)).toHaveLength(ids.length - vietnam.length);
+  });
+
+  it('after a lesson comes another one that is not finished, of its topic first', () => {
+    const farm = LESSONS.find((l) => l.id === 'farm')!;
+    const played =
+      (done: (id: string, topic: string) => boolean) => (l: (typeof LESSONS)[number]) =>
+        done(l.id, l.topic) ? l.levels : 0;
+    for (const age of [null, ...AGES]) {
+      const next = nextLesson(farm, age, () => 0)!;
+      expect(next.topic).toBe('world');
+      expect(next.id).not.toBe('farm');
+      expect(
+        nextLesson(
+          farm,
+          age,
+          played((_, topic) => topic === 'world'),
+        )!.topic,
+      ).not.toBe('world');
+      expect(
+        nextLesson(
+          farm,
+          age,
+          played(() => true),
+        ),
+      ).toBeUndefined();
+    }
   });
 
   it('daily tasks, holidays and children: pictures and voice', () => {

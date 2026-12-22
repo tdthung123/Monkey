@@ -1,5 +1,5 @@
 import { ArrowLeft, Lock } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { lastBackup } from './backup';
 import { BackupSection, RestoreFile } from './BackupSection';
@@ -324,6 +324,13 @@ function ChildSettings({ child, onRemoved }: { child: Child; onRemoved: () => vo
 /** Longer ago than this, a new backup is suggested. */
 const REMIND_MS = 30 * 24 * 60 * 60 * 1000;
 
+const TABS = [
+  ['results', 'Kết quả'],
+  ['settings', 'Cài đặt'],
+  ['backup', 'Sao lưu'],
+] as const;
+type Tab = (typeof TABS)[number][0];
+
 /** Everything about one child, for the grown-up who looks after it. */
 function Report({
   child,
@@ -344,82 +351,124 @@ function Report({
   /** Fields that keep what they show are drawn anew after a file was opened. */
   const [version, setVersion] = useState(0);
   const old = Date.now() - lastBackup(child.id) > REMIND_MS;
-  const showBackup = () => document.getElementById('backup')?.scrollIntoView();
-  useEffect(() => {
-    if (toBackup) showBackup();
-  }, [toBackup]);
+  const [tab, setTab] = useState<Tab>(toBackup ? 'backup' : 'results');
   return (
     <div key={version} className="flex flex-col gap-6">
-      {old && roundsPlayed(progress) >= 10 && (
+      <div role="tablist" aria-label="Góc người lớn" className="grid grid-cols-3 gap-2">
+        {TABS.map(([id, name]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls="tab-panel"
+            onClick={() => setTab(id)}
+            className={cn(
+              'min-h-12 rounded-adult border-2 px-2 font-bold',
+              tab === id ? 'border-brand bg-brand text-white' : 'border-line bg-white',
+            )}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      {old && tab !== 'backup' && roundsPlayed(progress) >= 10 && (
         <p className="flex flex-wrap items-center justify-between gap-x-4 rounded-adult bg-sun-50 px-4 py-2">
           Đã lâu chưa sao lưu kết quả của bé.
-          <button type="button" onClick={showBackup} className="min-h-11 text-brand underline">
+          <button
+            type="button"
+            onClick={() => setTab('backup')}
+            className="min-h-11 text-brand underline"
+          >
             Sao lưu ngay
           </button>
         </p>
       )}
-      <section className={box}>
-        <h2 className="text-xl font-bold">Bé học được gì</h2>
-        <label className="mt-2 flex flex-wrap items-center gap-2">
-          Tên của bé
-          <input
-            defaultValue={child.name}
-            maxLength={30}
-            autoComplete="off"
-            placeholder="không bắt buộc"
-            onChange={(e) => changeChild(child.id, { name: e.target.value.trim() })}
-            className={cn(field, 'min-w-0 flex-1')}
-          />
-        </label>
-        <label className="mt-3 flex items-center gap-2">
-          Tuổi, để gợi ý bài hợp với bé
-          <select
-            value={child.age ?? ''}
-            onChange={(e) => {
-              const age = Number(e.target.value);
-              changeChild(child.id, { age: isAge(age) ? age : null });
-            }}
-            className={field}
-          >
-            <option value="">chưa chọn</option>
-            {AGES.map((age) => (
-              <option key={age} value={age}>
-                {ageName(age)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Learned child={child} progress={progress} />
-      </section>
-      <RestSettings child={child} />
-      <MusicSetting child={child} />
-      <PinSetting child={child} onChange={onPin} />
-      <BackupSection
-        child={child}
-        onDone={(message) => {
-          setVersion(version + 1);
-          onRestored(message);
-        }}
-      />
-      <CertificateMaker child={child} progress={progress} />
-      <ChildSettings child={child} onRemoved={onRemoved} />
+      <div
+        role="tabpanel"
+        id="tab-panel"
+        aria-labelledby={`tab-${tab}`}
+        className="flex flex-col gap-6"
+      >
+        {tab === 'results' && (
+          <>
+            <section className={box}>
+              <h2 className="text-xl font-bold">Bé học được gì</h2>
+              <Learned child={child} progress={progress} />
+            </section>
+            <CertificateMaker child={child} progress={progress} />
+          </>
+        )}
+        {tab === 'settings' && (
+          <>
+            <section className={box}>
+              <h2 className="text-xl font-bold">Về bé</h2>
+              <label className="mt-2 flex flex-wrap items-center gap-2">
+                Tên của bé
+                <input
+                  defaultValue={child.name}
+                  maxLength={30}
+                  autoComplete="off"
+                  placeholder="không bắt buộc"
+                  onChange={(e) => changeChild(child.id, { name: e.target.value.trim() })}
+                  className={cn(field, 'min-w-0 flex-1')}
+                />
+              </label>
+              <label className="mt-3 flex items-center gap-2">
+                Tuổi, để gợi ý bài hợp với bé
+                <select
+                  value={child.age ?? ''}
+                  onChange={(e) => {
+                    const age = Number(e.target.value);
+                    changeChild(child.id, { age: isAge(age) ? age : null });
+                  }}
+                  className={field}
+                >
+                  <option value="">chưa chọn</option>
+                  {AGES.map((age) => (
+                    <option key={age} value={age}>
+                      {ageName(age)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </section>
+            <RestSettings child={child} />
+            <MusicSetting child={child} />
+            <PinSetting child={child} onChange={onPin} />
+            <section className={box}>
+              <h2 className="text-xl font-bold">Đưa ra màn hình chính</h2>
+              <div className="mt-2">
+                <InstallHelp />
+              </div>
+            </section>
 
-      <section className={box}>
-        <h2 className="text-xl font-bold">Đưa ra màn hình chính</h2>
-        <div className="mt-2">
-          <InstallHelp />
-        </div>
-      </section>
-
-      <section className="text-sm text-ink-soft">
-        <h2 className="font-bold">Nguồn</h2>
-        <p>
-          Chủ đề bài học theo Chương trình giáo dục mầm non (01/VBHN-BGDĐT). Các câu hỏi chưa được
-          giáo viên mầm non duyệt. Truyện kể ngắn dựa theo truyền thuyết và đồng dao Việt Nam, đã
-          rút gọn cho bé. Hình: Fluent Emoji của Microsoft (giấy phép MIT) và hình tự vẽ. Giọng đọc:
-          máy đọc Piper, huấn luyện từ bộ dữ liệu VAIS-1000 (giấy phép CC BY 4.0).
-        </p>
-      </section>
+            <section className="text-sm text-ink-soft">
+              <h2 className="font-bold">Nguồn</h2>
+              <p>
+                Chủ đề bài học theo Chương trình giáo dục mầm non (01/VBHN-BGDĐT). Các câu hỏi chưa
+                được giáo viên mầm non duyệt. Truyện kể ngắn dựa theo truyền thuyết và đồng dao Việt
+                Nam, đã rút gọn cho bé. Hình: Fluent Emoji của Microsoft (giấy phép MIT) và hình tự
+                vẽ. Giọng đọc: máy đọc Piper, huấn luyện từ bộ dữ liệu VAIS-1000 (giấy phép CC BY
+                4.0).
+              </p>
+            </section>
+          </>
+        )}
+        {tab === 'backup' && (
+          <>
+            <BackupSection
+              child={child}
+              onDone={(message) => {
+                setVersion(version + 1);
+                onRestored(message);
+              }}
+            />
+            <ChildSettings child={child} onRemoved={onRemoved} />
+          </>
+        )}
+      </div>
     </div>
   );
 }

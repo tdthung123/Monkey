@@ -113,7 +113,7 @@ export function Board({
   };
 
   return (
-    <div className="flex flex-col items-center gap-3 short:flex-row short:items-start short:justify-center">
+    <div className="flex flex-col items-center gap-3 short:flex-row short:items-start short:justify-center lg:landscape:flex-row lg:landscape:items-start lg:landscape:justify-center">
       <canvas
         ref={canvas}
         width={BOARD}
@@ -124,7 +124,7 @@ export function Board({
         onPointerMove={draw}
         onPointerUp={lift}
         onPointerCancel={lift}
-        className="aspect-square w-full max-w-[56dvh] touch-none rounded-child border-4 border-white bg-white shadow-lg short:max-w-[70dvh]"
+        className="aspect-square w-full max-w-[54dvh] touch-none rounded-child border-4 border-white bg-white shadow-lg short:max-w-[70dvh] lg:landscape:max-w-[max(16rem,min(38rem,100dvh-13rem))]"
       />
       <div className="flex max-w-xl flex-col items-center gap-3">
         <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Bút màu">

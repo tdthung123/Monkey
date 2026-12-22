@@ -1,4 +1,4 @@
-import { Star, Volume2, X } from 'lucide-react';
+import { Star, Volume2, VolumeX, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { cn } from './cn';
@@ -27,6 +27,7 @@ const JOY = [
 
 const NEXT_DELAY_MS = 1400;
 const MISS_MESSAGE_MS = 1600;
+const HINT_MESSAGE_MS = 3200;
 
 /** Runs the questions one after the other and counts the ones solved at the first try. */
 export function Player({
@@ -42,14 +43,21 @@ export function Player({
   back: string;
   onFinish: (firstTry: number, questions: number) => void;
 }) {
-  const { say, effect } = useSound();
+  const { say, effect, muted, toggleMuted } = useSound();
   const [index, setIndex] = useState(0);
   const [praise, setPraise] = useState<string | null>(null);
-  const [missMessage, setMissMessage] = useState(false);
+  const [missMessage, setMissMessage] = useState<string | null>(null);
   const firstTry = useRef(0);
   const nextTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const missTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const activity = activities[index];
+
+  /** Only the voice says what to look for. */
+  const needsVoice = muted && (activity.say !== activity.prompt || activity.type === 'explore');
+  const listen = () => {
+    if (muted) toggleMuted();
+    say(activity.say);
+  };
 
   useEffect(() => {
     say(activities[index].say);
@@ -66,7 +74,7 @@ export function Player({
   const solved = (outcome: Outcome) => {
     if (isCounted(activity) && outcome.tries === 1) firstTry.current++;
     clearTimeout(missTimer.current);
-    setMissMessage(false);
+    setMissMessage(null);
     const next = () => {
       setPraise(null);
       if (index + 1 < activities.length) setIndex(index + 1);
@@ -83,13 +91,16 @@ export function Player({
     nextTimer.current = setTimeout(next, NEXT_DELAY_MS);
   };
 
-  const miss = () => {
+  const miss = (hint = TRY_AGAIN) => {
     effect('retry');
     if (PLAYFUL.includes(activity.type)) return;
-    say(TRY_AGAIN, 0.25);
-    setMissMessage(true);
+    say(hint, 0.25);
+    setMissMessage(hint);
     clearTimeout(missTimer.current);
-    missTimer.current = setTimeout(() => setMissMessage(false), MISS_MESSAGE_MS);
+    missTimer.current = setTimeout(
+      () => setMissMessage(null),
+      hint === TRY_AGAIN ? MISS_MESSAGE_MS : HINT_MESSAGE_MS,
+    );
   };
 
   return (
@@ -124,16 +135,31 @@ export function Player({
         <div className="mx-auto flex w-full max-w-3xl items-center justify-center gap-3">
           <button
             type="button"
-            onClick={() => say(activity.say)}
+            onClick={listen}
             className="flex size-16 shrink-0 items-center justify-center rounded-full bg-sun text-ink chunky edge-amber-600"
-            aria-label={t('runner.listenAgain')}
+            aria-label={t(muted ? 'runner.soundOn' : 'runner.listenAgain')}
           >
-            <Volume2 className="size-8" aria-hidden />
+            {muted ? (
+              <VolumeX className="size-8" aria-hidden />
+            ) : (
+              <Volume2 className="size-8" aria-hidden />
+            )}
           </button>
           <h1 className="rounded-3xl bg-white px-5 py-2.5 text-xl font-extrabold shadow-md shadow-black/10 sm:text-3xl">
-            {activity.prompt}
+            {/* Without the voice a grown-up can read the question out. */}
+            {muted ? activity.say : activity.prompt}
           </h1>
         </div>
+        {needsVoice && (
+          <button
+            type="button"
+            onClick={listen}
+            className="chunky edge-green-900 mx-auto flex min-h-14 shrink-0 animate-[breathe_2s_ease-in-out_infinite] items-center gap-2 rounded-full bg-go px-5 text-xl font-extrabold text-white"
+          >
+            <Volume2 className="size-7" aria-hidden />
+            {t('runner.soundOn')}
+          </button>
+        )}
       </div>
 
       <div className="relative flex w-full justify-center">
@@ -170,7 +196,7 @@ export function Player({
         {missMessage && (
           <>
             <Picture id="monkey-face" className="size-9 animate-[wiggle_300ms_ease-in-out_2]" />
-            {TRY_AGAIN}
+            {missMessage}
           </>
         )}
       </p>

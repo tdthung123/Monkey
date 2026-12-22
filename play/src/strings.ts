@@ -16,6 +16,7 @@ const STRINGS = {
   'runner.pieces': 'Các mảnh ghép',
   'runner.piece': 'Mảnh số {{n}}',
   'runner.listenAgain': 'Nghe lại',
+  'runner.soundOn': 'Bật tiếng để nghe',
   'runner.gotOf': 'Được {{found}} trên {{total}}',
   'runner.playArea': 'Khung chơi',
   'runner.basket': 'Cái giỏ',
