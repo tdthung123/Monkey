@@ -1,11 +1,13 @@
 import { useState } from 'react';
 
+import { cn } from './cn';
+
 const COLORS = ['#f87171', '#60a5fa', '#facc15', '#34d399', '#c084fc', '#fb923c'];
 
 /** Paper rain for a few seconds. Purely decorative; hidden when less motion is asked for. */
 export function Confetti() {
   const [pieces] = useState(() =>
-    Array.from({ length: 36 }, (_, i) => ({
+    Array.from({ length: 60 }, (_, i) => ({
       left: Math.random() * 100,
       delay: Math.random() * 1.2,
       time: 2 + Math.random() * 1.8,
@@ -21,11 +23,11 @@ export function Confetti() {
       {pieces.map((p, i) => (
         <span
           key={i}
-          className="absolute top-0 rounded-xs"
+          className={cn('absolute top-0', i % 3 ? 'rounded-xs' : 'rounded-full')}
           style={{
             left: `${p.left}%`,
             width: p.size,
-            height: p.size * 1.6,
+            height: i % 3 ? p.size * 1.6 : p.size,
             background: p.color,
             animation: `confetti ${p.time}s ${p.delay}s ease-in both`,
           }}

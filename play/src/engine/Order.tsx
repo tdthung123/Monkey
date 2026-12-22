@@ -40,7 +40,7 @@ export function Order({ config, onSolved, onMiss, onHit }: RunnerProps<OrderConf
 
   return (
     <div className="flex w-full max-w-3xl flex-col items-center gap-6">
-      <div className="flex min-h-28 w-full flex-wrap items-end justify-center gap-2 rounded-child bg-mint p-3 sm:min-h-36">
+      <div className="flex min-h-28 w-full flex-wrap items-end justify-center gap-2 rounded-child border-4 border-white bg-mint p-3 shadow-lg shadow-black/10 sm:min-h-36">
         {placed.map((size) => (
           <span key={size}>{picture(size)}</span>
         ))}

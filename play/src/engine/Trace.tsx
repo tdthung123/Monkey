@@ -75,7 +75,7 @@ export function Trace({ config, onSolved }: RunnerProps<TraceConfig>) {
       }
     }
     const paint = layer();
-    paint.strokeStyle = '#1d5b79';
+    paint.strokeStyle = '#1766c9';
     paint.lineWidth = BRUSH;
     paint.lineCap = 'round';
     work.current = {
@@ -154,7 +154,7 @@ export function Trace({ config, onSolved }: RunnerProps<TraceConfig>) {
         onPointerMove={(e) => draw(e, false)}
         onPointerUp={lift}
         onPointerCancel={lift}
-        className="aspect-square w-full max-w-[min(26rem,62dvh)] touch-none rounded-child bg-white shadow-sm"
+        className="aspect-square w-full max-w-[min(26rem,62dvh)] touch-none rounded-child bg-white shadow-lg shadow-black/10"
       />
       <Tile onClick={() => !work.current?.solved && reset()} aria-label={t('runner.eraseTrace')}>
         <Eraser className="size-8" aria-hidden />

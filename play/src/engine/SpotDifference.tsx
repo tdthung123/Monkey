@@ -51,7 +51,7 @@ export function SpotDifference({
         type="button"
         onClick={tapAt}
         aria-label={label}
-        className="relative block w-full max-w-[36dvh] overflow-hidden landscape:max-w-[72dvh] sm:portrait:max-w-none rounded-child border-4 border-white bg-white shadow-sm"
+        className="relative block w-full max-w-[36dvh] overflow-hidden landscape:max-w-[72dvh] sm:portrait:max-w-none rounded-child border-4 border-white bg-white shadow-lg shadow-black/10"
       >
         {asset && (
           <img
@@ -87,7 +87,10 @@ export function SpotDifference({
 
   return (
     <div className="flex w-full max-w-4xl flex-col items-center gap-4">
-      <p className="font-child text-xl font-extrabold" aria-live="polite">
+      <p
+        className="rounded-full bg-white px-5 py-1 font-extrabold shadow-md shadow-black/10 text-xl"
+        aria-live="polite"
+      >
         {t('runner.foundOf', { found: found.length, total: config.differences.length })}
       </p>
       <div className="grid w-full grid-cols-1 justify-items-center gap-3 landscape:grid-cols-2 sm:grid-cols-2">

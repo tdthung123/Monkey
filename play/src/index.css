@@ -15,21 +15,22 @@
   --color-cream: #fffdf8;
   --color-mist: #f7f8fa;
 
-  --color-sky: #a7d8f0;
-  --color-sky-50: #eef8fd;
-  --color-mint: #b8e6c1;
+  --color-sky: #7cc8f5;
+  --color-sky-50: #e6f6ff;
+  --color-mint: #8fe0a0;
   --color-mint-50: #eff9f1;
-  --color-sun: #ffe8a3;
-  --color-sun-50: #fff8e1;
-  --color-peach: #ffc9a3;
+  --color-sun: #ffd84d;
+  --color-sun-50: #fff5d1;
+  --color-peach: #ffb27a;
   --color-peach-50: #fff2e8;
-  --color-lavender: #e3d9f7;
-  --color-rose: #fad4de;
+  --color-lavender: #cdb6fb;
+  --color-rose: #ffb0c8;
 
-  /* Accent for actions and links (white text on it: 8.1:1). */
-  --color-brand: #1d5b79;
-  --color-brand-dark: #164863;
-  --color-brand-50: #e8f2f7;
+  /* Accent for actions and links (white text on it: 5.3:1). */
+  --color-brand: #1766c9;
+  --color-brand-dark: #14407f;
+  --color-brand-50: #e6f0ff;
+  --color-go: #1c9a48;
 
   /* Feedback, adult area. Error is a soft red (doc 11). */
   --color-success: #166534;
@@ -43,6 +44,28 @@
   --radius-child: 1.75rem; /* 28px, within 24–32px */
 
   --text-child: 1.5rem; /* >= 24px */
+}
+
+/* A thick button that sinks when pressed. Its lower edge is coloured with `edge-*`. */
+@utility chunky {
+  --edge: rgb(0 0 0 / 0.2);
+  box-shadow:
+    inset 0 3px 0 rgb(255 255 255 / 0.35),
+    0 6px 0 var(--edge),
+    0 12px 18px -4px rgb(0 0 0 / 0.25);
+  margin-bottom: 6px;
+  transition:
+    transform 120ms,
+    box-shadow 120ms;
+  &:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow:
+      inset 0 3px 0 rgb(255 255 255 / 0.35),
+      0 1px 0 var(--edge);
+  }
+}
+@utility edge-* {
+  --edge: --value(--color-*);
 }
 
 @layer base {
@@ -135,5 +158,58 @@
   }
   70% {
     transform: translateY(-6%) rotate(6deg);
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(3deg);
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-40vmin);
+  }
+  to {
+    transform: translateX(105vw);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes wave {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
   }
 }

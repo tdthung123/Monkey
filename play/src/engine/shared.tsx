@@ -64,13 +64,13 @@ export function CardFace({
 export type TileState = 'idle' | 'selected' | 'correct' | 'miss' | 'hint' | 'done';
 
 const tileStyles: Record<TileState, string> = {
-  idle: 'bg-white border-white hover:border-sky',
-  selected: 'bg-sky-50 border-brand',
-  correct: 'bg-mint border-mint',
+  idle: 'bg-white border-white edge-sky-300 hover:border-sky',
+  selected: 'bg-sky-50 border-brand edge-brand-dark',
+  correct: 'bg-mint border-white edge-green-600 animate-[celebrate_400ms_ease-out]',
   // Wrong answers use soft orange, never red (doc 11 §11.1).
-  miss: 'bg-peach-50 border-peach animate-[wiggle_300ms_ease-in-out]',
-  hint: 'bg-sun-50 border-sun animate-pulse',
-  done: 'bg-mint-50 border-mint opacity-70',
+  miss: 'bg-peach-50 border-peach edge-orange-400 animate-[wiggle_300ms_ease-in-out]',
+  hint: 'bg-sun-50 border-sun edge-amber-500 animate-pulse',
+  done: 'bg-mint-50 border-mint edge-green-400 opacity-80',
 };
 
 /** Large touch target (>= 64px) used by every runner. */
@@ -85,8 +85,8 @@ export function Tile({
       type="button"
       data-state={state}
       className={cn(
-        'flex min-h-16 min-w-16 items-center justify-center rounded-child border-4 p-3 font-child text-ink shadow-sm',
-        'transition-transform duration-150 active:scale-95 disabled:cursor-default',
+        'flex min-h-16 min-w-16 items-center justify-center rounded-child border-4 p-3 font-child text-ink',
+        'chunky disabled:cursor-default',
         tileStyles[state],
         className,
       )}

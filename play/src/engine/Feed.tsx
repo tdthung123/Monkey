@@ -64,7 +64,7 @@ export function Feed({ config, onSolved, onMiss, onHit }: RunnerProps<FeedConfig
       <div
         role="group"
         aria-label={t('runner.table')}
-        className="flex min-h-36 w-full flex-wrap content-center justify-center gap-1 rounded-child bg-sun-50 p-2"
+        className="flex min-h-36 w-full flex-wrap content-center justify-center gap-1 rounded-child border-4 border-white bg-sun-50 p-2 shadow-lg shadow-black/10"
       >
         {all.filter((i) => !given.includes(i)).map(food)}
       </div>
@@ -72,7 +72,7 @@ export function Feed({ config, onSolved, onMiss, onHit }: RunnerProps<FeedConfig
         onClick={check}
         disabled={!given.length}
         aria-label={t('runner.done')}
-        className="min-h-20 min-w-32 border-brand! bg-brand! text-white! disabled:opacity-40"
+        className="min-h-20 min-w-32 border-white! edge-green-900! bg-go! text-white! disabled:opacity-40"
       >
         <Check className="size-10" aria-hidden />
       </Tile>

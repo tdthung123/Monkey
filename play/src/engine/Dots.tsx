@@ -44,13 +44,13 @@ export function Dots({ config, onSolved, onMiss }: RunnerProps<DotsConfig>) {
     .join(' ');
 
   return (
-    <div className="relative aspect-square w-full max-w-[min(30rem,66dvh)] rounded-child bg-white shadow-sm">
+    <div className="relative aspect-square w-full max-w-[min(30rem,66dvh)] rounded-child bg-white shadow-lg shadow-black/10">
       <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" aria-hidden>
         {done ? (
           <polygon
             points={line}
             fill={config.color}
-            stroke="#1d5b79"
+            stroke="#1766c9"
             strokeWidth="1.500"
             strokeLinejoin="round"
           />
@@ -58,7 +58,7 @@ export function Dots({ config, onSolved, onMiss }: RunnerProps<DotsConfig>) {
           <polyline
             points={line}
             fill="none"
-            stroke="#1d5b79"
+            stroke="#1766c9"
             strokeWidth="1.500"
             strokeLinecap="round"
           />

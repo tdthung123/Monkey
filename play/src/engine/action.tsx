@@ -45,14 +45,14 @@ export function StarCount({ got, goal }: { got: number; goal: number }) {
   return (
     <div
       role="img"
-      className="pointer-events-none flex justify-center gap-1 short:absolute short:left-3 short:top-2 short:z-10"
+      className="pointer-events-none mx-auto flex justify-center gap-1 rounded-full bg-white/90 px-3 py-1 short:absolute short:left-3 short:top-2 short:z-10"
       aria-label={t('runner.gotOf', { found: got, total: goal })}
     >
       {Array.from({ length: goal }, (_, i) => (
         <Star
           key={i}
           aria-hidden
-          className={cn('size-8', i < got ? 'fill-sun text-warning' : 'fill-white text-ink/25')}
+          className={cn('size-8', i < got ? 'fill-sun text-warning' : 'fill-ink/5 text-ink/25')}
         />
       ))}
     </div>

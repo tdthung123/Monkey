@@ -86,7 +86,7 @@ export function Catch({ config, onSolved, onMiss, onHit }: RunnerProps<ActionCon
         }}
         role="group"
         aria-label={t('runner.playArea')}
-        className="relative h-[58dvh] min-h-64 short:h-[calc(100dvh-7rem)] short:min-h-0 w-full touch-none overflow-hidden rounded-child bg-linear-to-b from-sky-50 to-mint"
+        className="relative h-[58dvh] min-h-64 short:h-[calc(100dvh-7rem)] short:min-h-0 w-full touch-none overflow-hidden rounded-child border-4 border-white shadow-lg shadow-black/10 bg-linear-to-b from-sky-50 to-mint"
       >
         {!done &&
           items.map((i) => (

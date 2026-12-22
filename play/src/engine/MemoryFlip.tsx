@@ -80,18 +80,18 @@ export function MemoryFlip({ config, onSolved, onMiss, onHit }: RunnerProps<Memo
               }
               data-face={faceUp ? 'up' : 'down'}
               className={cn(
-                'flex aspect-square w-full items-center justify-center rounded-child border-4 shadow-sm transition-transform duration-200 active:scale-95',
+                'flex aspect-square w-full items-center justify-center rounded-child border-4 chunky',
                 matched.includes(pairOf(card))
-                  ? 'border-mint bg-mint-50'
+                  ? 'border-mint bg-mint-50 edge-green-500'
                   : faceUp
-                    ? 'border-sky bg-white'
-                    : 'border-white bg-sky',
+                    ? 'border-white bg-white edge-sky-300'
+                    : 'border-white edge-violet-900 bg-linear-to-br from-violet-400 to-violet-600',
               )}
             >
               {faceUp ? (
                 <MediaImage mediaId={imageOf(card)} className="size-3/4" />
               ) : (
-                <Sparkles className="size-1/3 text-white" aria-hidden />
+                <Sparkles className="size-1/2 fill-sun text-sun" aria-hidden />
               )}
             </button>
           </li>

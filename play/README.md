@@ -23,6 +23,7 @@ npm run build    # ra thư mục dist/
 
 - Từ vựng, chữ cái, hình dán: `src/content/vocab.ts`
 - Bài học và trò chơi: `src/content/lessons.ts`; hình nối điểm, tô màu, mê cung: `src/content/puzzles.ts`
+- Cảnh nền và con vật của từng chủ đề: `src/worlds.ts`
 - Đồ trong nhà khỉ con, giá và đồ chơi thưởng: `src/content/house.ts`
 
 Đừng đổi `id` của bài học đã có: tiến độ của bé lưu theo `id` đó.

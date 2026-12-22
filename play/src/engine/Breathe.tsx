@@ -44,7 +44,10 @@ export function Breathe({ config, onSolved }: RunnerProps<BreatheConfig>) {
           <MediaImage mediaId="relieved-face" className="size-40" />
         </div>
       </div>
-      <p aria-live="polite" className="min-h-12 text-4xl font-extrabold">
+      <p
+        aria-live="polite"
+        className="min-h-12 rounded-full bg-white px-5 py-1 font-extrabold shadow-md shadow-black/10 text-4xl"
+      >
         {half < 0 ? '' : breathingIn ? config.breatheIn : config.breatheOut}
       </p>
     </div>

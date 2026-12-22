@@ -68,7 +68,7 @@ export function Peekaboo({ config, onSolved, onMiss, onHit }: RunnerProps<Action
     <div className="relative flex w-full max-w-3xl flex-col gap-3">
       <StarCount got={got} goal={config.goal} />
       <div
-        className="grid touch-manipulation grid-cols-2 gap-3 rounded-child bg-mint p-3 sm:grid-cols-3 landscape:grid-cols-3"
+        className="grid touch-manipulation grid-cols-2 gap-3 rounded-child border-4 border-white bg-mint p-3 shadow-lg shadow-black/10 sm:grid-cols-3 landscape:grid-cols-3"
         role="group"
         aria-label={t('runner.playArea')}
       >

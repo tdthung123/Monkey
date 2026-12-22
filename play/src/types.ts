@@ -156,7 +156,6 @@ export interface Topic {
   id: TopicId;
   name: string;
   icon: string;
-  color: string;
 }
 
 export interface Lesson {

@@ -4,8 +4,10 @@ import { Confetti } from './Confetti';
 import type { HouseItem } from './content/house';
 import { GIFT } from './content/lessons';
 import { Picture } from './Picture';
+import { Rays } from './Rays';
 import { paths } from './route';
 import { useSound } from './sound';
+import { giftButton, goButton } from './styles';
 import { giftsWaiting, openGift, useProgress } from './store';
 import { Title } from './Title';
 
@@ -36,31 +38,28 @@ export function GiftPage() {
   return (
     <>
       <Title back={paths.home}>Quà của bé</Title>
-      <div className="mx-auto flex max-w-xl flex-col items-center gap-6 rounded-child bg-white p-6 text-center shadow-sm">
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-6 overflow-hidden rounded-child border-4 border-white bg-white/95 p-6 text-center shadow-xl">
         {found ? (
           <>
             <Confetti />
-            <div className="flex size-52 animate-[celebrate_400ms_ease-out] items-center justify-center rounded-full bg-sun">
-              <Picture id={'icon' in found ? found.icon : 'banana'} className="size-36" />
+            <div className="relative isolate flex size-52 animate-[celebrate_400ms_ease-out] items-center justify-center">
+              <Rays />
+              <Picture
+                id={'icon' in found ? found.icon : 'banana'}
+                className="size-40 drop-shadow-lg"
+              />
             </div>
-            <p className="text-3xl font-extrabold">
+            <p className="font-black text-3xl">
               {'icon' in found ? `Bé có ${found.name}!` : `Bé có ${found.bananas} quả chuối!`}
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               {waiting > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setFound(null)}
-                  className="flex min-h-16 items-center gap-3 rounded-child bg-rose px-6 text-2xl font-extrabold active:scale-95"
-                >
+                <button type="button" onClick={() => setFound(null)} className={giftButton}>
                   <Picture id="wrapped-gift" className="size-10" />
                   Mở quà nữa
                 </button>
               )}
-              <a
-                href={paths.house}
-                className="flex min-h-16 items-center gap-3 rounded-child bg-brand px-6 text-2xl font-extrabold text-white active:scale-95"
-              >
+              <a href={paths.house} className={goButton}>
                 <Picture id="house-with-garden" className="size-10" />
                 Vào nhà khỉ
               </a>
@@ -71,9 +70,10 @@ export function GiftPage() {
             type="button"
             onClick={tap}
             aria-label="Mở quà"
-            className="active:scale-90"
+            className="relative isolate p-6 active:scale-90"
             style={{ transform: `scale(${1 + taps * 0.12})` }}
           >
+            <Rays />
             <Picture
               id="wrapped-gift"
               className="size-56 animate-[wiggle_600ms_ease-in-out_infinite]"

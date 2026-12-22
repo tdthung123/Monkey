@@ -4,9 +4,11 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { cn } from './cn';
 import { HOUSE_ITEMS, isWorn, TOYS, type HouseItem, type Toy } from './content/house';
 import { HOUSE_HELLO, THANKS } from './content/lessons';
+import { Monkey } from './Monkey';
 import { Picture } from './Picture';
 import { paths } from './route';
 import { useSound } from './sound';
+import { sign, sunButton } from './styles';
 import { buy, feedMonkey, moveItem, roundsPlayed, toggleItem, useProgress } from './store';
 import { Title } from './Title';
 import { BubblesToy, DrawingToy, PianoToy } from './Toys';
@@ -52,6 +54,63 @@ function Movable({ item, x, y }: { item: HouseItem; x: number; y: number }) {
   );
 }
 
+/** Wallpaper, a window with curtains, bunting, floorboards and a rug. */
+function Walls() {
+  return (
+    <svg
+      viewBox="0 0 120 100"
+      preserveAspectRatio="none"
+      className="absolute inset-0 size-full"
+      aria-hidden
+    >
+      <defs>
+        <pattern id="paper" width="12" height="12" patternUnits="userSpaceOnUse">
+          <rect width="12" height="12" fill="#ffe3ec" />
+          <rect width="6" height="12" fill="#ffd3e1" />
+          <circle cx="9" cy="4" r="1" fill="#fff" />
+        </pattern>
+        <pattern id="boards" width="40" height="8" patternUnits="userSpaceOnUse">
+          <rect width="40" height="8" fill="#e8b272" />
+          <path d="M0 0h40M0 4h40M10 0v4M30 4v4" stroke="#cf9450" strokeWidth=".6" />
+        </pattern>
+      </defs>
+      <rect width="120" height="60" fill="url(#paper)" />
+      <rect y="58" width="120" height="42" fill="url(#boards)" />
+      <rect y="56" width="120" height="3" fill="#fff" />
+      <ellipse cx="60" cy="80" rx="40" ry="13" fill="#5bb7f0" />
+      <ellipse cx="60" cy="80" rx="33" ry="10" fill="#a8dcfb" />
+      <ellipse cx="60" cy="80" rx="24" ry="7" fill="#fff" opacity=".7" />
+      <rect x="10" y="16" width="28" height="27" rx="2" fill="#fff" />
+      <rect x="12" y="18" width="24" height="23" fill="#8fd8ff" />
+      <circle cx="30" cy="24" r="3" fill="#ffd84d" />
+      <path d="M12 36q7-7 13-2t11-1v8H12Z" fill="#7bcf56" />
+      <path d="M24 18v23M12 29h24" stroke="#fff" strokeWidth="1.5" />
+      <path d="M8 14h14q-1 15-12 18l-2 13ZM40 14H26q1 15 12 18l2 13Z" fill="#ff8a5c" />
+      <rect x="6" y="12.5" width="36" height="2.5" rx="1.2" fill="#b9733a" />
+      <path d="M0 1q60 14 120 0" fill="none" stroke="#fff" strokeWidth=".8" />
+      {[8, 22, 36, 50, 64, 78, 92, 106].map((x, i) => {
+        const y = 1 + (7 * x * (120 - x)) / 3600;
+        const color = ['#ff6b8b', '#ffd84d', '#4cc36a', '#3aa5ef'][i % 4];
+        return <path key={x} d={`M${x} ${y}h7l-3.5 8Z`} fill={color} />;
+      })}
+    </svg>
+  );
+}
+
+/** The striped roof of the shop. */
+function Awning() {
+  return (
+    <div
+      aria-hidden
+      className="h-7"
+      style={{
+        background:
+          'radial-gradient(circle at 50% 0, #ff5d73 0 1.25rem, transparent 1.300rem) 0 0/5rem 100%, radial-gradient(circle at 50% 0, #fff 0 1.25rem, transparent 1.300rem) 2.500rem 0/5rem 100%',
+      }}
+    />
+  );
+}
+
 function Room() {
   const { room, hat, face, bananas } = useProgress();
   const { say, note } = useSound();
@@ -70,24 +129,17 @@ function Room() {
       <div
         role="group"
         aria-label="Phòng của khỉ con"
-        className="relative aspect-square w-full overflow-hidden rounded-child bg-linear-to-b from-sun-50 from-55% to-[#e3bd8d] to-55% shadow-sm sm:aspect-4/3"
+        className="relative aspect-square w-full overflow-hidden rounded-child border-6 border-white shadow-xl shadow-black/15 sm:aspect-4/3"
       >
-        <span className="absolute left-[8%] top-[9%] size-[22%]">
-          <Picture id="window" className="size-full" />
-        </span>
+        <Walls />
         <button
           type="button"
           onClick={hop}
           aria-label="Khỉ con"
-          className="absolute left-1/2 top-[58%] z-[58] size-[34%] -translate-x-1/2 -translate-y-1/2"
+          className="absolute left-1/2 top-[56%] z-[62] w-[30%] -translate-x-1/2 -translate-y-1/2 sm:w-[25%]"
         >
-          <span
-            key={hops}
-            className={cn('relative block size-full', hops > 0 && 'animate-[hop_500ms_ease-out]')}
-          >
-            <Picture id="monkey-face" className="size-full" />
-            {face && <Picture id={face} className="absolute left-[20%] top-[14%] size-[60%]" />}
-            {hat && <Picture id={hat} className="absolute -top-[36%] left-[18%] size-[64%]" />}
+          <span key={hops} className={cn('block', hops > 0 && 'animate-[hop_500ms_ease-out]')}>
+            <Monkey hat={hat} face={face} className="w-full drop-shadow-md" />
           </span>
         </button>
         {HOUSE_ITEMS.filter((i) => room[i.icon]).map((i) => (
@@ -98,7 +150,7 @@ function Room() {
         type="button"
         onClick={feed}
         disabled={bananas < 1}
-        className="mx-auto mt-3 flex min-h-16 items-center gap-3 rounded-child bg-sun px-6 text-2xl font-extrabold active:scale-95 disabled:opacity-40"
+        className={cn(sunButton, 'mx-auto mt-4 disabled:opacity-60')}
       >
         <Picture id="banana" className="size-10" />
         Cho khỉ ăn
@@ -120,14 +172,16 @@ function Shop() {
   };
   return (
     <section className="mt-6">
-      <h2 className="mb-3 flex items-center gap-2 text-2xl font-extrabold">
+      <h2 className="flex items-center gap-2 rounded-t-child bg-white px-4 py-3 font-black text-3xl text-brand-dark">
+        <Picture id="convenience-store" className="size-10" />
         Cửa hàng
-        <span className="ml-auto flex items-center gap-1 rounded-full bg-sun px-4 py-1">
+        <span className="ml-auto flex items-center gap-1 rounded-full bg-sun px-4 text-2xl text-ink">
           <Picture id="banana" className="size-8" />
           <span aria-label={`Bé có ${bananas} quả chuối`}>{bananas}</span>
         </span>
       </h2>
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+      <Awning />
+      <div className="grid grid-cols-3 gap-3 rounded-b-child bg-white/80 p-3 pt-6 sm:grid-cols-4 md:grid-cols-6">
         {HOUSE_ITEMS.map((item) => {
           const mine = owned.includes(item.icon);
           const inUse = isWorn(item)
@@ -141,12 +195,12 @@ function Shop() {
               aria-pressed={mine ? inUse : undefined}
               aria-label={mine ? item.name : `${item.name}, giá ${item.price} quả chuối`}
               className={cn(
-                'flex min-h-32 flex-col items-center justify-center gap-1 rounded-child border-4 p-2 active:scale-95',
+                'flex min-h-32 flex-col items-center justify-center gap-1 rounded-child border-4 p-2 chunky',
                 inUse
-                  ? 'border-success/50 bg-mint'
+                  ? 'border-white bg-mint edge-green-600'
                   : mine
-                    ? 'border-mint bg-white'
-                    : 'border-white bg-white',
+                    ? 'border-mint bg-white edge-green-300'
+                    : 'border-white bg-sun-50 edge-amber-300',
               )}
             >
               <Picture
@@ -195,23 +249,23 @@ export function HousePage({ toy }: { toy?: string }) {
       <Title back={paths.home}>Nhà của khỉ con</Title>
       <Room />
       <section className="mt-6">
-        <h2 className="mb-3 text-2xl font-extrabold">Đồ chơi</h2>
+        <h2 className={cn(sign, 'mb-3 w-fit text-2xl')}>Đồ chơi</h2>
         <div className="grid grid-cols-3 gap-3">
           {(Object.keys(TOYS) as Toy[]).map((id) => {
             const { rounds: needed, icon, name } = TOYS[id];
             const box =
-              'flex min-h-36 flex-col items-center justify-center gap-2 rounded-child p-2 text-center text-lg font-extrabold';
+              'flex min-h-36 flex-col items-center justify-center gap-2 rounded-child border-4 border-white p-2 text-center font-black text-lg leading-tight';
             return rounds >= needed ? (
               <a
                 key={id}
                 href={paths.toy(id)}
-                className={cn(box, 'bg-lavender shadow-sm active:scale-95')}
+                className={cn(box, 'chunky edge-violet-600 bg-lavender')}
               >
                 <Picture id={icon} className="size-16" />
                 {name}
               </a>
             ) : (
-              <span key={id} className={cn(box, 'bg-ink/5 text-ink-soft')}>
+              <span key={id} className={cn(box, 'bg-white/70 text-ink-soft')}>
                 <Lock className="size-10" aria-hidden />
                 <span>
                   {rounds}/{needed} màn

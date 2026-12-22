@@ -23,12 +23,12 @@ import {
 } from './vocab';
 
 export const TOPICS: Topic[] = [
-  { id: 'letters', name: 'Chữ cái', icon: 'input-latin-letters', color: 'bg-sky' },
-  { id: 'math', name: 'Số và đếm', icon: 'input-numbers', color: 'bg-mint' },
-  { id: 'shapes', name: 'Màu và hình', icon: 'artist-palette', color: 'bg-sun' },
-  { id: 'world', name: 'Quanh bé', icon: 'globe-showing-asia-australia', color: 'bg-peach' },
-  { id: 'thinking', name: 'Trò chơi', icon: 'puzzle-piece', color: 'bg-lavender' },
-  { id: 'emotions', name: 'Cảm xúc', icon: 'smiling-face-with-smiling-eyes', color: 'bg-rose' },
+  { id: 'letters', name: 'Chữ cái', icon: 'input-latin-letters' },
+  { id: 'math', name: 'Số và đếm', icon: 'input-numbers' },
+  { id: 'shapes', name: 'Màu và hình', icon: 'artist-palette' },
+  { id: 'world', name: 'Quanh bé', icon: 'globe-showing-asia-australia' },
+  { id: 'thinking', name: 'Trò chơi', icon: 'puzzle-piece' },
+  { id: 'emotions', name: 'Cảm xúc', icon: 'smiling-face-with-smiling-eyes' },
 ];
 
 // --- helpers -----------------------------------------------------------------------------
