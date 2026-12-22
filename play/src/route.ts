@@ -14,6 +14,10 @@ export const paths = {
   toy: (id: string) => `#/house/${id}`,
   gift: '#/gift',
   adult: '#/adult',
+  who: '#/who',
+  daily: '#/daily',
+  duo: '#/duo',
+  duoGame: (id: string) => `#/duo/${id}`,
 };
 
 const subscribe = (fn: () => void) => {

@@ -2,10 +2,14 @@ import { useSyncExternalStore } from 'react';
 
 import { HOUSE_ITEMS, isWorn, type HouseItem } from './content/house';
 import { STOPS, type Stop } from './content/journey';
+import { questOf } from './content/daily';
+import { LESSONS } from './content/lessons';
 import { STICKERS } from './content/vocab';
+import { removeDrawingsOf } from './drawings';
+import { addChild, children, dropChild, progressKey, selectChild } from './profiles';
+import type { TopicId } from './types';
 
 // Everything stays on this device. Nothing is ever sent anywhere.
-const KEY = 'be-vui-hoc.v1';
 
 export interface LevelRecord {
   times: number;
@@ -29,12 +33,22 @@ export interface Progress {
   giftsOpened: number;
   /** Stops of Mina's journey where the golden banana was found; `intro` once it was told. */
   journey: string[];
+  /** Per local day: finished rounds, and seconds of play. */
+  perDay: Record<string, { rounds: number; seconds: number }>;
+  /** Ids of the drawings on the wall of the house. */
+  hung: string[];
+  /** The last day whose small task was done, and whether its box was opened. */
+  quest: { day: string; opened: boolean } | null;
 }
 
 /** Bananas for every finished round, plus one when nearly all was right at once. */
 const BANANAS = 3;
 /** A gift after every third finished round. */
 const ROUNDS_PER_GIFT = 3;
+/** In the box of the day. */
+export const SURPRISE_BANANAS = 5;
+/** How many drawings fit on the wall. */
+export const WALL = 3;
 /** What a gift holds once the child owns everything. */
 const GIFT_BANANAS = 10;
 
@@ -49,6 +63,9 @@ const empty = (): Progress => ({
   face: null,
   giftsOpened: 0,
   journey: [],
+  perDay: {},
+  hung: [],
+  quest: null,
 });
 
 export const roundsPlayed = (p: Pick<Progress, 'done'>) =>
@@ -76,15 +93,20 @@ export function parse(raw: string | null): Progress {
       face: typeof value.face === 'string' ? value.face : null,
       giftsOpened: typeof value.giftsOpened === 'number' ? value.giftsOpened : 0,
       journey: Array.isArray(value.journey) ? value.journey : [],
+      perDay: isRecord(value.perDay) ? (value.perDay as Progress['perDay']) : {},
+      hung: Array.isArray(value.hung) ? value.hung : [],
+      quest: isRecord(value.quest) ? (value.quest as Progress['quest']) : null,
     };
   } catch {
     return empty();
   }
 }
 
+const key = () => progressKey(children().current);
+
 function read(): Progress {
   try {
-    return parse(localStorage.getItem(KEY));
+    return parse(localStorage.getItem(key()));
   } catch {
     return empty();
   }
@@ -96,7 +118,7 @@ const listeners = new Set<() => void>();
 function save(next: Progress) {
   state = next;
   try {
-    localStorage.setItem(KEY, JSON.stringify(next));
+    localStorage.setItem(key(), JSON.stringify(next));
   } catch {
     // Private browsing or a full disk: progress lasts until the page is closed.
   }
@@ -106,7 +128,7 @@ function save(next: Progress) {
 if (typeof window !== 'undefined') {
   // Another tab saved: take its version, so this tab does not overwrite it later.
   window.addEventListener('storage', (e) => {
-    if (e.key !== KEY && e.key !== null) return;
+    if (e.key !== key() && e.key !== null) return;
     state = read();
     listeners.forEach((fn) => fn());
   });
@@ -127,11 +149,29 @@ export const current = () => state;
 export const levelKey = (lessonId: string, level: number) => `${lessonId}#${level}`;
 
 /** Local calendar day, e.g. 2026-12-22. */
-const today = () => {
-  const d = new Date();
+export const localDay = (d = new Date()) => {
   const two = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 };
+
+/** Marks today's small task as done when this was it. */
+function withQuest(p: Progress, did?: TopicId | 'draw'): Progress {
+  const day = localDay();
+  if (did !== questOf(day).topic || p.quest?.day === day) return p;
+  return { ...p, quest: { day, opened: false } };
+}
+export const questState = (p: Progress): 'todo' | 'done' | 'opened' =>
+  p.quest?.day !== localDay() ? 'todo' : p.quest.opened ? 'opened' : 'done';
+
+/** Opens the box of today; the bananas come only once. */
+export function openSurprise() {
+  if (questState(state) !== 'done') return;
+  save({
+    ...state,
+    bananas: state.bananas + SURPRISE_BANANAS,
+    quest: { day: localDay(), opened: true },
+  });
+}
 
 /** Saves a finished level and returns the sticker (a new one while there are any) and bananas. */
 export function finishLevel(
@@ -144,11 +184,17 @@ export function finishLevel(
   const pool = missing.length ? missing : STICKERS;
   const sticker = pool[Math.floor(Math.random() * pool.length)];
   const key = levelKey(lessonId, level);
-  const day = today();
+  const day = localDay();
   const bananas = BANANAS + (questions > 0 && firstTry / questions >= 0.8 ? 1 : 0);
+  const topic = LESSONS.find((l) => l.id === lessonId)?.topic;
+  const spent = state.perDay[day];
   save({
-    ...state,
+    ...withQuest(state, topic),
     bananas: state.bananas + bananas,
+    perDay: {
+      ...state.perDay,
+      [day]: { rounds: (spent?.rounds ?? 0) + 1, seconds: spent?.seconds ?? 0 },
+    },
     done: {
       ...state.done,
       [key]: { times: (state.done[key]?.times ?? 0) + 1, firstTry, questions, last: day },
@@ -240,4 +286,67 @@ export function feedMonkey(): boolean {
   return true;
 }
 
+export function addSeconds(seconds: number) {
+  const day = localDay();
+  const spent = state.perDay[day];
+  save({
+    ...state,
+    perDay: {
+      ...state.perDay,
+      [day]: { rounds: spent?.rounds ?? 0, seconds: (spent?.seconds ?? 0) + seconds },
+    },
+  });
+}
+
+/** A new drawing was saved: it goes on the wall, in place of the oldest when that is full. */
+export const hangDrawing = (id: string) =>
+  save({ ...withQuest(state, 'draw'), hung: [...state.hung, id].slice(-WALL) });
+export const takeDown = (id: string) =>
+  save({ ...state, hung: state.hung.filter((x) => x !== id) });
+
 export const clearProgress = () => save(empty());
+
+/** The progress of any child, for the grown-ups' page. */
+export function progressOf(id: string): Progress {
+  if (id === children().current) return state;
+  try {
+    return parse(localStorage.getItem(progressKey(id)));
+  } catch {
+    return empty();
+  }
+}
+export function clearProgressOf(id: string) {
+  if (id === children().current) return clearProgress();
+  try {
+    localStorage.removeItem(progressKey(id));
+  } catch {
+    // Nothing was saved then.
+  }
+}
+
+// --- children ----------------------------------------------------------------------------
+
+function reload() {
+  state = read();
+  listeners.forEach((fn) => fn());
+}
+export function playAs(id: string) {
+  selectChild(id);
+  reload();
+}
+export function playAsNew(animal: string) {
+  addChild(animal);
+  reload();
+}
+/** Forgets a child and everything saved for it. */
+export function removeChild(id: string) {
+  if (children().list.length < 2) return;
+  dropChild(id);
+  try {
+    localStorage.removeItem(progressKey(id));
+  } catch {
+    // Nothing was saved then.
+  }
+  void removeDrawingsOf(id).catch(() => {});
+  reload();
+}

@@ -48,6 +48,6 @@ export const isWorn = (item: HouseItem) => item.kind === 'hat' || item.kind === 
 export const TOYS = {
   bubbles: { rounds: 3, icon: 'bubbles', name: 'Bong bóng' },
   piano: { rounds: 6, icon: 'musical-keyboard', name: 'Đàn' },
-  drawing: { rounds: 10, icon: 'artist-palette', name: 'Bảng vẽ' },
+  drawing: { rounds: 0, icon: 'artist-palette', name: 'Góc vẽ' },
 };
 export type Toy = keyof typeof TOYS;

@@ -6,7 +6,7 @@ import { cn } from './cn';
 import { MINA_SAYS, stopOf } from './content/journey';
 import { FINISHED, LESSONS, TOPICS } from './content/lessons';
 import { STICKERS } from './content/vocab';
-import { Monkey } from './Monkey';
+import { Mina } from './Mina';
 import { JourneyBanner, JourneyPage } from './Journey';
 import { MuteButton } from './MuteButton';
 import { Confetti } from './Confetti';
@@ -18,9 +18,23 @@ import { paths, useRoute } from './route';
 import { Rays } from './Rays';
 import { Hills, Scene } from './Scene';
 import { useSound } from './sound';
-import { giftButton, goButton, sign, sunButton } from './styles';
+import { giftButton, goButton, roundButton, sign, sunButton } from './styles';
 import { Title } from './Title';
-import { finishLevel, giftsWaiting, levelKey, useProgress, type Progress } from './store';
+import { DailyBanner, DailyPage } from './DailyPage';
+import { DuoPage } from './DuoPage';
+import { children, currentChild, faceOf, useChildren } from './profiles';
+import { countPlayTime, useRest } from './rest';
+import { RestScreen } from './RestScreen';
+import { seasonOf } from './season';
+import { wasAsked, WhoPage } from './WhoPage';
+import {
+  finishLevel,
+  giftsWaiting,
+  levelKey,
+  questState,
+  useProgress,
+  type Progress,
+} from './store';
 import type { Lesson } from './types';
 import { world, type WorldId } from './worlds';
 
@@ -55,23 +69,56 @@ function DoneStar() {
 
 /** Mina says something, a different thing every time. */
 function TalkingMina() {
-  const { hat, face } = useProgress();
   const { say } = useSound();
   const [taps, setTaps] = useState(0);
+  const season = seasonOf(new Date());
+  const sayings = season ? [season.hello, ...MINA_SAYS] : MINA_SAYS;
   return (
     <button
       type="button"
       aria-label="Mina"
       onClick={() => {
-        say(MINA_SAYS[taps % MINA_SAYS.length]);
+        say(sayings[taps % sayings.length]);
         setTaps(taps + 1);
       }}
       className="w-28 shrink-0 sm:w-44 short:w-28"
     >
       <span key={taps} className={cn('block', taps > 0 && 'animate-[hop_500ms_ease-out]')}>
-        <Monkey hat={hat} face={face} className="w-full drop-shadow-lg" />
+        <Mina className="w-full drop-shadow-lg" />
       </span>
     </button>
+  );
+}
+
+/** On a holiday: its name, and something falling from the sky. */
+function SeasonSign() {
+  const season = seasonOf(new Date());
+  if (!season) return null;
+  return (
+    <>
+      <p
+        data-season={season.id}
+        className={cn(sign, 'mx-auto -mb-6 flex items-center gap-2 text-xl')}
+      >
+        <Picture id={season.prop} className="size-8" />
+        {season.name}
+      </p>
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        {Array.from({ length: 12 }, (_, i) => (
+          <Picture
+            key={i}
+            id={season.falling[i % season.falling.length]}
+            className="absolute -top-12 animate-[confetti_linear_infinite] opacity-80 motion-reduce:hidden"
+            style={{
+              left: `${(i * 37 + 5) % 100}%`,
+              width: 18 + ((i * 7) % 18),
+              animationDuration: `${14 + ((i * 5) % 11)}s`,
+              animationDelay: `${-i * 2.1}s`,
+            }}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -81,6 +128,7 @@ function HomePage() {
   const collected = STICKERS.filter((s) => progress.stickers[s]).length;
   return (
     <div className="flex flex-col gap-6">
+      <SeasonSign />
       <div className="flex items-end gap-1 pt-6 sm:justify-center sm:gap-4">
         <TalkingMina />
         <a
@@ -115,6 +163,7 @@ function HomePage() {
           Có quà cho bé!
         </a>
       )}
+      <DailyBanner />
       <JourneyBanner />
       <nav className="grid grid-cols-2 gap-4 md:grid-cols-3" aria-label="Chủ đề">
         {TOPICS.map((topic, i) => {
@@ -180,6 +229,20 @@ function HomePage() {
           <span className="mt-auto rounded-full bg-white px-4 text-xl">
             {collected}/{STICKERS.length}
           </span>
+        </a>
+        <a
+          href={paths.toy('drawing')}
+          className={cn(sunButton, 'edge-pink-900 flex-col gap-1! bg-rose! p-4 text-center')}
+        >
+          <Picture id="artist-palette" className="size-20" />
+          <span className="leading-tight">Góc vẽ</span>
+        </a>
+        <a
+          href={paths.duo}
+          className={cn(sunButton, 'edge-green-600 flex-col gap-1! bg-mint! p-4 text-center')}
+        >
+          <Picture id="handshake" className="size-20" />
+          <span className="leading-tight">Chơi hai người</span>
         </a>
       </div>
     </div>
@@ -337,6 +400,12 @@ function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
             <Picture key={i} id="banana" className="size-12" />
           ))}
         </p>
+        {questState(progress) === 'done' && (
+          <a href={paths.daily} className={cn(giftButton, 'edge-violet-900 w-full bg-violet-600!')}>
+            <Picture id="wrapped-gift" className="size-12" />
+            Mở hộp bất ngờ
+          </a>
+        )}
         {giftsWaiting(progress) > 0 && (
           <a href={paths.gift} className={cn(giftButton, 'w-full')}>
             <Picture
@@ -419,6 +488,9 @@ function Page({ route }: { route: string[] }) {
   if (page === 'house') return <HousePage toy={id} />;
   if (page === 'gift') return <GiftPage />;
   if (page === 'adult') return <AdultPage />;
+  if (page === 'who') return <WhoPage />;
+  if (page === 'daily') return <DailyPage />;
+  if (page === 'duo') return <DuoPage key={id} id={id} />;
   if (page === 'levels' && lesson) return <LevelsPage lesson={lesson} />;
   if (page === 'play' && lesson) {
     const level = Math.min(lesson.levels, Math.max(1, Math.trunc(Number(levelText)) || 1));
@@ -432,8 +504,23 @@ function worldOf(page: string, id: string, lesson?: Lesson): WorldId {
   if (page === 'levels' || page === 'play') return lesson?.topic ?? 'home';
   if (page === 'journey') return 'vietnam';
   if (page === 'stickers') return 'sea';
-  if (page === 'gift') return 'night';
+  if (page === 'gift' || page === 'daily') return 'night';
+  if (page === 'duo') return 'thinking';
   return 'home';
+}
+
+/** Who is playing; leads to the list of children. */
+function WhoButton() {
+  const child = currentChild(useChildren());
+  return (
+    <a
+      href={paths.who}
+      aria-label={child.name ? `Đang chơi: ${child.name}` : 'Ai đang chơi'}
+      className={cn(roundButton, 'overflow-hidden border-4 border-sun')}
+    >
+      <Picture id={faceOf(child)} className="size-11" />
+    </a>
+  );
 }
 
 export function App() {
@@ -441,47 +528,61 @@ export function App() {
   const path = route.join('/');
 
   const lesson = LESSONS.find((l) => l.id === route[1]);
+  const child = useChildren().current;
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [path]);
+  useEffect(countPlayTime, []);
+  // Several children: ask once who it is today.
+  useEffect(() => {
+    if (children().list.length < 2 || path) return;
+    if (!wasAsked()) window.location.hash = paths.who;
+  }, [path]);
+
+  const resting = useRest().until > 0 && route[0] !== 'adult';
 
   return (
-    <div
-      className={cn(
-        'mx-auto min-h-dvh max-w-5xl px-4 pt-3 font-child',
-        route[0] === 'play' ? 'pb-6 short:pb-2' : 'pb-16',
-      )}
-    >
-      {route[0] !== 'adult' && <Scene id={worldOf(route[0], route[1], lesson)} />}
-      {/* Playing: the whole screen is for the game, Player has its own close button. */}
-      <header
+    <>
+      <div
+        inert={resting}
         className={cn(
-          route[0] === 'play' ? 'hidden' : 'flex',
-          route[0] === 'journey' && 'short:hidden',
-          'mb-3 items-center gap-3',
+          'mx-auto min-h-dvh max-w-5xl px-4 pt-3 font-child',
+          route[0] === 'play' ? 'pb-6 short:pb-2' : 'pb-16',
         )}
       >
-        <a href={paths.home} className="flex flex-1 items-center gap-3" aria-label="Về nhà">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-full border-4 border-white bg-sun shadow-md">
-            <Picture id="monkey-face" className="size-10" />
-          </span>
-          <span className={cn(sign, 'whitespace-nowrap px-4! text-xl sm:text-2xl')}>
-            Bé vui học
-          </span>
-        </a>
-        <MuteButton />
-        <a
-          href={paths.adult}
-          aria-label="Góc người lớn"
-          className="flex size-11 items-center justify-center rounded-full bg-white text-ink-soft shadow-sm"
+        {route[0] !== 'adult' && <Scene id={worldOf(route[0], route[1], lesson)} />}
+        {/* Playing: the whole screen is for the game, Player has its own close button. */}
+        <header
+          className={cn(
+            route[0] === 'play' ? 'hidden' : 'flex',
+            (['journey', 'duo'].includes(route[0]) || route[1] === 'drawing') && 'short:hidden',
+            'mb-3 items-center gap-3',
+          )}
         >
-          <Lock className="size-5" aria-hidden />
-        </a>
-      </header>
-      <main>
-        <Page route={route} />
-      </main>
-    </div>
+          <a href={paths.home} className="flex flex-1 items-center gap-3" aria-label="Về nhà">
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-full border-4 border-white bg-sun shadow-md">
+              <Picture id="monkey-face" className="size-10" />
+            </span>
+            <span className={cn(sign, 'whitespace-nowrap px-4! text-2xl max-sm:hidden')}>
+              Bé vui học
+            </span>
+          </a>
+          <WhoButton />
+          <MuteButton />
+          <a
+            href={paths.adult}
+            aria-label="Góc người lớn"
+            className="flex size-11 items-center justify-center rounded-full bg-white text-ink-soft shadow-sm"
+          >
+            <Lock className="size-5" aria-hidden />
+          </a>
+        </header>
+        <main>
+          <Page key={child} route={route} />
+        </main>
+      </div>
+      {resting && <RestScreen />}
+    </>
   );
 }

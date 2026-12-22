@@ -41,8 +41,15 @@ function Stones({ count, big }: { count: number; big: boolean }) {
   );
 }
 
-/** o_an_quan: the old game of sowing pebbles, against Mina. Finishing it is what counts. */
-export function OAnQuan({ config, onSolved }: RunnerProps<OAnQuanConfig>) {
+/** o_an_quan: the old game of sowing pebbles, against Mina or somebody sitting next to you. Finishing it is what counts. */
+export function OAnQuan({
+  config,
+  onSolved,
+  friend,
+}: RunnerProps<OAnQuanConfig> & {
+  /** Two people play: their pictures, and what to do when the turn changes. */
+  friend?: { faces: string[]; onTurn: (who: Player) => void };
+}) {
   const { note, effect } = useSound();
   const [board, setBoard] = useState<Board>(() => start(config.stones));
   const [player, setPlayer] = useState<Player>(0);
@@ -79,23 +86,25 @@ export function OAnQuan({ config, onSolved }: RunnerProps<OAnQuanConfig>) {
         const next: Player = player === 0 ? 1 : 0;
         setBoard(refill(step.board, next));
         setPlayer(next);
+        friend?.onTurn(next);
       }
     }, STEP_MS);
     return () => clearTimeout(timer);
-  }, [steps, moves, player, config, note, effect]);
+  }, [steps, moves, player, config, note, effect, friend]);
 
   const resting = steps.length === 0 && !over;
   useEffect(() => {
-    if (!resting || player !== 1) return;
+    if (!resting || player !== 1 || friend) return;
     const timer = setTimeout(() => {
       const { from, direction } = minaMove(board, config.quan);
       setSteps(move(board, 1, from, direction, config.quan));
     }, THINK_MS);
     return () => clearTimeout(timer);
-  }, [resting, player, board, config]);
+  }, [resting, player, board, config, friend]);
 
-  const myTurn = resting && player === 0;
-  const mine = choices(board, 0);
+  const myTurn = resting && (player === 0 || Boolean(friend));
+  const mine = choices(board, player);
+  const faces = friend?.faces ?? ['child', 'monkey-face'];
   const square = (i: number) => {
     const free = myTurn && mine.includes(i);
     return (
@@ -135,7 +144,7 @@ export function OAnQuan({ config, onSolved }: RunnerProps<OAnQuanConfig>) {
         !over && player === who ? 'border-sun' : 'border-white',
       )}
     >
-      <MediaImage mediaId={who ? 'monkey-face' : 'child'} className="size-10" />
+      <MediaImage mediaId={faces[who]} className="size-10" />
       {Math.max(0, board.won[who])}
     </span>
   );
@@ -148,7 +157,13 @@ export function OAnQuan({ config, onSolved }: RunnerProps<OAnQuanConfig>) {
           aria-live="polite"
           className="rounded-full bg-white whitespace-nowrap px-3 py-1 text-base font-extrabold sm:text-xl"
         >
-          {over ? 'Hết ván!' : player === 0 ? 'Đến lượt bé' : 'Mina đang chơi'}
+          {over
+            ? 'Hết ván!'
+            : player === 0
+              ? 'Đến lượt bé'
+              : friend
+                ? 'Đến lượt bố mẹ'
+                : 'Mina đang chơi'}
         </span>
         {score(1)}
       </div>
@@ -176,7 +191,10 @@ export function OAnQuan({ config, onSolved }: RunnerProps<OAnQuanConfig>) {
               key={direction}
               type="button"
               disabled={picked === null}
-              onClick={() => picked !== null && play(picked, direction)}
+              onClick={() =>
+                // The arrows are directions on the screen; the upper row counts the other way.
+                picked !== null && play(picked, player === 0 ? direction : direction < 0 ? 1 : -1)
+              }
               aria-label={t(direction < 0 ? 'runner.left' : 'runner.right')}
               className="chunky edge-amber-600 flex h-18 w-28 items-center justify-center rounded-child border-4 border-white bg-sun disabled:opacity-50"
             >

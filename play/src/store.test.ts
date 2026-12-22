@@ -1,9 +1,11 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { questOf } from './content/daily';
 import { HOUSE_ITEMS } from './content/house';
 import { STOPS } from './content/journey';
 import { LESSONS } from './content/lessons';
 import {
+  addSeconds,
   buy,
   clearProgress,
   current,
@@ -12,10 +14,15 @@ import {
   finishStop,
   giftsWaiting,
   goldenBananas,
+  hangDrawing,
+  localDay,
   openGift,
+  openSurprise,
   parse,
+  questState,
   roundsPlayed,
   stopState,
+  SURPRISE_BANANAS,
   toggleItem,
 } from './store';
 
@@ -112,5 +119,40 @@ describe('rewards', () => {
     toggleItem(cap);
     expect(current().hat).toBeNull();
     expect(feedMonkey()).toBe(false);
+  });
+});
+
+describe('the small task of the day', () => {
+  it('is done by a round of its topic, and pays once', () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 22, 10) });
+    const { topic } = questOf('2026-12-22');
+    const other = LESSONS.find((l) => l.topic !== topic)!;
+    finishLevel(other.id, 1, 1, 5);
+    expect(questState(current())).toBe('todo');
+    if (topic === 'draw') hangDrawing('1');
+    else finishLevel(LESSONS.find((l) => l.topic === topic)!.id, 1, 1, 5);
+    expect(questState(current())).toBe('done');
+    const { bananas } = current();
+    openSurprise();
+    openSurprise();
+    expect(current().bananas).toBe(bananas + SURPRISE_BANANAS);
+    expect(questState(current())).toBe('opened');
+    // A new day, a new task; nothing is lost by staying away.
+    vi.setSystemTime(new Date(2026, 11, 25, 10));
+    expect(questState(current())).toBe('todo');
+    expect(current().bananas).toBe(bananas + SURPRISE_BANANAS);
+    vi.useRealTimers();
+  });
+
+  it('the wall holds the newest drawings', () => {
+    for (const id of ['1', '2', '3', '4']) hangDrawing(id);
+    expect(current().hung).toEqual(['2', '3', '4']);
+  });
+
+  it('counts rounds and time per day', () => {
+    addSeconds(10);
+    addSeconds(10);
+    finishLevel('farm', 1, 1, 5);
+    expect(current().perDay[localDay()]).toEqual({ rounds: 1, seconds: 20 });
   });
 });

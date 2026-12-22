@@ -1,10 +1,13 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { art } from '../art';
 import type { Activity } from '../types';
 import clips from './audio.json';
+import { ANIMALS } from '../profiles';
+import { allSeasons } from '../season';
+import { dailySentences, DUO_GAMES, PARENT, FACTS, QUESTS } from './daily';
 import { HOUSE_ITEMS, TOYS } from './house';
 import { FINISHED, GIFT, HOUSE_HELLO, LESSONS, PRAISE, THANKS, TOPICS, TRY_AGAIN } from './lessons';
 import { ENDING, INTRO, sentences, stopOf, STOPS } from './journey';
@@ -188,6 +191,25 @@ describe('lessons', () => {
     expect(unique(STOPS.map((s) => s.souvenir.icon))).toBe(true);
     // A game of the journey that no stop shows could never be found.
     for (const l of LESSONS) if (l.topic === 'vietnam') expect(stopOf(l.id), l.id).toBeTruthy();
+  });
+
+  it('daily tasks, holidays and children: pictures and voice', () => {
+    for (const s of [...dailySentences(), ...allSeasons().map((x) => x.hello)])
+      expect(CLIPS[s], s).toBeTruthy();
+    for (const q of QUESTS) art(q.icon);
+    for (const [icon] of FACTS) art(icon);
+    for (const x of allSeasons())
+      for (const id of [x.prop, ...x.falling, ...(x.hat ? [x.hat] : [])]) art(id);
+    for (const id of [...ANIMALS, PARENT, ...DUO_GAMES.map((g) => g.icon)]) art(id);
+  });
+
+  it('every picture named in a page exists', () => {
+    const dir = join(import.meta.dirname, '..');
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.tsx')))
+      for (const [, id] of readFileSync(join(dir, file), 'utf8').matchAll(
+        /<Picture\s[^>]*?\bid="([^"]+)"/g,
+      ))
+        art(id);
   });
 
   it('every clip in the list is a real file', () => {

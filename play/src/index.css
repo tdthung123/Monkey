@@ -46,6 +46,17 @@
   --text-child: 1.5rem; /* >= 24px */
 }
 
+/* Printing a certificate: one sheet, and nothing else of the page. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+  body:has(> .print-sheet) > #root {
+    display: none;
+  }
+}
+
 /* A thick button that sinks when pressed. Its lower edge is coloured with `edge-*`. */
 @utility chunky {
   --edge: rgb(0 0 0 / 0.2);

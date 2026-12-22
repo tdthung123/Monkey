@@ -58,7 +58,7 @@ export function MemoryFlip({ config, onSolved, onMiss, onHit }: RunnerProps<Memo
       ? 'grid-cols-2'
       : cards.length <= 12
         ? 'grid-cols-3 sm:grid-cols-4'
-        : 'grid-cols-4 sm:grid-cols-5';
+        : 'grid-cols-4 sm:grid-cols-5 short:grid-cols-8';
   const imageOf = (card: string) => config.pairs.find((p) => p.id === pairOf(card))?.image_id;
 
   return (
