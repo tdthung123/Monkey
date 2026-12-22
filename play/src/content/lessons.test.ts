@@ -8,7 +8,23 @@ import clips from './audio.json';
 import { ANIMALS } from '../profiles';
 import { allSeasons } from '../season';
 import { ageOf, AGES, listedIds, suggestions } from './ages';
-import { dailySentences, DUO_GAMES, PARENT, FACTS, QUESTS } from './daily';
+import { dailySentences, FACTS, QUESTS } from './daily';
+import {
+  ACT_ROUNDS,
+  ACTS,
+  DRAW_IDEAS,
+  DUO_GAMES,
+  duoSentences,
+  HANDS,
+  isNear,
+  LAST_MOVE,
+  LIKES,
+  MOVES,
+  PARENT,
+  pullOf,
+  SPOTS,
+  winner,
+} from './duo';
 import { gardenSentences, SEEDS } from './garden';
 import { HOUSE_ITEMS, TOYS } from './house';
 import { FINISHED, GIFT, HOUSE_HELLO, LESSONS, PRAISE, THANKS, TOPICS, TRY_AGAIN } from './lessons';
@@ -248,6 +264,7 @@ describe('lessons', () => {
     for (const [seed] of SEEDS) art(seed);
     for (const s of [
       ...dailySentences(),
+      ...duoSentences(),
       ...gardenSentences(),
       ...allSeasons().map((x) => x.hello),
     ])
@@ -259,9 +276,36 @@ describe('lessons', () => {
     for (const id of [...ANIMALS, PARENT, ...DUO_GAMES.map((g) => g.icon)]) art(id);
   });
 
+  it('games with a grown-up: pictures, and a fair chance for the child', () => {
+    for (const id of [
+      ...ACTS.map(([icon]) => icon),
+      ...LIKES.flatMap((l) => l.options),
+      ...[...MOVES, LAST_MOVE].map(([icon]) => icon),
+      ...SPOTS,
+      ...HANDS.map((h) => h.icon),
+    ])
+      art(id);
+    expect(unique(ACTS.map(([icon]) => icon)) && ACTS.length > ACT_ROUNDS).toBe(true);
+    for (const l of LIKES) expect(unique(l.options) && l.options.length === 4).toBe(true);
+    for (const steps of DRAW_IDEAS)
+      steps.forEach((s, i) => expect(s).toContain(i % 2 ? 'Bố mẹ' : 'Bé'));
+    // Rock beats scissors, scissors beat paper, paper beats rock; the same for both.
+    expect([winner(0, 1), winner(1, 2), winner(2, 0)]).toEqual([0, 0, 0]);
+    expect([winner(1, 0), winner(2, 1), winner(0, 2)]).toEqual([1, 1, 1]);
+    expect(winner(1, 1)).toBeNull();
+    // No single place is near all others, and rows do not wrap around.
+    expect(isNear(3, 4)).toBe(false);
+    for (let i = 0; i < SPOTS.length; i++)
+      expect(SPOTS.filter((_, j) => !isNear(i, j)).length).toBeGreaterThan(2);
+    // Three taps of a child hold against six of a grown-up.
+    expect(3 * pullOf(0, 0)).toBeGreaterThan(6 * pullOf(1, 0));
+    expect(3 * pullOf(0, 0)).toBeLessThan(8 * pullOf(1, 0));
+  });
+
   it('every picture named in a page exists', () => {
     const dir = join(import.meta.dirname, '..');
-    for (const file of readdirSync(dir).filter((f) => f.endsWith('.tsx')))
+    const files = [...readdirSync(dir), ...readdirSync(join(dir, 'duo')).map((f) => `duo/${f}`)];
+    for (const file of files.filter((f) => f.endsWith('.tsx')))
       for (const [, id] of readFileSync(join(dir, file), 'utf8').matchAll(
         /<Picture\s[^>]*?\bid="([^"]+)"/g,
       ))

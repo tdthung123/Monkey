@@ -94,17 +94,6 @@ export const REST = 'Mắt mình mỏi rồi. Bé nghỉ một chút, uống nư
 export const RESTED = 'Mina dậy rồi! Mình chơi tiếp nhé!';
 export const DRAW_HELLO = 'Bé vẽ gì cũng được. Vẽ xong, mình treo lên nhà Mina nhé!';
 export const DRAW_SAVED = 'Bức tranh đẹp quá! Mina treo lên tường nhé!';
-/** Games for two on one device. */
-export const DUO_GAMES = [
-  { id: 'memory', name: 'Lật thẻ tìm đôi', icon: 'joker' },
-  { id: 'oanquan', name: 'Ô ăn quan', icon: 'rock' },
-];
-/** The grown-up in them, whoever it is. */
-export const PARENT = 'person-superhero';
-export const DUO_HELLO = 'Bé rủ bố mẹ chơi cùng nhé!';
-export const TURN: [string, string] = ['Đến lượt bé!', 'Đến lượt bố mẹ!'];
-export const WON: [string, string] = ['Bé thắng rồi! Giỏi quá!', 'Bố mẹ thắng rồi! Giỏi quá!'];
-export const DRAW_GAME = 'Hai bên bằng điểm nhau! Cả hai đều giỏi!';
 
 /** Every sentence here that is read aloud. */
 export const dailySentences = () => [
@@ -120,8 +109,4 @@ export const dailySentences = () => [
   RESTED,
   DRAW_HELLO,
   DRAW_SAVED,
-  DUO_HELLO,
-  ...TURN,
-  ...WON,
-  DRAW_GAME,
 ];

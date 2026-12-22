@@ -21,7 +21,7 @@ const FEATURES = [
   ['ferris-wheel', 'Khu vui chơi', 'Nấu ăn, câu cá, xây tháp, gõ nhịp cùng Mina.'],
   ['sunflower', 'Vườn của bé', 'Mỗi ngày tưới một lần, cây lớn dần.'],
   ['artist-palette', 'Góc vẽ', 'Bé vẽ rồi treo tranh trong nhà Mina.'],
-  ['handshake', 'Chơi hai người', 'Ô ăn quan và lật thẻ cùng bố mẹ.'],
+  ['people-hugging', 'Chơi cùng bố mẹ', 'Diễn và đoán, trốn tìm, kéo co, vẽ chung.'],
   ['alarm-clock', 'Giờ nghỉ', 'Bố mẹ đặt giờ, tới lúc thì Mina đi ngủ.'],
 ] as const;
 
