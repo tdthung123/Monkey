@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { art } from '../art';
 import type { Activity } from '../types';
 import clips from './audio.json';
-import { FINISHED, LESSONS, PRAISE, TOPICS, TRY_AGAIN } from './lessons';
+import { HOUSE_ITEMS, TOYS } from './house';
+import { FINISHED, GIFT, HOUSE_HELLO, LESSONS, PRAISE, THANKS, TOPICS, TRY_AGAIN } from './lessons';
 import { LETTERS, STICKERS } from './vocab';
 
 const CLIPS = clips as Record<string, string>;
@@ -14,7 +15,8 @@ const ROUNDS = 200;
 function pictures(a: Activity): string[] {
   const found: string[] = [];
   JSON.stringify(a.config, (key, value) => {
-    if (/image(_[ab])?_id$/.test(key) && typeof value === 'string') found.push(value);
+    if (/image(_[ab])?_id$|^(hero|goal|food)$/.test(key) && typeof value === 'string')
+      found.push(value);
     return value;
   });
   return found;
@@ -59,6 +61,62 @@ function problems(a: Activity): string[] {
       bad(a.config.image_a_id !== a.config.image_b_id, 'hai tranh giống nhau');
       bad(!a.config.image_b_id.includes('undefined'), 'thiếu hình thay thế');
       break;
+    case 'balloons':
+    case 'peekaboo':
+    case 'catch': {
+      const ids = a.config.others.map((o) => o.id);
+      bad(ids.length >= 2 && unique(ids), `hình khác: ${ids}`);
+      bad(!ids.includes(a.config.target.id), 'hình đúng nằm trong nhóm sai');
+      break;
+    }
+    case 'trace':
+      bad(a.config.text.length > 0, 'không có chữ');
+      break;
+    case 'feed':
+      bad(a.config.available > a.config.count, 'thiếu đồ ăn');
+      break;
+    case 'dots':
+      a.config.points.forEach(([x1, y1], i) =>
+        a.config.points.slice(i + 1).forEach(([x2, y2]) => {
+          // The dots are 44px wide in a square of at least 300px.
+          bad(Math.hypot(x1 - x2, y1 - y2) >= 14, `hai điểm quá gần: ${x1},${y1} ${x2},${y2}`);
+        }),
+      );
+      break;
+    case 'paint':
+      a.config.palette.forEach((c) =>
+        bad(
+          a.config.regions.some((r) => r.color === c),
+          `màu không dùng: ${c}`,
+        ),
+      );
+      break;
+    case 'maze': {
+      const { size, open } = a.config;
+      const step: Record<string, number> = { u: -size, d: size, l: -1, r: 1 };
+      const seen = new Set([0]);
+      for (const cell of seen) for (const way of open[cell]) seen.add(cell + step[way]);
+      bad(seen.size === size * size && open.length === size * size, 'mê cung bị tắc');
+      break;
+    }
+    case 'simon':
+      a.config.image_ids.forEach(art);
+      bad(unique(a.config.image_ids) && a.config.image_ids.length === 4, 'hình bị trùng');
+      break;
+    case 'vanish':
+      [...a.config.image_ids, ...a.config.options].forEach(art);
+      bad(
+        a.config.options.filter((o) => a.config.image_ids.includes(o)).join() === a.config.missing,
+        'chỉ một lựa chọn được từng có mặt',
+      );
+      bad(a.config.options.length === 3, 'thiếu lựa chọn');
+      break;
+    case 'order':
+      bad(unique(a.config.sizes), 'hai cỡ bằng nhau');
+      break;
+    case 'breathe':
+      for (const s of [a.config.breatheIn, a.config.breatheOut]) bad(Boolean(CLIPS[s]), s);
+      break;
     case 'jigsaw':
       break;
   }
@@ -97,9 +155,12 @@ describe('lessons', () => {
   });
 
   it('icons and app sentences exist', () => {
-    for (const id of [...STICKERS, ...LESSONS.map((l) => l.icon), ...TOPICS.map((t) => t.icon)])
-      art(id);
-    for (const s of [...PRAISE, TRY_AGAIN, FINISHED]) expect(CLIPS[s]).toBeTruthy();
+    const things = [...LESSONS, ...TOPICS, ...HOUSE_ITEMS, ...Object.values(TOYS)];
+    for (const id of [...STICKERS, ...things.map((x) => x.icon)]) art(id);
+    expect(unique(STICKERS)).toBe(true);
+    for (const s of [...PRAISE, TRY_AGAIN, FINISHED, GIFT, HOUSE_HELLO, THANKS]) {
+      expect(CLIPS[s], s).toBeTruthy();
+    }
   });
 
   it('every clip in the list is a real file', () => {

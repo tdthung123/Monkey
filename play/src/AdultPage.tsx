@@ -73,7 +73,7 @@ function Report() {
                   <tr key={name} className="border-t border-line">
                     <td className="py-2">{name}</td>
                     <td className="px-2">
-                      {record.firstTry}/{record.questions}
+                      {record.questions ? `${record.firstTry}/${record.questions}` : '–'}
                     </td>
                     <td>{record.times}</td>
                   </tr>

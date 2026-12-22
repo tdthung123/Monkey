@@ -22,11 +22,14 @@ npm run build    # ra thư mục dist/
 ## Sửa nội dung
 
 - Từ vựng, chữ cái, hình dán: `src/content/vocab.ts`
-- Bài học và trò chơi: `src/content/lessons.ts`
+- Bài học và trò chơi: `src/content/lessons.ts`; hình nối điểm, tô màu, mê cung: `src/content/puzzles.ts`
+- Đồ trong nhà khỉ con, giá và đồ chơi thưởng: `src/content/house.ts`
+
+Đừng đổi `id` của bài học đã có: tiến độ của bé lưu theo `id` đó.
 
 Các câu hỏi được trộn ngẫu nhiên mỗi lần chơi. Sau khi thêm hình mới, chạy `npm run icons`. Sau khi thêm hoặc sửa câu nói, tạo lại tiếng theo hướng dẫn ở đầu `scripts/make-audio.py`; `npm test` sẽ báo câu nào còn thiếu tiếng.
 
-Các trình chạy trò chơi trong `src/engine/` lấy từ `frontend/src/features/learning/engine/` của bản đầy đủ (nhánh `sprint-10-legal`).
+Một phần trình chạy trò chơi trong `src/engine/` lấy từ `frontend/src/features/learning/engine/` của bản đầy đủ (nhánh `sprint-10-legal`).
 
 ## Nguồn
 

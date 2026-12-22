@@ -91,7 +91,7 @@ export function ChooseCorrect({ config, onSolved, onMiss }: RunnerProps<ChooseCo
         <Tile
           onClick={check}
           disabled={selected.length === 0}
-          className="bg-brand text-white"
+          className="bg-brand! text-white!"
           aria-label={t('runner.done')}
         >
           <Check className="size-10" aria-hidden />

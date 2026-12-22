@@ -1,7 +1,9 @@
 import { COLORS, SHAPES } from '../art';
 import { shuffle } from '../engine/utils';
-import type { Activity, Lesson, OptionContent, Topic } from '../types';
+import type { ActionConfig, Activity, Lesson, OptionContent, Topic } from '../types';
+import { DOT_PICTURES, makeMaze, PAINT_PICTURES } from './puzzles';
 import {
+  BIRDS,
   BODY,
   EMOTIONS,
   FARM,
@@ -9,8 +11,10 @@ import {
   HOME,
   JOBS,
   LETTERS,
+  MEALS,
   SEA,
   SMALL,
+  STORY,
   VEGETABLES,
   VEHICLES,
   WEATHER,
@@ -117,6 +121,52 @@ function wordLesson(id: string, title: string, icon: string, words: Word[]): Les
     },
   };
 }
+
+type Action = 'balloons' | 'peekaboo' | 'catch';
+/** A game with moving pictures. `goal` grows a little and things go faster with the level. */
+const action = (
+  type: Action,
+  prompt: string,
+  say: string,
+  target: OptionContent,
+  others: OptionContent[],
+  level: number,
+): Activity => {
+  const config: ActionConfig = { target, others, goal: level + 2, speed: 0.8 + level * 0.2 };
+  return { type, prompt, say, config };
+};
+
+/** Two rounds of a moving game about words with a picture. */
+const wordAction = (
+  type: Action,
+  words: readonly Word[],
+  level: number,
+  ask: (w: Word) => string,
+) =>
+  pick(words, 2).map((target) => {
+    const others = pick(
+      words.filter((w) => w !== target && !alike(w[0], target[0])),
+      level + 1,
+    );
+    return action(
+      type,
+      ask(target),
+      ask(target),
+      image(target[0]),
+      others.map((w) => image(w[0])),
+      level,
+    );
+  });
+const whereIs = (w: Word) => `${capital(w[1])} ở đâu?`;
+
+const game = (
+  topic: Lesson['topic'],
+  id: string,
+  title: string,
+  icon: string,
+  levels: number,
+  build: Lesson['build'],
+): Lesson => ({ id, topic, title, icon, kind: 'game', levels, build });
 
 // --- letters -----------------------------------------------------------------------------
 
@@ -249,6 +299,56 @@ const letterGames: Lesson[] = [
     build: (level) => [0, 1, 2].map(() => matchLetters(distinctLetters(LETTERS, level + 2))),
   },
 ];
+
+const letterAction = (type: Action, level: number) =>
+  pick(LETTERS, 2).map((target) =>
+    action(
+      type,
+      'Bé nghe rồi tìm chữ nhé!',
+      findLetter(target),
+      letterCard(target),
+      pick(
+        LETTERS.filter((l) => l !== target),
+        level + 1,
+      ).map(letterCard),
+      level,
+    ),
+  );
+
+/** Simple strokes first, letters with hats and tails later. */
+const TRACE_LETTERS = ['iloctu', 'aedhnmxvs', 'ăâbđêgkôơpqrưy'];
+
+letterGames.push(
+  game('letters', 'letter-trace', 'Tô chữ', 'crayon', 3, (level) =>
+    pick([...TRACE_LETTERS[level - 1]], 3).map((letter) => {
+      const [, sound] = LETTERS.find((l) => l[0] === letter)!;
+      const prompt = `Bé tô chữ ${sound} nhé!`;
+      return { type: 'trace', prompt, say: prompt, config: { text: letter } };
+    }),
+  ),
+  game('letters', 'letter-balloons', 'Bóng bay chữ cái', 'balloon', 3, (level) =>
+    letterAction('balloons', level),
+  ),
+  game('letters', 'letter-peekaboo', 'Ú òa chữ cái', 'see-no-evil-monkey', 2, (level) =>
+    letterAction('peekaboo', level),
+  ),
+  game('letters', 'letter-in-word', 'Hình nào có chữ', 'framed-picture', 2, (level) =>
+    range(1, 5).map(() => {
+      const [target, ...others] = distinctLetters(LETTERS, level + 2);
+      const prompt = `Hình nào có chữ ${target[1]}?`;
+      return choose(
+        prompt,
+        prompt,
+        shuffle([target, ...others]).map(([, , word, , icon]) => ({
+          id: icon,
+          image_id: icon,
+          text: word,
+        })),
+        target[4],
+      );
+    }),
+  ),
+);
 
 // --- numbers -----------------------------------------------------------------------------
 
@@ -450,6 +550,62 @@ const mathLessons: Lesson[] = [
   },
 ];
 
+const numberAction = (type: Action, level: number) => {
+  const max = level === 1 ? 5 : 10;
+  return pick(range(1, max), 2).map((n) =>
+    action(
+      type,
+      'Bé nghe rồi tìm số nhé!',
+      `Số ${NUMBER_WORDS[n]} ở đâu?`,
+      numberCard(n),
+      pick(
+        range(1, max).filter((x) => x !== n),
+        level + 1,
+      ).map(numberCard),
+      level,
+    ),
+  );
+};
+
+mathLessons.push(
+  game('math', 'feed-monkey', 'Cho khỉ ăn', 'banana', 3, (level) => {
+    const [from, to] = [
+      [1, 4],
+      [3, 7],
+      [6, 10],
+    ][level - 1];
+    return pick(range(from, to), 3).map((n) => {
+      const prompt = `Bạn khỉ muốn ăn ${NUMBER_WORDS[n]} quả chuối!`;
+      return {
+        type: 'feed',
+        prompt,
+        say: prompt,
+        config: { food: 'banana', count: n, available: Math.min(12, n + 3) },
+      };
+    });
+  }),
+  game('math', 'number-trace', 'Tô số', 'pencil', 2, (level) =>
+    pick(level === 1 ? range(1, 5) : range(6, 10), 3).map((n) => {
+      const prompt = `Bé tô số ${NUMBER_WORDS[n]} nhé!`;
+      return { type: 'trace', prompt, say: prompt, config: { text: String(n) } };
+    }),
+  ),
+  game('math', 'number-dots', 'Nối điểm thành hình', 'star', 3, (level) =>
+    pick(DOT_PICTURES[level - 1], 2).map((points) => ({
+      type: 'dots',
+      prompt: 'Chạm các số theo thứ tự nhé!',
+      say: 'Chạm các số theo thứ tự nhé!',
+      config: { points, color: COLORS[one(['red', 'yellow', 'blue', 'green', 'orange'])].hex },
+    })),
+  ),
+  game('math', 'number-balloons', 'Bóng bay số', 'balloon', 3, (level) =>
+    numberAction('balloons', level),
+  ),
+  game('math', 'number-peekaboo', 'Ú òa con số', 'hatching-chick', 2, (level) =>
+    numberAction('peekaboo', level),
+  ),
+);
+
 // --- colours and shapes ------------------------------------------------------------------
 
 const colorIds = Object.keys(COLORS);
@@ -579,6 +735,63 @@ const shapeLessons: Lesson[] = [
   },
 ];
 
+const whereColor = (c: string) => `Màu ${COLORS[c].name} ở đâu?`;
+const whereShape = (s: string) => `${capital(SHAPES[s].name)} ở đâu?`;
+
+shapeLessons.push(
+  game('shapes', 'color-balloons', 'Bóng bay màu sắc', 'balloon', 3, (level) =>
+    pick(LIVELY, 2).map((c) =>
+      action(
+        'balloons',
+        whereColor(c),
+        whereColor(c),
+        dot(c),
+        otherColors(c, level + 1).map(dot),
+        level,
+      ),
+    ),
+  ),
+  game('shapes', 'shape-peekaboo', 'Ú òa hình', 'ghost', 3, (level) =>
+    pick(shapeIds, 2).map((s) => {
+      const color = one(LIVELY);
+      const card = (x: string) => ({ id: x, image_id: `shape:${x}:${color}` });
+      const others = pick(
+        shapeIds.filter((x) => x !== s),
+        level + 1,
+      );
+      return action('peekaboo', whereShape(s), whereShape(s), card(s), others.map(card), level);
+    }),
+  ),
+  game('shapes', 'paint', 'Tô màu giống mẫu', 'paintbrush', 3, (level) =>
+    pick(PAINT_PICTURES, 2).map((parts) => {
+      const palette = pick(['red', 'yellow', 'blue', 'green', 'pink', 'orange'], level + 1);
+      // Every colour of the box is used at least once.
+      const colors = shuffle(parts.map((_, i) => palette[i % palette.length]));
+      return {
+        type: 'paint',
+        prompt: 'Tô màu giống hình mẫu nhé!',
+        say: 'Tô màu giống hình mẫu nhé!',
+        config: { palette, regions: parts.map((d, i) => ({ id: `r${i}`, d, color: colors[i] })) },
+      };
+    }),
+  ),
+  game('shapes', 'shape-memory', 'Lật thẻ hình', 'joker', 3, (level) => [
+    memory(
+      pick(
+        shapeIds.flatMap((s) => ['red', 'blue', 'green', 'yellow'].map((c) => `shape:${s}:${c}`)),
+        [3, 4, 6][level - 1],
+      ),
+    ),
+  ]),
+  game('shapes', 'shape-patterns', 'Dây hình đẹp', 'prayer-beads', 2, (level) =>
+    range(1, 5).map(() => {
+      const [a, b] = pick(shapeIds, 2).map((s, i) => `shape:${s}:${['red', 'blue'][i]}`);
+      const c = `shape:${one(shapeIds)}:yellow`;
+      return nextInPattern(level, [a, b, c]);
+    }),
+  ),
+);
+
 // --- the world ---------------------------------------------------------------------------
 
 const sortLesson = (
@@ -615,6 +828,8 @@ const worldLessons: Lesson[] = [
   wordLesson('wild', 'Con vật trong rừng', 'lion', WILD),
   wordLesson('sea', 'Con vật dưới biển', 'octopus', SEA),
   wordLesson('small', 'Con vật bé nhỏ', 'lady-beetle', SMALL),
+  wordLesson('birds', 'Các loài chim', 'parrot', BIRDS),
+  wordLesson('story', 'Bạn trong truyện', 't-rex', STORY),
   wordLesson('fruits', 'Trái cây', 'watermelon', FRUITS),
   wordLesson('vegetables', 'Rau củ', 'carrot', VEGETABLES),
   wordLesson('vehicles', 'Xe cộ', 'bus', VEHICLES),
@@ -665,6 +880,35 @@ const worldLessons: Lesson[] = [
     { id: 'water', label: 'Trên nước', items: ['sailboat', 'ferry', 'canoe'] },
   ]),
 ];
+
+worldLessons.push(
+  game('world', 'animal-peekaboo', 'Ú òa con vật', 'tiger', 3, (level) =>
+    wordAction('peekaboo', one([FARM, WILD, SMALL, BIRDS]), level, whereIs),
+  ),
+  game('world', 'fruit-catch', 'Hứng trái cây', 'basket', 3, (level) =>
+    wordAction('catch', FRUITS, level, (w) => `Bé hứng ${w[1]} vào giỏ nhé!`),
+  ),
+  game('world', 'vehicle-balloons', 'Bóng bay xe cộ', 'balloon', 2, (level) =>
+    wordAction('balloons', VEHICLES, level, whereIs),
+  ),
+  game('world', 'story-peekaboo', 'Ú òa cổ tích', 'castle', 2, (level) =>
+    wordAction('peekaboo', STORY, level, whereIs),
+  ),
+  game('world', 'meals', 'Bạn nào ăn gì', 'honey-pot', 2, (level) =>
+    [0, 1].map(() => ({
+      type: 'drag_match',
+      prompt: 'Bạn nào thích ăn gì? Bé nối nhé!',
+      say: 'Bạn nào thích ăn gì? Bé nối nhé!',
+      config: {
+        pairs: pick(MEALS, level + 2).map(([animal, food]) => ({
+          id: animal,
+          left: { image_id: animal },
+          right: { image_id: food },
+        })),
+      },
+    })),
+  ),
+);
 
 // --- thinking games ----------------------------------------------------------------------
 
@@ -743,6 +987,18 @@ const PATTERN_NEXT: Record<string, string> = {
   AABAA: 'B',
   ABBAB: 'B',
 };
+
+function nextInPattern(level: number, [a, b, c]: string[]): Activity {
+  const pattern = one(PATTERNS[level - 1]);
+  const of: Record<string, string> = { A: a, B: b, C: c };
+  return choose(
+    'Tiếp theo là hình nào?',
+    'Tiếp theo là hình nào?',
+    shuffle(level === 2 ? [a, b, c] : [a, b]).map(image),
+    of[PATTERN_NEXT[pattern]],
+    `row:${[...pattern].map((k) => of[k]).join(',')},?`,
+  );
+}
 
 const KINDS = [
   icons([...FARM, ...WILD]),
@@ -826,16 +1082,7 @@ const thinkingGames: Lesson[] = [
     levels: 3,
     build: (level) =>
       range(1, 5).map(() => {
-        const pattern = one(PATTERNS[level - 1]);
-        const [a, b, c] = pick(icons([...FRUITS, ...SMALL]), 3);
-        const of: Record<string, string> = { A: a, B: b, C: c };
-        return choose(
-          'Tiếp theo là hình nào?',
-          'Tiếp theo là hình nào?',
-          shuffle(level === 2 ? [a, b, c] : [a, b]).map(image),
-          of[PATTERN_NEXT[pattern]],
-          `row:${[...pattern].map((k) => of[k]).join(',')},?`,
-        );
+        return nextInPattern(level, pick(icons([...FRUITS, ...SMALL]), 3));
       }),
   },
   {
@@ -858,6 +1105,69 @@ const thinkingGames: Lesson[] = [
       }),
   },
 ];
+
+const HEROES = [
+  ...MEALS,
+  ['man-astronaut', 'rocket'],
+  ['princess', 'castle'],
+  ['t-rex', 'nest-with-eggs'],
+  ['racing-car', 'chequered-flag'],
+] as const;
+const FRIENDS = icons([...FARM, ...WILD, ...SEA, ...SMALL, ...BIRDS, ...STORY]);
+
+thinkingGames.push(
+  game('thinking', 'maze', 'Mê cung', 'racing-car', 4, (level) =>
+    pick(HEROES, 2).map(([hero, goal]) => ({
+      type: 'maze',
+      prompt: 'Đưa bạn đi tới đích nhé!',
+      say: 'Đưa bạn đi tới đích nhé!',
+      config: { size: level + 2, open: makeMaze(level + 2), hero, goal },
+    })),
+  ),
+  game('thinking', 'simon', 'Nhớ thứ tự', 'musical-notes', 3, (level) => [
+    {
+      type: 'simon',
+      prompt: 'Nhìn kỹ rồi làm theo nhé!',
+      say: 'Nhìn kỹ rồi làm theo nhé!',
+      config: { image_ids: pick(FRIENDS, 4), length: level + 2 },
+    },
+  ]),
+  game('thinking', 'vanish', 'Ai trốn mất rồi', 'magic-wand', 3, (level) =>
+    range(1, 3).map(() => {
+      const all = pick(FRIENDS, level + 5);
+      const shown = all.slice(0, level + 2);
+      const missing = one(shown);
+      return {
+        type: 'vanish',
+        prompt: 'Nhớ kỹ nhé! Bạn nào sẽ trốn mất?',
+        say: 'Nhớ kỹ nhé! Bạn nào sẽ trốn mất?',
+        config: {
+          image_ids: shown,
+          missing,
+          // The others were never there: only memory helps.
+          options: shuffle([missing, ...all.slice(level + 2, level + 4)]),
+        },
+      };
+    }),
+  ),
+  game('thinking', 'order', 'Từ nhỏ đến to', 'nesting-dolls', 3, (level) =>
+    pick(FRIENDS, 3).map((image_id) => ({
+      type: 'order',
+      prompt: 'Chạm từ nhỏ đến to nhé!',
+      say: 'Chạm từ nhỏ đến to nhé!',
+      config: {
+        image_id,
+        sizes: shuffle(
+          [
+            [0.35, 0.65, 1],
+            [0.3, 0.5, 0.75, 1],
+            [0.28, 0.44, 0.62, 0.8, 1],
+          ][level - 1],
+        ),
+      },
+    })),
+  ),
+);
 
 // --- emotions ----------------------------------------------------------------------------
 
@@ -980,6 +1290,24 @@ const emotionLessons: Lesson[] = [
   },
 ];
 
+const whoFeels = (w: Word) => `Bạn nào đang ${w[1]}?`;
+emotionLessons.push(
+  game('emotions', 'face-peekaboo', 'Ú òa khuôn mặt', 'see-no-evil-monkey', 2, (level) =>
+    wordAction('peekaboo', EMOTIONS, level, whoFeels),
+  ),
+  game('emotions', 'face-balloons', 'Bóng bay cảm xúc', 'balloon', 2, (level) =>
+    wordAction('balloons', EMOTIONS, level, whoFeels),
+  ),
+  game('emotions', 'breathe', 'Hít thở cùng bạn', 'relieved-face', 1, () => [
+    {
+      type: 'breathe',
+      prompt: 'Cùng hít thở thật chậm nhé!',
+      say: 'Cùng hít thở thật chậm nhé!',
+      config: { rounds: 3, breatheIn: 'Hít vào', breatheOut: 'Thở ra' },
+    },
+  ]),
+);
+
 export const LESSONS: Lesson[] = [
   ...letterLessons,
   ...letterGames,
@@ -993,4 +1321,7 @@ export const LESSONS: Lesson[] = [
 /** Sentences the app itself says, outside the questions. */
 export const PRAISE = ['Giỏi quá!', 'Đúng rồi!', 'Hay lắm!'];
 export const TRY_AGAIN = 'Bé thử lại nhé!';
+export const GIFT = 'Có quà cho bé! Bé mở ra xem nhé!';
+export const HOUSE_HELLO = 'Chào bé! Đây là nhà của khỉ con.';
+export const THANKS = 'Ngon quá! Cảm ơn bé!';
 export const FINISHED = 'Bé giỏi lắm! Bé được tặng một hình dán.';
