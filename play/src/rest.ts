@@ -70,6 +70,7 @@ function save(next: Rest) {
   listeners.forEach((fn) => fn());
 }
 
+export const restNow = () => state;
 export const useRest = () =>
   useSyncExternalStore(
     (fn) => {

@@ -3,8 +3,11 @@ import { useState } from 'react';
 
 import { CertificateMaker } from './Certificate';
 import { cn } from './cn';
+import { ageName, AGES, isAge } from './content/ages';
 import { LESSONS, TOPICS } from './content/lessons';
 import { Gate } from './Gate';
+import { InstallHelp } from './InstallHelp';
+import { setMusic, useMusic } from './music';
 import { Picture } from './Picture';
 import { changeChild, children, faceOf, useChildren, type Child } from './profiles';
 import { PLAY_CHOICES, REST_CHOICES, setRest, useRest } from './rest';
@@ -194,6 +197,27 @@ function RestSettings() {
   );
 }
 
+function MusicSetting() {
+  const on = useMusic();
+  return (
+    <section className={box}>
+      <h2 className="text-xl font-bold">Âm thanh</h2>
+      <label className="mt-2 flex min-h-11 items-center gap-3">
+        <input
+          type="checkbox"
+          checked={on}
+          onChange={(e) => setMusic(e.target.checked)}
+          className="size-6 accent-brand"
+        />
+        Nhạc nền ở các trang chọn bài
+      </label>
+      <p className="text-sm text-ink-soft">
+        Trong lúc bé làm bài không có nhạc. Nút loa ở đầu trang tắt mọi tiếng.
+      </p>
+    </section>
+  );
+}
+
 function ChildSettings({ child, onRemoved }: { child: Child; onRemoved: () => void }) {
   const alone = useChildren().list.length < 2;
   const [confirming, setConfirming] = useState<'progress' | 'child' | null>(null);
@@ -294,23 +318,36 @@ function Report() {
             className={cn(field, 'min-w-0 flex-1')}
           />
         </label>
+        <label className="mt-3 flex items-center gap-2">
+          Tuổi, để gợi ý bài hợp với bé
+          <select
+            value={child.age ?? ''}
+            onChange={(e) => {
+              const age = Number(e.target.value);
+              changeChild(child.id, { age: isAge(age) ? age : null });
+            }}
+            className={field}
+          >
+            <option value="">chưa chọn</option>
+            {AGES.map((age) => (
+              <option key={age} value={age}>
+                {ageName(age)}
+              </option>
+            ))}
+          </select>
+        </label>
         <Learned progress={progress} />
       </section>
       <RestSettings />
+      <MusicSetting />
       <CertificateMaker key={child.id} child={child} progress={progress} />
       <ChildSettings child={child} onRemoved={() => setChosen(children().current)} />
 
       <section className={box}>
         <h2 className="text-xl font-bold">Đưa ra màn hình chính</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>iPhone, iPad: mở bằng Safari, bấm nút Chia sẻ, chọn “Thêm vào MH chính”.</li>
-          <li>Android: mở bằng Chrome, bấm dấu ba chấm, chọn “Thêm vào màn hình chính”.</li>
-        </ul>
-        <p className="mt-2">
-          Trên iPhone và iPad nên làm bước này trước khi cho bé chơi. Safari có thể tự xóa tiến độ
-          nếu trang không được mở trong 7 ngày, còn biểu tượng ngoài màn hình chính thì không bị.
-          Sau lần mở đầu tiên có mạng, trang chơi được cả khi mất mạng.
-        </p>
+        <div className="mt-2">
+          <InstallHelp />
+        </div>
       </section>
 
       <section className="text-sm text-ink-soft">
@@ -339,6 +376,9 @@ export function AdultPage() {
           <ArrowLeft className="size-6" aria-hidden />
         </a>
         <h1 className="text-2xl font-bold">Góc người lớn</h1>
+        <a href={paths.about} className="ml-auto py-3 text-brand underline">
+          Giới thiệu
+        </a>
       </div>
       {open ? <Report /> : <Gate onOpen={() => setOpen(true)} />}
     </div>

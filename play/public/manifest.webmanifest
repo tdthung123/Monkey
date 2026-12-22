@@ -1,6 +1,9 @@
 {
   "name": "Bé vui học",
   "short_name": "Bé vui học",
+  "description": "Bài học và trò chơi tiếng Việt cho bé 3–6 tuổi. Miễn phí, không quảng cáo.",
+  "id": "./",
+  "categories": ["education", "kids", "games"],
   "lang": "vi",
   "start_url": "./",
   "scope": "./",
@@ -11,5 +14,10 @@
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "share/1.jpg", "sizes": "720x1480", "type": "image/jpeg", "form_factor": "narrow" },
+    { "src": "share/2.jpg", "sizes": "720x1480", "type": "image/jpeg", "form_factor": "narrow" },
+    { "src": "share/3.jpg", "sizes": "720x1480", "type": "image/jpeg", "form_factor": "narrow" }
   ]
 }

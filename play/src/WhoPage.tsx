@@ -1,11 +1,11 @@
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { art } from './art';
+import { AgeChoice, AnimalChoice, choiceCard } from './Choose';
 import { cn } from './cn';
-import { WHO } from './content/daily';
+import { ASK_AGE, WHO } from './content/daily';
 import { Picture } from './Picture';
-import { ANIMALS, changeChild, faceOf, MAX_CHILDREN, useChildren } from './profiles';
+import { changeChild, faceOf, MAX_CHILDREN, useChildren } from './profiles';
 import { paths } from './route';
 import { useSound } from './sound';
 import { playAs, playAsNew } from './store';
@@ -22,8 +22,6 @@ export function wasAsked() {
   }
 }
 
-const card =
-  'chunky flex aspect-square flex-col items-center justify-center gap-1 rounded-child border-4 border-white p-2';
 const goHome = () => {
   window.location.hash = paths.home;
 };
@@ -34,6 +32,7 @@ export function WhoPage() {
   const { list, current } = useChildren();
   /** Choosing an animal, for this child or for a new one. */
   const [choosing, setChoosing] = useState<string | null>(null);
+  const [animal, setAnimal] = useState<string | null>(null);
   const taken = list.map((c) => c.animal);
 
   useEffect(() => {
@@ -45,35 +44,40 @@ export function WhoPage() {
     }
   }, [say]);
 
-  if (choosing) {
+  if (choosing === 'new' && animal)
+    return (
+      <>
+        <Title back={paths.home}>{ASK_AGE}</Title>
+        <AgeChoice
+          onChoose={(age) => {
+            playAsNew(animal, age);
+            effect('cheer');
+            goHome();
+          }}
+        />
+      </>
+    );
+  if (choosing)
     return (
       <>
         <Title back={paths.home}>Bé chọn một con vật</Title>
-        <div className="grid grid-cols-3 gap-4 sm:grid-cols-4">
-          {ANIMALS.filter((a) => !taken.includes(a)).map((animal) => (
-            <button
-              key={animal}
-              type="button"
-              data-animal={animal}
-              aria-label={art(animal)?.alt}
-              onClick={() => {
-                if (choosing === 'new') playAsNew(animal);
-                else {
-                  changeChild(choosing, { animal });
-                  playAs(choosing);
-                }
-                effect('cheer');
-                goHome();
-              }}
-              className={cn(card, 'edge-amber-300 bg-white')}
-            >
-              <Picture id={animal} className="size-4/5" />
-            </button>
-          ))}
-        </div>
+        <AnimalChoice
+          taken={taken}
+          onChoose={(chosen) => {
+            if (choosing === 'new') {
+              effect('tap');
+              setAnimal(chosen);
+              say(ASK_AGE);
+              return;
+            }
+            changeChild(choosing, { animal: chosen });
+            playAs(choosing);
+            effect('cheer');
+            goHome();
+          }}
+        />
       </>
     );
-  }
   return (
     <>
       <Title back={paths.home}>Ai chơi nào?</Title>
@@ -93,7 +97,7 @@ export function WhoPage() {
               goHome();
             }}
             className={cn(
-              card,
+              choiceCard,
               c.id === current ? 'edge-green-600 bg-mint' : 'edge-sky-300 bg-white',
             )}
           >
@@ -106,7 +110,7 @@ export function WhoPage() {
             type="button"
             onClick={() => setChoosing('new')}
             aria-label="Thêm một bé"
-            className={cn(card, 'edge-amber-600 bg-sun')}
+            className={cn(choiceCard, 'edge-amber-600 bg-sun')}
           >
             <Plus className="size-20" aria-hidden />
             <span className="font-black text-xl">Bé mới</span>

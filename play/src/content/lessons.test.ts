@@ -7,6 +7,7 @@ import type { Activity } from '../types';
 import clips from './audio.json';
 import { ANIMALS } from '../profiles';
 import { allSeasons } from '../season';
+import { ageOf, AGES, listedIds, suggestions } from './ages';
 import { dailySentences, DUO_GAMES, PARENT, FACTS, QUESTS } from './daily';
 import { HOUSE_ITEMS, TOYS } from './house';
 import { FINISHED, GIFT, HOUSE_HELLO, LESSONS, PRAISE, THANKS, TOPICS, TRY_AGAIN } from './lessons';
@@ -131,6 +132,8 @@ function problems(a: Activity): string[] {
   return out;
 }
 
+const vietnam = LESSONS.filter((l) => l.topic === 'vietnam');
+
 describe('lessons', () => {
   it('have unique ids and every topic has some', () => {
     expect(unique(LESSONS.map((l) => l.id))).toBe(true);
@@ -191,6 +194,23 @@ describe('lessons', () => {
     expect(unique(STOPS.map((s) => s.souvenir.icon))).toBe(true);
     // A game of the journey that no stop shows could never be found.
     for (const l of LESSONS) if (l.topic === 'vietnam') expect(stopOf(l.id), l.id).toBeTruthy();
+  });
+
+  it('ages: the lists name real lessons, and every age gets something of every kind', () => {
+    const ids = LESSONS.map((l) => l.id);
+    for (const id of listedIds()) expect(ids, id).toContain(id);
+    expect(unique(listedIds())).toBe(true);
+    for (const age of AGES) {
+      const first = suggestions(age, () => 0).slice(0, 8);
+      expect(first.every((l) => ageOf(l) === age)).toBe(true);
+      expect(new Set(first.map((l) => l.topic)).size).toBeGreaterThan(2);
+    }
+    // At three: the first level is enough for now, the higher ones come at the very end.
+    const memory = LESSONS.find((l) => l.id === 'memory')!;
+    const order = suggestions(3, (l) => (l === memory ? 1 : 0));
+    expect(order.indexOf(memory)).toBeGreaterThan(order.length / 2);
+    expect(suggestions(3, (l) => l.levels)).toEqual([]);
+    expect(suggestions(null, () => 0)).toHaveLength(ids.length - vietnam.length);
   });
 
   it('daily tasks, holidays and children: pictures and voice', () => {

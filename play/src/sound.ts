@@ -55,6 +55,11 @@ function audio(): AudioContext | null {
   return context;
 }
 
+/** For the music: only once a touch has let the page make sound. */
+export const runningAudio = () => (context?.state === 'running' ? context : null);
+export const isMuted = () => muted;
+export const isSpeaking = () => playing !== null;
+
 function load(ctx: AudioContext, file: string): Promise<AudioBuffer> {
   let buffer = buffers.get(file);
   if (!buffer) {
@@ -133,6 +138,9 @@ export function say(text: string, after = 0, onEnd?: () => void) {
       if (onEnd) source.onended = ended;
       source.start(Math.max(due, ctx.currentTime));
       playing = source;
+      source.addEventListener('ended', () => {
+        if (playing === source) playing = null;
+      });
     })
     .catch(() => {
       if (mine !== turn) return;

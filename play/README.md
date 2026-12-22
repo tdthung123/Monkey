@@ -43,6 +43,13 @@ Một phần trình chạy trò chơi trong `src/engine/` lấy từ `frontend/s
 - `src/season.ts`: ngày lễ và đồ của Mina. Ngày Tết và Trung thu theo âm lịch được ghi sẵn đến đầu năm 2036.
 - `src/rest.ts`: đếm giờ chơi và giờ nghỉ, chung cho cả máy.
 
+## Lần đầu vào, chia sẻ, âm nhạc
+
+- `src/WelcomePage.tsx` chào bé mới; `src/content/ages.ts` xếp bài theo tuổi để gợi ý (gợi ý thôi, bài nào cũng mở).
+- `src/AboutPage.tsx` (`#/about`) giới thiệu cho bố mẹ.
+- `public/share/`: `link.jpg` hiện khi gửi đường dẫn, `1.jpg`–`3.jpg` hiện trong khung cài đặt của Android. Đổi tên repo hoặc tên miền thì sửa địa chỉ `og:` trong `index.html`.
+- `src/music.ts`: nhạc nền do trình duyệt tự chơi từng nốt, không có tệp nhạc.
+
 ## Nguồn
 
 - Chủ đề bài học theo Chương trình giáo dục mầm non (01/VBHN-BGDĐT). Câu hỏi chưa được giáo viên mầm non duyệt.

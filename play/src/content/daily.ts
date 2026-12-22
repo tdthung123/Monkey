@@ -79,6 +79,10 @@ export const questOf = (day: string) => QUESTS[dayNumber(day) % QUESTS.length];
 export const factOf = (day: string) => FACTS[dayNumber(day) % FACTS.length];
 
 export const QUEST_DONE = 'Bé làm xong nhiệm vụ hôm nay rồi! Bé mở hộp bất ngờ nhé!';
+export const WELCOME = 'Chào bé! Đây là khỉ con Mina. Mình cùng chơi nhé!';
+export const ASK_ANIMAL = 'Bé thích con vật nào?';
+export const ASK_AGE = 'Năm nay bé mấy tuổi?';
+export const READY = 'Mina rất vui được làm bạn với bé!';
 export const WHO = 'Hôm nay bạn nào chơi cùng Mina?';
 export const REST = 'Mắt mình mỏi rồi. Bé nghỉ một chút, uống nước và chạy nhảy nhé!';
 export const RESTED = 'Mina dậy rồi! Mình chơi tiếp nhé!';
@@ -101,6 +105,10 @@ export const dailySentences = () => [
   ...QUESTS.map((q) => q.text),
   ...FACTS.map(([, text]) => text),
   QUEST_DONE,
+  WELCOME,
+  ASK_ANIMAL,
+  ASK_AGE,
+  READY,
   WHO,
   REST,
   RESTED,
