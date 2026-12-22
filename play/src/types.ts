@@ -23,7 +23,13 @@ export type InteractionType =
   | 'order'
   | 'breathe'
   | 'rhyme'
-  | 'o_an_quan';
+  | 'o_an_quan'
+  | 'run'
+  | 'stack'
+  | 'rhythm'
+  | 'fish'
+  | 'cook'
+  | 'dress';
 
 export interface CardContent {
   image_id?: string;
@@ -136,6 +142,56 @@ export interface OAnQuanConfig {
   turns: number;
 }
 
+export interface RunConfig {
+  food: string;
+  /** What to jump over. */
+  stones: string[];
+  trees: string[];
+  goal: number;
+  speed: number;
+}
+export interface StackConfig {
+  goal: number;
+  speed: number;
+}
+export interface RhythmConfig {
+  tune: Array<[hz: number, beats: number]>;
+  /** One for each row of notes. */
+  drums: string[];
+  /** Seconds. */
+  beat: number;
+  speed: number;
+}
+export interface FishKind {
+  id: string;
+  /** A name in COLORS. */
+  color: string;
+  label?: string;
+}
+export interface FishConfig {
+  target: FishKind;
+  others: FishKind[];
+  goal: number;
+  speed: number;
+}
+export interface CookConfig {
+  dish: string;
+  /** In this order. */
+  recipe: string[];
+  /** The recipe and a few things that do not belong. */
+  shelf: string[];
+}
+export interface Wear {
+  icon: string;
+  place: 'head' | 'face' | 'neck' | 'body' | 'hand' | 'feet';
+}
+export interface DressConfig {
+  weather: 'rain' | 'cold' | 'sun' | 'sea';
+  sky: string;
+  closet: Wear[];
+  right: string[];
+}
+
 interface ActivityBase {
   /** Shown on screen. Never gives the answer away. */
   prompt: string;
@@ -166,6 +222,12 @@ export type Activity = ActivityBase &
     | { type: 'breathe'; config: BreatheConfig }
     | { type: 'rhyme'; config: RhymeConfig }
     | { type: 'o_an_quan'; config: OAnQuanConfig }
+    | { type: 'run'; config: RunConfig }
+    | { type: 'stack'; config: StackConfig }
+    | { type: 'rhythm'; config: RhythmConfig }
+    | { type: 'fish'; config: FishConfig }
+    | { type: 'cook'; config: CookConfig }
+    | { type: 'dress'; config: DressConfig }
   );
 
 export type TopicId =
@@ -175,6 +237,7 @@ export type TopicId =
   | 'world'
   | 'thinking'
   | 'emotions'
+  | 'fun'
   /** Mina's journey: found on the map, not among the topics. */
   | 'vietnam';
 

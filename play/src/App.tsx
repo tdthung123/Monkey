@@ -17,6 +17,8 @@ import { Mina } from './Mina';
 import { JourneyBanner, JourneyPage } from './Journey';
 import { MuteButton } from './MuteButton';
 import { Confetti } from './Confetti';
+import { GardenPage } from './GardenPage';
+import { levelFor, paceFor, wasHard } from './pace';
 import { GiftPage } from './GiftPage';
 import { HousePage } from './HousePage';
 import { Picture } from './Picture';
@@ -36,6 +38,8 @@ import { seasonOf } from './season';
 import { wasAsked, WhoPage } from './WhoPage';
 import {
   finishLevel,
+  current,
+  gardenWaits,
   giftsWaiting,
   levelKey,
   questState,
@@ -61,6 +65,12 @@ function DoneStar() {
   );
 }
 
+const JOYS = [
+  'animate-[hop_500ms_ease-out]',
+  'animate-[spin-hop_800ms_ease-in-out]',
+  'animate-[wiggle_300ms_ease-in-out_3]',
+];
+
 /** Mina says something, a different thing every time. */
 function TalkingMina() {
   const { say } = useSound();
@@ -77,7 +87,7 @@ function TalkingMina() {
       }}
       className="w-28 shrink-0 sm:w-44 short:w-28"
     >
-      <span key={taps} className={cn('block', taps > 0 && 'animate-[hop_500ms_ease-out]')}>
+      <span key={taps} className={cn('block', taps > 0 && JOYS[taps % JOYS.length])}>
         <Mina className="w-full drop-shadow-lg" />
       </span>
     </button>
@@ -117,6 +127,38 @@ function SeasonSign() {
         document.body,
       )}
     </>
+  );
+}
+
+/** The way to the funfair and to the garden. */
+function BigCard({
+  href,
+  name,
+  icons: [big, small],
+  className,
+}: {
+  href: string;
+  name: string;
+  icons: [string, string];
+  className: string;
+}) {
+  return (
+    <a
+      href={href}
+      className={cn(
+        'chunky relative flex flex-col items-center gap-1 rounded-child border-4 border-white p-3 text-center',
+        className,
+      )}
+    >
+      <span className="relative">
+        <Picture id={big} className="size-24 drop-shadow-lg sm:size-32" />
+        <Picture
+          id={small}
+          className="absolute -right-7 top-0 size-11 animate-[float_3s_ease-in-out_infinite] sm:size-14"
+        />
+      </span>
+      <span className="font-black text-2xl leading-tight sm:text-3xl">{name}</span>
+    </a>
   );
 }
 
@@ -167,6 +209,20 @@ function HomePage() {
       )}
       <DailyBanner />
       <JourneyBanner />
+      <div className="grid grid-cols-2 gap-4">
+        <BigCard
+          href={paths.topic('fun')}
+          name="Khu vui chơi"
+          icons={['ferris-wheel', 'cooking']}
+          className="bg-linear-to-b from-[#ffb1d3] to-[#fb6fa6] edge-pink-900"
+        />
+        <BigCard
+          href={paths.garden}
+          name="Vườn của bé"
+          icons={['sunflower', gardenWaits(progress) ? 'droplet' : 'butterfly']}
+          className="bg-linear-to-b from-[#c4f09a] to-[#6cc653] edge-green-900"
+        />
+      </div>
       {fitting.length > 0 && (
         <section>
           <h2 className={cn(sign, 'mb-3 w-fit text-2xl')}>Hợp với bé</h2>
@@ -194,7 +250,7 @@ function HomePage() {
         </section>
       )}
       <nav className="grid grid-cols-2 gap-4 md:grid-cols-3" aria-label="Chủ đề">
-        {TOPICS.map((topic, i) => {
+        {TOPICS.filter((topic) => topic.id !== 'fun').map((topic, i) => {
           const lessons = LESSONS.filter((l) => l.topic === topic.id);
           const done = lessons.filter((l) => levelsDone(l, progress) === l.levels).length;
           const { sky, hero } = world(topic.id);
@@ -353,6 +409,7 @@ function TopicPage({ id }: { id: string }) {
 
 function LevelsPage({ lesson }: { lesson: Lesson }) {
   const progress = useProgress();
+  const offered = levelFor(lesson, progress);
   return (
     <>
       <Title back={listOf(lesson)}>{lesson.title}</Title>
@@ -375,6 +432,7 @@ function LevelsPage({ lesson }: { lesson: Lesson }) {
                 className={cn(
                   'chunky relative flex size-26 items-center justify-center rounded-full border-6 border-white font-black text-6xl text-ink sm:size-36 sm:text-7xl',
                   level % 2 === 0 && 'mt-10',
+                  level === offered && 'outline-6 outline-sun outline-offset-4',
                 )}
                 style={{
                   ...edge(tint.edge),
@@ -383,6 +441,12 @@ function LevelsPage({ lesson }: { lesson: Lesson }) {
               >
                 {level}
                 {done && <DoneStar />}
+                {level === offered && (
+                  <Picture
+                    id="backhand-index-pointing-up"
+                    className="absolute -bottom-9 left-1/2 size-14 -translate-x-1/2 animate-[float_1.500s_ease-in-out_infinite]"
+                  />
+                )}
               </a>
             );
           })}
@@ -394,7 +458,13 @@ function LevelsPage({ lesson }: { lesson: Lesson }) {
 
 function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
   const { say, stop, effect } = useSound();
-  const [round, setRound] = useState(() => ({ n: 0, activities: lesson.build(level) }));
+  const { age } = currentChild(useChildren());
+  const newRound = (n: number) => ({
+    n,
+    activities: lesson.build(level),
+    pace: paceFor(age, current().done[levelKey(lesson.id, level)]),
+  });
+  const [round, setRound] = useState(() => newRound(0));
   const [reward, setReward] = useState<{ sticker: string; bananas: number } | null>(null);
   const progress = useProgress();
   const back = lesson.levels > 1 ? paths.levels(lesson.id) : listOf(lesson);
@@ -408,10 +478,12 @@ function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
   };
   const again = () => {
     setReward(null);
-    setRound((r) => ({ n: r.n + 1, activities: lesson.build(level) }));
+    setRound((r) => newRound(r.n + 1));
   };
 
   if (reward) {
+    // Hard this time: once more is the better idea than the next level.
+    const hard = wasHard(progress.done[levelKey(lesson.id, level)]);
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-5 rounded-child border-4 border-white bg-white/95 p-6 text-center shadow-xl">
         <Confetti />
@@ -446,12 +518,12 @@ function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
           </a>
         )}
         <div className="flex flex-wrap justify-center gap-4">
-          <button type="button" onClick={again} className={sunButton}>
+          <button type="button" onClick={again} className={hard ? goButton : sunButton}>
             <RotateCcw className="size-8" aria-hidden />
             Chơi lại
           </button>
           {level < lesson.levels ? (
-            <a href={paths.play(lesson.id, level + 1)} className={goButton}>
+            <a href={paths.play(lesson.id, level + 1)} className={hard ? sunButton : goButton}>
               <Play className="size-8 fill-white" aria-hidden />
               Màn {level + 1}
             </a>
@@ -471,7 +543,15 @@ function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
     );
   }
 
-  return <Player key={round.n} activities={round.activities} onFinish={finish} back={back} />;
+  return (
+    <Player
+      key={round.n}
+      activities={round.activities}
+      onFinish={finish}
+      back={back}
+      pace={round.pace}
+    />
+  );
 }
 
 function StickersPage() {
@@ -520,6 +600,7 @@ function Page({ route }: { route: string[] }) {
   if (page === 'house') return <HousePage toy={id} />;
   if (page === 'gift') return <GiftPage />;
   if (page === 'adult') return <AdultPage />;
+  if (page === 'garden') return <GardenPage />;
   if (page === 'about') return <AboutPage />;
   if (page === 'who') return <WhoPage />;
   if (page === 'daily') return <DailyPage />;

@@ -48,6 +48,12 @@ export const QUESTS: Quest[] = [
     text: 'Hôm nay bé chơi một trò chơi trí tuệ nhé!',
   },
   {
+    id: 'fun',
+    topic: 'fun',
+    icon: 'ferris-wheel',
+    text: 'Hôm nay bé vào khu vui chơi cùng Mina nhé!',
+  },
+  {
     id: 'emotions',
     topic: 'emotions',
     icon: 'smiling-face-with-smiling-eyes',

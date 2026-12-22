@@ -12,11 +12,13 @@ const FROM_THREE = new Set(
   `numbers-1-5 big-small feed-monkey number-peekaboo colors-1 colors-2 shapes sort-colors
   color-balloons shape-peekaboo paint farm wild sea small birds fruits vegetables vehicles home
   body weather animal-peekaboo fruit-catch vehicle-balloons memory jigsaw shadows faces manners
-  face-peekaboo face-balloons breathe`.split(/\s+/),
+  face-peekaboo face-balloons breathe
+  fun-cook fun-dress fun-tower`.split(/\s+/),
 );
 const FROM_FIVE = new Set(
   `letters-5 letters-6 letter-case letter-in-word letter-trace add next-number number-dots
-  patterns odd-one-out simon vanish maze order`.split(/\s+/),
+  patterns odd-one-out simon vanish maze order
+  fun-music`.split(/\s+/),
 );
 export const ageOf = (lesson: Lesson): Age =>
   FROM_THREE.has(lesson.id) ? 3 : FROM_FIVE.has(lesson.id) ? 5 : 4;

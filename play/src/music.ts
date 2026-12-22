@@ -47,7 +47,7 @@ export function setMusic(next: boolean) {
 
 /** Only where the child looks around: no music under a question, a toy or a story. */
 export const hasMusic = (hash: string) =>
-  /^(#\/?)?$|^#\/(topic|levels|stickers|who|house|duo|daily|gift)(\/|$)/.test(hash) &&
+  /^(#\/?)?$|^#\/(topic|levels|stickers|who|house|garden|duo|daily|gift)(\/|$)/.test(hash) &&
   !/^#\/(house|duo)\/./.test(hash);
 
 function pluck(ctx: AudioContext, out: GainNode, hz: number, at: number, loud: number) {

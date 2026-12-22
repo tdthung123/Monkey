@@ -18,6 +18,8 @@ const PROMISES = [
 
 const FEATURES = [
   ['non-la', 'Mina du lịch Việt Nam', `${STOPS.length} chặng từ Hà Giang tới Cà Mau.`],
+  ['ferris-wheel', 'Khu vui chơi', 'Nấu ăn, câu cá, xây tháp, gõ nhịp cùng Mina.'],
+  ['sunflower', 'Vườn của bé', 'Mỗi ngày tưới một lần, cây lớn dần.'],
   ['artist-palette', 'Góc vẽ', 'Bé vẽ rồi treo tranh trong nhà Mina.'],
   ['handshake', 'Chơi hai người', 'Ô ăn quan và lật thẻ cùng bố mẹ.'],
   ['alarm-clock', 'Giờ nghỉ', 'Bố mẹ đặt giờ, tới lúc thì Mina đi ngủ.'],

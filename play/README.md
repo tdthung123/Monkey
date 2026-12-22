@@ -50,6 +50,12 @@ Một phần trình chạy trò chơi trong `src/engine/` lấy từ `frontend/s
 - `public/share/`: `link.jpg` hiện khi gửi đường dẫn, `1.jpg`–`3.jpg` hiện trong khung cài đặt của Android. Đổi tên repo hoặc tên miền thì sửa địa chỉ `og:` trong `index.html`.
 - `src/music.ts`: nhạc nền do trình duyệt tự chơi từng nốt, không có tệp nhạc.
 
+## Khu vui chơi, vườn, độ khó
+
+- `src/content/fun.ts` và `src/engine/{Run,Cook,Fish,Rhythm,Stack,Dress}.tsx`: sáu trò trong Khu vui chơi. Thêm món ăn, bài nhạc hay thời tiết thì sửa ở `fun.ts`.
+- `src/GardenPage.tsx`, `src/content/garden.ts`: cây lớn một bậc mỗi ngày được tưới, bỏ ngày nào cũng không héo.
+- `src/pace.ts`: tốc độ của trò chuyển động và màn nên chơi, theo tuổi và kết quả lần trước.
+
 ## Nguồn
 
 - Chủ đề bài học theo Chương trình giáo dục mầm non (01/VBHN-BGDĐT). Câu hỏi chưa được giáo viên mầm non duyệt.

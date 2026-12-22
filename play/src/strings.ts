@@ -37,6 +37,13 @@ const STRINGS = {
   'runner.left': 'Rải sang trái',
   'runner.right': 'Rải sang phải',
   'runner.oanquan': 'Bàn ô ăn quan',
+  'runner.tapToJump': 'Chạm để nhảy!',
+  'runner.fishHelp': 'Kéo thuyền, thả tay để câu',
+  'runner.serve': 'Mời Mina ăn',
+  'runner.recipe': 'Công thức',
+  'runner.pot': 'Cái nồi',
+  'runner.shelf': 'Đồ nấu ăn',
+  'runner.stir': 'Bé khuấy nồi nhé!',
   'runner.progress': 'Câu {{n}} trên {{total}}',
 };
 

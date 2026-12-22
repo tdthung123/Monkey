@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from './cn';
 import { PRAISE, TRY_AGAIN } from './content/lessons';
 import { ActivityRunner } from './engine/ActivityRunner';
+import { Mina } from './Mina';
 import { MuteButton } from './MuteButton';
 import { Picture } from './Picture';
 import { useSound } from './sound';
@@ -13,6 +14,16 @@ import type { Activity, Outcome } from './types';
 
 /** Nothing to get right or wrong in these. */
 const isQuestion = (a: Activity) => !['explore', 'breathe', 'rhyme', 'o_an_quan'].includes(a.type);
+/** Praised at the end like a question, but not counted: only quick fingers matter. */
+const isCounted = (a: Activity) => isQuestion(a) && !['run', 'stack', 'rhythm'].includes(a.type);
+/** Slipping up is part of playing these: a sound is enough. */
+const PLAYFUL = ['memory_flip', 'run', 'stack'];
+/** Mina is happy in a different way every time. */
+const JOY = [
+  'animate-[hop_500ms_ease-out_2]',
+  'animate-[spin-hop_800ms_ease-in-out]',
+  'animate-[wiggle_300ms_ease-in-out_3]',
+];
 
 const NEXT_DELAY_MS = 1400;
 const MISS_MESSAGE_MS = 1600;
@@ -22,7 +33,10 @@ export function Player({
   activities,
   onFinish,
   back,
+  pace,
 }: {
+  /** For the moving games, see pace.ts. */
+  pace: number;
   activities: Activity[];
   /** Where the close button leads. */
   back: string;
@@ -50,13 +64,13 @@ export function Player({
   );
 
   const solved = (outcome: Outcome) => {
-    if (isQuestion(activity) && outcome.tries === 1) firstTry.current++;
+    if (isCounted(activity) && outcome.tries === 1) firstTry.current++;
     clearTimeout(missTimer.current);
     setMissMessage(false);
     const next = () => {
       setPraise(null);
       if (index + 1 < activities.length) setIndex(index + 1);
-      else onFinish(firstTry.current, activities.filter(isQuestion).length);
+      else onFinish(firstTry.current, activities.filter(isCounted).length);
     };
     if (!isQuestion(activity)) {
       next();
@@ -71,8 +85,7 @@ export function Player({
 
   const miss = () => {
     effect('retry');
-    // In the memory game turning two different cards is part of playing, not a mistake.
-    if (activity.type === 'memory_flip') return;
+    if (PLAYFUL.includes(activity.type)) return;
     say(TRY_AGAIN, 0.25);
     setMissMessage(true);
     clearTimeout(missTimer.current);
@@ -127,6 +140,7 @@ export function Player({
         <ActivityRunner
           key={index}
           activity={activity}
+          pace={pace}
           onSolved={solved}
           onMiss={miss}
           onHit={() => effect('tap')}
@@ -137,7 +151,9 @@ export function Player({
             className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
           >
             <span className="flex animate-[celebrate_400ms_ease-out] items-center gap-3 rounded-child border-6 border-sun bg-white px-8 py-4 font-black text-4xl shadow-2xl">
-              <Picture id="glowing-star" className="size-14" />
+              <span className={cn('block w-20', JOY[index % JOY.length])}>
+                <Mina className="w-full" />
+              </span>
               {praise}
             </span>
           </div>
@@ -147,11 +163,16 @@ export function Player({
       <p
         aria-live="polite"
         className={cn(
-          'min-h-11 rounded-full px-5 py-1 text-2xl font-extrabold text-warning',
+          'flex min-h-11 items-center gap-2 rounded-full px-5 py-1 text-2xl font-extrabold text-warning',
           missMessage && 'bg-sun-50 shadow-md',
         )}
       >
-        {missMessage ? TRY_AGAIN : ''}
+        {missMessage && (
+          <>
+            <Picture id="monkey-face" className="size-9 animate-[wiggle_300ms_ease-in-out_2]" />
+            {TRY_AGAIN}
+          </>
+        )}
       </p>
     </div>
   );

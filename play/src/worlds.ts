@@ -140,6 +140,21 @@ export const WORLDS = {
     ],
     hero: 'non-la',
   },
+  fun: {
+    sky: ['#ff8fc0', '#ffeb9c'],
+    hills: ['#8fd9f0', '#7fd36b', '#4fb54a'],
+    clouds: true,
+    ground: [
+      ['ferris-wheel', 0, 11, 28],
+      ['circus-tent', 74, 9, 26],
+    ],
+    air: [
+      ['balloon', 86, 18, 14],
+      ['balloon', 4, 40, 11],
+      ['kite', 80, 48, 11],
+    ],
+    hero: 'ferris-wheel',
+  },
   sea: {
     sky: ['#8be4f5', '#1c8fd6'],
     hills: ['#177cc0', '#f0d38a', '#e2bb66'],
