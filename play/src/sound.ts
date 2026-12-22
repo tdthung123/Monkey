@@ -94,16 +94,34 @@ export function stop() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
 
-/** Reads a sentence aloud, replacing whatever is being read. `after` delays it (seconds). */
-export function say(text: string, after = 0) {
+/**
+ * Reads a sentence aloud, replacing whatever is being read. `after` delays it (seconds).
+ * `onEnd` runs when it was read to the end; without sound, after about the same time.
+ */
+export function say(text: string, after = 0, onEnd?: () => void) {
   stop();
-  if (muted) return;
   const mine = turn;
+  const ended = () => {
+    if (mine === turn) onEnd?.();
+  };
+  const silently = () => {
+    if (onEnd) setTimeout(ended, after * 1000 + 600 + text.length * 80);
+  };
+  if (muted) {
+    silently();
+    return;
+  }
   const ctx = audio();
   const file = CLIPS[text];
   if (!ctx || !file) {
     speakWithDevice(text);
+    silently();
     return;
+  }
+  if (onEnd && ctx.state !== 'running') {
+    // The browser keeps quiet until the first touch: do not wait for a clip that never ends.
+    silently();
+    onEnd = undefined;
   }
   const due = ctx.currentTime + after;
   load(ctx, file)
@@ -112,11 +130,14 @@ export function say(text: string, after = 0) {
       const source = ctx.createBufferSource();
       source.buffer = buffer;
       source.connect(ctx.destination);
+      if (onEnd) source.onended = ended;
       source.start(Math.max(due, ctx.currentTime));
       playing = source;
     })
     .catch(() => {
-      if (mine === turn) speakWithDevice(text);
+      if (mine !== turn) return;
+      speakWithDevice(text);
+      silently();
     });
 }
 

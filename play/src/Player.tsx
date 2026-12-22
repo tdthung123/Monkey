@@ -5,13 +5,14 @@ import { cn } from './cn';
 import { PRAISE, TRY_AGAIN } from './content/lessons';
 import { ActivityRunner } from './engine/ActivityRunner';
 import { MuteButton } from './MuteButton';
+import { Picture } from './Picture';
 import { useSound } from './sound';
 import { t } from './strings';
 import { roundButton } from './styles';
 import type { Activity, Outcome } from './types';
 
 /** Nothing to get right or wrong in these. */
-const isQuestion = (a: Activity) => a.type !== 'explore' && a.type !== 'breathe';
+const isQuestion = (a: Activity) => !['explore', 'breathe', 'rhyme', 'o_an_quan'].includes(a.type);
 
 const NEXT_DELAY_MS = 1400;
 const MISS_MESSAGE_MS = 1600;
@@ -86,21 +87,22 @@ export function Player({
             <X className="size-8" aria-hidden />
           </a>
           <ol
-            className="flex flex-1 flex-wrap justify-center gap-2 short:hidden"
+            className={cn(
+              'mx-auto flex min-w-0 items-center justify-center gap-0.5 rounded-3xl bg-white/90 px-2 sm:gap-2 sm:px-4 py-1.5 shadow-md shadow-black/10 short:hidden',
+              activities.length < 2 && 'invisible',
+            )}
             aria-label={t('runner.progress', { n: index + 1, total: activities.length })}
           >
             {activities.map((_, i) => (
-              <li
-                key={i}
-                className={cn(
-                  'size-4 rounded-full',
-                  i < index || (i === index && praise)
-                    ? 'bg-success'
-                    : i === index
-                      ? 'bg-brand'
-                      : 'bg-ink/15',
+              <li key={i} className="flex h-7 w-6 min-w-0 items-center justify-center">
+                {i < index || (i === index && praise) ? (
+                  <Star className="w-full fill-sun text-warning" aria-hidden />
+                ) : i === index ? (
+                  <Picture id="monkey-face" className="w-full scale-115" />
+                ) : (
+                  <span className="size-3.5 rounded-full bg-ink/20" />
                 )}
-              />
+              </li>
             ))}
           </ol>
           <MuteButton />
@@ -110,12 +112,14 @@ export function Player({
           <button
             type="button"
             onClick={() => say(activity.say)}
-            className="flex size-16 shrink-0 items-center justify-center rounded-full bg-sun text-ink shadow-sm active:scale-95"
+            className="flex size-16 shrink-0 items-center justify-center rounded-full bg-sun text-ink chunky edge-amber-600"
             aria-label={t('runner.listenAgain')}
           >
             <Volume2 className="size-8" aria-hidden />
           </button>
-          <h1 className="text-xl font-extrabold sm:text-3xl">{activity.prompt}</h1>
+          <h1 className="rounded-3xl bg-white px-5 py-2.5 text-xl font-extrabold shadow-md shadow-black/10 sm:text-3xl">
+            {activity.prompt}
+          </h1>
         </div>
       </div>
 
@@ -132,15 +136,21 @@ export function Player({
             role="status"
             className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
           >
-            <span className="flex animate-[celebrate_400ms_ease-out] items-center gap-3 rounded-child bg-mint px-8 py-5 text-3xl font-extrabold shadow-xl">
-              <Star className="size-10 fill-sun text-warning" aria-hidden />
+            <span className="flex animate-[celebrate_400ms_ease-out] items-center gap-3 rounded-child border-6 border-sun bg-white px-8 py-4 font-black text-4xl shadow-2xl">
+              <Picture id="glowing-star" className="size-14" />
               {praise}
             </span>
           </div>
         )}
       </div>
 
-      <p aria-live="polite" className="min-h-8 text-2xl font-extrabold text-warning">
+      <p
+        aria-live="polite"
+        className={cn(
+          'min-h-11 rounded-full px-5 py-1 text-2xl font-extrabold text-warning',
+          missMessage && 'bg-sun-50 shadow-md',
+        )}
+      >
         {missMessage ? TRY_AGAIN : ''}
       </p>
     </div>

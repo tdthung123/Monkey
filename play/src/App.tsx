@@ -1,10 +1,13 @@
 import { Home, Lock, Play, RotateCcw, Star } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 import { AdultPage } from './AdultPage';
 import { cn } from './cn';
+import { MINA_SAYS, stopOf } from './content/journey';
 import { FINISHED, LESSONS, TOPICS } from './content/lessons';
 import { STICKERS } from './content/vocab';
+import { Monkey } from './Monkey';
+import { JourneyBanner, JourneyPage } from './Journey';
 import { MuteButton } from './MuteButton';
 import { Confetti } from './Confetti';
 import { GiftPage } from './GiftPage';
@@ -12,12 +15,19 @@ import { HousePage } from './HousePage';
 import { Picture } from './Picture';
 import { Player } from './Player';
 import { paths, useRoute } from './route';
+import { Rays } from './Rays';
+import { Hills, Scene } from './Scene';
 import { useSound } from './sound';
+import { giftButton, goButton, sign, sunButton } from './styles';
 import { Title } from './Title';
 import { finishLevel, giftsWaiting, levelKey, useProgress, type Progress } from './store';
 import type { Lesson } from './types';
+import { world, type WorldId } from './worlds';
 
 const lessonPath = (l: Lesson) => (l.levels > 1 ? paths.levels(l.id) : paths.play(l.id, 1));
+/** Where the lesson was chosen: its topic, or a stop of the journey. */
+const listOf = (l: Lesson) =>
+  l.topic === 'vietnam' ? paths.stop(stopOf(l.id)?.id ?? '') : paths.topic(l.topic);
 const levelsDone = (l: Lesson, p: Progress) =>
   Array.from({ length: l.levels }, (_, i) => p.done[levelKey(l.id, i + 1)]).filter(Boolean).length;
 
@@ -36,10 +46,32 @@ function suggest(progress: Progress): Lesson {
 
 function DoneStar() {
   return (
-    <span className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-full bg-sun">
+    <span className="absolute -right-2 -top-2 z-10 flex size-12 rotate-12 items-center justify-center rounded-full border-4 border-white bg-sun shadow-md">
       <Star className="size-6 fill-white text-warning" aria-hidden />
       <span className="sr-only">Đã xong</span>
     </span>
+  );
+}
+
+/** Mina says something, a different thing every time. */
+function TalkingMina() {
+  const { hat, face } = useProgress();
+  const { say } = useSound();
+  const [taps, setTaps] = useState(0);
+  return (
+    <button
+      type="button"
+      aria-label="Mina"
+      onClick={() => {
+        say(MINA_SAYS[taps % MINA_SAYS.length]);
+        setTaps(taps + 1);
+      }}
+      className="w-28 shrink-0 sm:w-44 short:w-28"
+    >
+      <span key={taps} className={cn('block', taps > 0 && 'animate-[hop_500ms_ease-out]')}>
+        <Monkey hat={hat} face={face} className="w-full drop-shadow-lg" />
+      </span>
+    </button>
   );
 }
 
@@ -48,25 +80,34 @@ function HomePage() {
   const next = suggest(progress);
   const collected = STICKERS.filter((s) => progress.stickers[s]).length;
   return (
-    <div className="flex flex-col gap-4">
-      <a
-        href={lessonPath(next)}
-        className="flex items-center gap-4 rounded-child bg-brand p-4 text-white shadow-sm active:scale-[.98] sm:p-6"
-      >
-        <span className="flex size-24 shrink-0 items-center justify-center rounded-child bg-white">
-          <Picture id={next.icon} className="size-18" />
-        </span>
-        <span className="flex-1">
-          <span className="block text-lg font-bold">Chơi tiếp nào!</span>
-          <span className="block text-2xl font-extrabold sm:text-3xl">{next.title}</span>
-        </span>
-        <Play className="size-12 shrink-0 fill-white" aria-hidden />
-      </a>
-      {giftsWaiting(progress) > 0 && (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-end gap-1 pt-6 sm:justify-center sm:gap-4">
+        <TalkingMina />
         <a
-          href={paths.gift}
-          className="flex items-center justify-center gap-4 rounded-child bg-rose p-3 text-2xl font-extrabold shadow-sm active:scale-[.98]"
+          href={lessonPath(next)}
+          className="relative mb-6 flex min-w-0 flex-1 flex-col items-center gap-2 rounded-child bg-white p-4 text-center shadow-xl shadow-black/10 sm:max-w-md"
         >
+          <span
+            aria-hidden
+            className="absolute -left-2 bottom-8 size-6 rotate-45 rounded-sm bg-white"
+          />
+          <span className="flex items-center gap-3 text-left">
+            <Picture id={next.icon} className="size-14 shrink-0 sm:size-18" />
+            <span className="font-black text-2xl leading-tight sm:text-3xl">{next.title}</span>
+          </span>
+          <span
+            className={cn(
+              goButton,
+              'w-full animate-[breathe_2s_ease-in-out_infinite] min-h-16! gap-2! whitespace-nowrap px-2! text-lg! sm:text-2xl!',
+            )}
+          >
+            <Play className="size-6 shrink-0 fill-white sm:size-8" aria-hidden />
+            Chơi tiếp nào!
+          </span>
+        </a>
+      </div>
+      {giftsWaiting(progress) > 0 && (
+        <a href={paths.gift} className={cn(giftButton, 'px-3! py-1 sm:text-3xl!')}>
           <Picture
             id="wrapped-gift"
             className="size-16 animate-[wiggle_600ms_ease-in-out_infinite]"
@@ -74,49 +115,69 @@ function HomePage() {
           Có quà cho bé!
         </a>
       )}
+      <JourneyBanner />
       <nav className="grid grid-cols-2 gap-4 md:grid-cols-3" aria-label="Chủ đề">
-        {TOPICS.map((topic) => {
+        {TOPICS.map((topic, i) => {
           const lessons = LESSONS.filter((l) => l.topic === topic.id);
           const done = lessons.filter((l) => levelsDone(l, progress) === l.levels).length;
+          const { sky, hero } = world(topic.id);
           return (
             <a
               key={topic.id}
               href={paths.topic(topic.id)}
-              className={cn(
-                'flex min-h-44 flex-col items-center justify-center gap-2 rounded-child p-4 text-center shadow-sm active:scale-95',
-                topic.color,
-              )}
+              className="chunky flex flex-col overflow-hidden rounded-child border-4 border-white bg-white text-center"
+              style={edge(world(topic.id).hills[2])}
             >
-              <Picture id={topic.icon} className="size-20" />
-              <span className="text-2xl font-extrabold">{topic.name}</span>
-              <span className="flex items-center gap-1 text-lg font-bold">
-                <Star className="size-5 fill-white text-warning" aria-hidden />
-                {done}/{lessons.length}
-                <span className="sr-only">bài đã xong</span>
+              <span
+                className="relative block h-32 overflow-hidden sm:h-40"
+                style={{ background: `linear-gradient(${sky[0]}, ${sky[1]})` }}
+              >
+                <Hills id={topic.id} className="absolute bottom-0 h-1/2 w-full" />
+                <Picture
+                  id={hero}
+                  className="absolute bottom-1 left-[8%] h-4/5 origin-bottom animate-[sway_4s_ease-in-out_infinite]"
+                />
+                <span
+                  className="absolute right-[8%] top-[12%] animate-[float_5s_ease-in-out_infinite]"
+                  style={{ animationDelay: `${-i}s` }}
+                >
+                  <Picture id={topic.icon} className="size-14 drop-shadow-md sm:size-18" />
+                </span>
+              </span>
+              <span className="flex flex-1 flex-col items-center gap-1 px-3 pb-3 pt-2">
+                <span className="font-black text-2xl leading-tight sm:text-3xl">{topic.name}</span>
+                <span className="flex w-full items-center gap-2 text-lg font-extrabold">
+                  <Star className="size-6 shrink-0 fill-sun text-warning" aria-hidden />
+                  <span aria-hidden className="h-3 flex-1 overflow-hidden rounded-full bg-ink/10">
+                    <span
+                      className="block h-full rounded-full bg-success"
+                      style={{ width: `${(done / lessons.length) * 100}%` }}
+                    />
+                  </span>
+                  {done}/{lessons.length}
+                  <span className="sr-only">bài đã xong</span>
+                </span>
               </span>
             </a>
           );
         })}
       </nav>
       <div className="grid grid-cols-2 gap-4">
-        <a
-          href={paths.house}
-          className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-child bg-white p-4 text-center text-xl font-extrabold shadow-sm active:scale-95 sm:text-2xl"
-        >
-          <Picture id="house-with-garden" className="size-16" />
-          Nhà của khỉ con
-          <span className="flex items-center gap-1 text-lg font-bold">
-            <Picture id="banana" className="size-6" />
+        <a href={paths.house} className={cn(sunButton, 'flex-col gap-1! p-4 text-center')}>
+          <Picture id="house-with-garden" className="size-20" />
+          <span className="leading-tight">Nhà của Mina</span>
+          <span className="mt-auto flex items-center gap-2 rounded-full bg-white px-4 text-xl">
+            <Picture id="banana" className="size-7" />
             {progress.bananas}
           </span>
         </a>
         <a
           href={paths.stickers}
-          className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-child bg-white p-4 text-center text-xl font-extrabold shadow-sm active:scale-95 sm:text-2xl"
+          className={cn(sunButton, 'edge-sky-700 flex-col gap-1! bg-sky! p-4 text-center')}
         >
-          <Picture id="glowing-star" className="size-16" />
-          Hình dán của bé
-          <span className="text-lg font-bold">
+          <Picture id="glowing-star" className="size-20" />
+          <span className="leading-tight">Hình dán của bé</span>
+          <span className="mt-auto rounded-full bg-white px-4 text-xl">
             {collected}/{STICKERS.length}
           </span>
         </a>
@@ -124,6 +185,16 @@ function HomePage() {
     </div>
   );
 }
+
+/** Cheerful backgrounds for the lesson pictures, one after the other. */
+const TINTS = [
+  { from: '#8fdcff', to: '#3aa5ef', edge: '#1a6fb3' },
+  { from: '#ffe27a', to: '#ffb52e', edge: '#c47a08' },
+  { from: '#ffb3d2', to: '#fb6fa6', edge: '#b93470' },
+  { from: '#a6ecae', to: '#4cc36a', edge: '#24833f' },
+  { from: '#d6c2ff', to: '#9a74f0', edge: '#6240b5' },
+];
+const edge = (color: string) => ({ '--edge': color }) as CSSProperties;
 
 function TopicPage({ id }: { id: string }) {
   const progress = useProgress();
@@ -135,36 +206,50 @@ function TopicPage({ id }: { id: string }) {
       {(['lesson', 'game'] as const).map((kind) =>
         LESSONS.some((l) => l.topic === id && l.kind === kind) ? (
           <section key={kind} className="mb-8">
-            <h2 className="mb-3 text-2xl font-extrabold">
+            <h2 className={cn(sign, 'mb-4 flex w-fit items-center gap-2 text-2xl')}>
+              <Picture id={kind === 'lesson' ? 'open-book' : 'puzzle-piece'} className="size-9" />
               {kind === 'lesson' ? 'Bài học' : 'Trò chơi'}
             </h2>
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-              {LESSONS.filter((l) => l.topic === id && l.kind === kind).map((l) => (
-                <a
-                  key={l.id}
-                  href={lessonPath(l)}
-                  className="relative flex min-h-44 flex-col items-center justify-center gap-3 rounded-child bg-white p-4 text-center shadow-sm active:scale-95"
-                >
-                  <Picture id={l.icon} className="size-20" />
-                  <span className="text-xl font-extrabold sm:text-2xl">{l.title}</span>
-                  {l.levels > 1 && (
-                    <span className="flex gap-2" aria-hidden>
-                      {Array.from({ length: l.levels }, (_, i) => (
-                        <Star
-                          key={i}
-                          className={cn(
-                            'size-6',
-                            progress.done[levelKey(l.id, i + 1)]
-                              ? 'fill-sun text-warning'
-                              : 'fill-mist text-ink/30',
-                          )}
-                        />
-                      ))}
+            <div className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-3 lg:grid-cols-4">
+              {LESSONS.filter((l) => l.topic === id && l.kind === kind).map((l, i) => {
+                const tint = TINTS[i % TINTS.length];
+                return (
+                  <a
+                    key={l.id}
+                    href={lessonPath(l)}
+                    className="chunky relative flex flex-col rounded-child border-4 border-white bg-white text-center"
+                    style={edge(tint.edge)}
+                  >
+                    <span
+                      className="flex h-28 items-center justify-center rounded-t-3xl sm:h-32"
+                      style={{ background: `radial-gradient(${tint.from}, ${tint.to})` }}
+                    >
+                      <Picture id={l.icon} className="size-22 drop-shadow-md" />
                     </span>
-                  )}
-                  {levelsDone(l, progress) === l.levels && <DoneStar />}
-                </a>
-              ))}
+                    <span className="flex flex-1 flex-col items-center justify-center gap-1 px-2 py-3">
+                      <span className="font-black text-xl leading-tight sm:text-2xl">
+                        {l.title}
+                      </span>
+                      {l.levels > 1 && (
+                        <span className="flex gap-1" aria-hidden>
+                          {Array.from({ length: l.levels }, (_, n) => (
+                            <Star
+                              key={n}
+                              className={cn(
+                                'size-7',
+                                progress.done[levelKey(l.id, n + 1)]
+                                  ? 'fill-sun text-warning'
+                                  : 'fill-ink/5 text-ink/25',
+                              )}
+                            />
+                          ))}
+                        </span>
+                      )}
+                    </span>
+                    {levelsDone(l, progress) === l.levels && <DoneStar />}
+                  </a>
+                );
+              })}
             </div>
           </section>
         ) : null,
@@ -177,25 +262,38 @@ function LevelsPage({ lesson }: { lesson: Lesson }) {
   const progress = useProgress();
   return (
     <>
-      <Title back={paths.topic(lesson.topic)}>{lesson.title}</Title>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {Array.from({ length: lesson.levels }, (_, i) => i + 1).map((level) => {
-          const done = Boolean(progress.done[levelKey(lesson.id, level)]);
-          return (
-            <a
-              key={level}
-              href={paths.play(lesson.id, level)}
-              aria-label={`Màn ${level}`}
-              className={cn(
-                'relative flex min-h-40 items-center justify-center rounded-child text-7xl font-extrabold shadow-sm active:scale-95',
-                done ? 'bg-mint' : 'bg-white',
-              )}
-            >
-              {level}
-              {done && <DoneStar />}
-            </a>
-          );
-        })}
+      <Title back={listOf(lesson)}>{lesson.title}</Title>
+      <div className="flex flex-col items-center gap-8 short:flex-row short:justify-center">
+        <span className="relative isolate flex size-48 items-center justify-center short:size-36">
+          <Rays />
+          <span className="animate-[float_5s_ease-in-out_infinite]">
+            <Picture id={lesson.icon} className="size-36 drop-shadow-xl short:size-28" />
+          </span>
+        </span>
+        <div className="flex flex-wrap items-start justify-center gap-4 pb-10 sm:gap-10">
+          {Array.from({ length: lesson.levels }, (_, i) => i + 1).map((level) => {
+            const done = Boolean(progress.done[levelKey(lesson.id, level)]);
+            const tint = TINTS[(level + 1) % TINTS.length];
+            return (
+              <a
+                key={level}
+                href={paths.play(lesson.id, level)}
+                aria-label={`Màn ${level}`}
+                className={cn(
+                  'chunky relative flex size-26 items-center justify-center rounded-full border-6 border-white font-black text-6xl text-ink sm:size-36 sm:text-7xl',
+                  level % 2 === 0 && 'mt-10',
+                )}
+                style={{
+                  ...edge(tint.edge),
+                  background: `radial-gradient(circle at 35% 25%, ${tint.from}, ${tint.to})`,
+                }}
+              >
+                {level}
+                {done && <DoneStar />}
+              </a>
+            );
+          })}
+        </div>
       </div>
     </>
   );
@@ -206,7 +304,7 @@ function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
   const [round, setRound] = useState(() => ({ n: 0, activities: lesson.build(level) }));
   const [reward, setReward] = useState<{ sticker: string; bananas: number } | null>(null);
   const progress = useProgress();
-  const back = lesson.levels > 1 ? paths.levels(lesson.id) : paths.topic(lesson.topic);
+  const back = lesson.levels > 1 ? paths.levels(lesson.id) : listOf(lesson);
 
   useEffect(() => stop, [stop]);
 
@@ -222,11 +320,12 @@ function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
 
   if (reward) {
     return (
-      <div className="mx-auto flex max-w-xl flex-col items-center gap-6 rounded-child bg-white p-6 text-center shadow-sm">
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-5 rounded-child border-4 border-white bg-white/95 p-6 text-center shadow-xl">
         <Confetti />
-        <h1 className="text-4xl font-extrabold">Bé giỏi lắm!</h1>
-        <div className="flex size-40 animate-[celebrate_400ms_ease-out] items-center justify-center rounded-full bg-sun">
-          <Picture id={reward.sticker} className="size-28" />
+        <h1 className="font-black text-4xl text-brand-dark sm:text-5xl">Bé giỏi lắm!</h1>
+        <div className="relative isolate flex size-44 animate-[celebrate_400ms_ease-out] items-center justify-center">
+          <Rays />
+          <Picture id={reward.sticker} className="size-36 drop-shadow-lg" />
         </div>
         <p className="text-2xl font-bold">Bé được tặng một hình dán</p>
         <p
@@ -239,10 +338,7 @@ function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
           ))}
         </p>
         {giftsWaiting(progress) > 0 && (
-          <a
-            href={paths.gift}
-            className="flex min-h-20 w-full items-center justify-center gap-3 rounded-child bg-rose px-6 text-2xl font-extrabold active:scale-95"
-          >
+          <a href={paths.gift} className={cn(giftButton, 'w-full')}>
             <Picture
               id="wrapped-gift"
               className="size-14 animate-[wiggle_600ms_ease-in-out_infinite]"
@@ -251,27 +347,22 @@ function PlayPage({ lesson, level }: { lesson: Lesson; level: number }) {
           </a>
         )}
         <div className="flex flex-wrap justify-center gap-4">
-          <button
-            type="button"
-            onClick={again}
-            className="flex min-h-16 items-center gap-3 rounded-child bg-mint px-6 text-2xl font-extrabold active:scale-95"
-          >
+          <button type="button" onClick={again} className={sunButton}>
             <RotateCcw className="size-8" aria-hidden />
             Chơi lại
           </button>
           {level < lesson.levels ? (
-            <a
-              href={paths.play(lesson.id, level + 1)}
-              className="flex min-h-16 items-center gap-3 rounded-child bg-brand px-6 text-2xl font-extrabold text-white active:scale-95"
-            >
+            <a href={paths.play(lesson.id, level + 1)} className={goButton}>
               <Play className="size-8 fill-white" aria-hidden />
               Màn {level + 1}
             </a>
+          ) : lesson.topic === 'vietnam' ? (
+            <a href={listOf(lesson)} className={goButton}>
+              <Picture id="world-map" className="size-9" />
+              Đi tiếp
+            </a>
           ) : (
-            <a
-              href={paths.home}
-              className="flex min-h-16 items-center gap-3 rounded-child bg-brand px-6 text-2xl font-extrabold text-white active:scale-95"
-            >
+            <a href={paths.home} className={goButton}>
               <Home className="size-8" aria-hidden />
               Về nhà
             </a>
@@ -290,18 +381,21 @@ function StickersPage() {
     <>
       <Title back={paths.home}>Hình dán của bé</Title>
       <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-        {STICKERS.map((s) => (
+        {STICKERS.map((s, i) => (
           <li
             key={s}
             className={cn(
               'relative flex aspect-square items-center justify-center rounded-child',
-              stickers[s] ? 'bg-white shadow-sm' : 'bg-ink/5',
+              stickers[s]
+                ? 'border-4 border-white bg-white shadow-lg shadow-black/15'
+                : 'border-4 border-dashed border-white/70 bg-white/35',
             )}
           >
             {stickers[s] ? (
-              <Picture id={s} className="size-3/5" />
+              <Picture id={s} className={cn('size-3/4', i % 2 ? 'rotate-6' : '-rotate-6')} />
             ) : (
-              <span className="text-4xl font-extrabold text-ink/25">?</span>
+              // Its shadow, to make the child curious.
+              <Picture id={`shadow:${s}`} className="size-3/5 opacity-30" />
             )}
             {stickers[s] > 1 && (
               <span className="absolute bottom-1 right-1 rounded-full bg-sun px-2 text-lg font-extrabold">
@@ -320,6 +414,8 @@ function Page({ route }: { route: string[] }) {
   const lesson = LESSONS.find((l) => l.id === id);
   if (page === 'topic') return <TopicPage id={id} />;
   if (page === 'stickers') return <StickersPage />;
+  if (page === 'journey')
+    return <JourneyPage key={`${id}/${levelText}`} id={id} part={levelText} />;
   if (page === 'house') return <HousePage toy={id} />;
   if (page === 'gift') return <GiftPage />;
   if (page === 'adult') return <AdultPage />;
@@ -331,23 +427,48 @@ function Page({ route }: { route: string[] }) {
   return <HomePage />;
 }
 
+function worldOf(page: string, id: string, lesson?: Lesson): WorldId {
+  if (page === 'topic') return TOPICS.find((x) => x.id === id)?.id ?? 'home';
+  if (page === 'levels' || page === 'play') return lesson?.topic ?? 'home';
+  if (page === 'journey') return 'vietnam';
+  if (page === 'stickers') return 'sea';
+  if (page === 'gift') return 'night';
+  return 'home';
+}
+
 export function App() {
   const route = useRoute();
   const path = route.join('/');
+
+  const lesson = LESSONS.find((l) => l.id === route[1]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [path]);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-5xl px-4 pb-10 pt-3 font-child">
+    <div
+      className={cn(
+        'mx-auto min-h-dvh max-w-5xl px-4 pt-3 font-child',
+        route[0] === 'play' ? 'pb-6 short:pb-2' : 'pb-16',
+      )}
+    >
+      {route[0] !== 'adult' && <Scene id={worldOf(route[0], route[1], lesson)} />}
       {/* Playing: the whole screen is for the game, Player has its own close button. */}
-      <header className={cn(route[0] === 'play' ? 'hidden' : 'flex', 'mb-3 items-center gap-3')}>
+      <header
+        className={cn(
+          route[0] === 'play' ? 'hidden' : 'flex',
+          route[0] === 'journey' && 'short:hidden',
+          'mb-3 items-center gap-3',
+        )}
+      >
         <a href={paths.home} className="flex flex-1 items-center gap-3" aria-label="Về nhà">
-          <span className="flex size-14 items-center justify-center rounded-full bg-sun">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-full border-4 border-white bg-sun shadow-md">
             <Picture id="monkey-face" className="size-10" />
           </span>
-          <span className="text-2xl font-extrabold">Bé vui học</span>
+          <span className={cn(sign, 'whitespace-nowrap px-4! text-xl sm:text-2xl')}>
+            Bé vui học
+          </span>
         </a>
         <MuteButton />
         <a

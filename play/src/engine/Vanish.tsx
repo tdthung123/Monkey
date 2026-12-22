@@ -17,7 +17,7 @@ export function Vanish({ config, ...rest }: RunnerProps<VanishConfig>) {
 
   return (
     <div className="flex w-full max-w-3xl flex-col items-center gap-6">
-      <div className="flex w-full flex-wrap justify-center gap-3 rounded-child bg-mint p-4">
+      <div className="flex w-full flex-wrap justify-center gap-3 rounded-child border-4 border-white bg-mint p-4 shadow-lg shadow-black/10">
         {config.image_ids.map((id) => (
           <span
             key={id}
@@ -34,7 +34,7 @@ export function Vanish({ config, ...rest }: RunnerProps<VanishConfig>) {
       {looking ? (
         <Tile
           onClick={() => setLooking(false)}
-          className="border-brand! bg-brand! px-6 text-2xl font-extrabold text-white!"
+          className="border-white! edge-green-900! bg-go! px-6 text-2xl font-extrabold text-white!"
         >
           {t('runner.remembered')}
         </Tile>

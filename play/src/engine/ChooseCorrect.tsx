@@ -70,7 +70,7 @@ export function ChooseCorrect({ config, onSolved, onMiss }: RunnerProps<ChooseCo
       {config.question_image_id && (
         <MediaImage
           mediaId={config.question_image_id}
-          className="max-h-48 w-auto rounded-child bg-white p-3 sm:max-h-56"
+          className="max-h-48 w-auto rounded-child border-4 border-white bg-white shadow-lg shadow-black/10 p-3 sm:max-h-56"
         />
       )}
       <div className={`grid w-full max-w-3xl gap-4 ${columns}`}>
@@ -91,7 +91,7 @@ export function ChooseCorrect({ config, onSolved, onMiss }: RunnerProps<ChooseCo
         <Tile
           onClick={check}
           disabled={selected.length === 0}
-          className="bg-brand! text-white!"
+          className="border-white! edge-green-900! bg-go! text-white!"
           aria-label={t('runner.done')}
         >
           <Check className="size-10" aria-hidden />

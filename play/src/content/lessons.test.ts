@@ -7,6 +7,7 @@ import type { Activity } from '../types';
 import clips from './audio.json';
 import { HOUSE_ITEMS, TOYS } from './house';
 import { FINISHED, GIFT, HOUSE_HELLO, LESSONS, PRAISE, THANKS, TOPICS, TRY_AGAIN } from './lessons';
+import { ENDING, INTRO, sentences, stopOf, STOPS } from './journey';
 import { LETTERS, STICKERS } from './vocab';
 
 const CLIPS = clips as Record<string, string>;
@@ -117,6 +118,10 @@ function problems(a: Activity): string[] {
     case 'breathe':
       for (const s of [a.config.breatheIn, a.config.breatheOut]) bad(Boolean(CLIPS[s]), s);
       break;
+    case 'rhyme':
+      a.config.lines.forEach((l) => bad(Boolean(CLIPS[l]), `chưa có tiếng: ${l}`));
+      break;
+    case 'o_an_quan':
     case 'jigsaw':
       break;
   }
@@ -161,6 +166,28 @@ describe('lessons', () => {
     for (const s of [...PRAISE, TRY_AGAIN, FINISHED, GIFT, HOUSE_HELLO, THANKS]) {
       expect(CLIPS[s], s).toBeTruthy();
     }
+  });
+
+  it('journey: every page and stop has its pictures, voice and games', () => {
+    for (const s of sentences()) expect(CLIPS[s], s).toBeTruthy();
+    const pages = [...INTRO, ENDING, ...STOPS.flatMap((s) => s.story)];
+    for (const page of pages) {
+      art(`scene:${page.scene}`);
+      for (const [who] of page.actors) if (!/^(ba|mina)/.test(who)) art(who);
+    }
+    for (const stop of STOPS) {
+      art(`scene:${stop.id}`);
+      art(stop.souvenir.icon);
+      stop.hiding.forEach(([icon]) => art(icon));
+      for (const id of stop.lessons)
+        expect(
+          LESSONS.some((l) => l.id === id),
+          id,
+        ).toBe(true);
+    }
+    expect(unique(STOPS.map((s) => s.souvenir.icon))).toBe(true);
+    // A game of the journey that no stop shows could never be found.
+    for (const l of LESSONS) if (l.topic === 'vietnam') expect(stopOf(l.id), l.id).toBeTruthy();
   });
 
   it('every clip in the list is a real file', () => {

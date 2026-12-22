@@ -2,6 +2,8 @@ import '@fontsource/be-vietnam-pro/vietnamese-400.css';
 import '@fontsource/be-vietnam-pro/vietnamese-700.css';
 import '@fontsource/be-vietnam-pro/latin-400.css';
 import '@fontsource/be-vietnam-pro/latin-700.css';
+import '@fontsource/nunito/vietnamese-900.css';
+import '@fontsource/nunito/latin-900.css';
 import '@fontsource/nunito/vietnamese-700.css';
 import '@fontsource/nunito/vietnamese-800.css';
 import '@fontsource/nunito/latin-700.css';

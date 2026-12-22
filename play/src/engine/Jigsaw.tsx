@@ -70,7 +70,7 @@ export function Jigsaw({ config, onSolved, onMiss, onHit }: RunnerProps<JigsawCo
     <DragArea onDrop={(piece, slot) => drop(Number(piece.slice(2)), Number(slot.slice(2)))}>
       <div className="flex w-full max-w-4xl flex-col items-center gap-6 sm:flex-row sm:items-start">
         <div
-          className="grid w-full max-w-[min(28rem,44dvh)] gap-1 landscape:max-w-[min(28rem,70dvh)] rounded-child bg-white p-2 shadow-sm"
+          className="grid w-full max-w-[min(28rem,44dvh)] gap-1 landscape:max-w-[min(28rem,70dvh)] rounded-child bg-white p-2 shadow-lg shadow-black/10"
           style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
           aria-label={t('runner.board')}
         >

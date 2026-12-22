@@ -70,7 +70,10 @@ export function Simon({ config, onSolved, onMiss, onHit }: RunnerProps<SimonConf
 
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-4">
-      <p aria-live="polite" className="text-xl font-extrabold">
+      <p
+        aria-live="polite"
+        className="rounded-full bg-white px-5 py-1 font-extrabold shadow-md shadow-black/10 text-xl"
+      >
         {watching ? t('runner.watch') : t('runner.yourTurn')}
       </p>
       <div

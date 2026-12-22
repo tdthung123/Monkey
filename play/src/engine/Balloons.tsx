@@ -84,7 +84,7 @@ export function Balloons({ config, onSolved, onMiss, onHit }: RunnerProps<Action
     <div className="relative flex w-full max-w-3xl flex-col gap-3">
       <StarCount got={got} goal={config.goal} />
       <div
-        className="relative h-[58dvh] min-h-64 short:h-[calc(100dvh-7rem)] short:min-h-0 w-full touch-none overflow-hidden rounded-child bg-linear-to-b from-sky to-sky-50"
+        className="relative h-[58dvh] min-h-64 short:h-[calc(100dvh-7rem)] short:min-h-0 w-full touch-none overflow-hidden rounded-child border-4 border-white shadow-lg shadow-black/10 bg-linear-to-b from-sky to-sky-50"
         role="group"
         aria-label={t('runner.playArea')}
       >

@@ -50,7 +50,7 @@ export function Explore({ config, onSolved }: RunnerProps<ExploreConfig>) {
             ref={(button) => button?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })}
             onClick={() => onSolved({ answer: heard, tries: 1, hintUsed: false })}
             aria-label={t('runner.next')}
-            className="flex h-20 w-40 animate-[celebrate_400ms_ease-out] items-center justify-center rounded-child bg-brand text-white shadow-lg active:scale-95"
+            className="flex h-20 w-40 animate-[celebrate_400ms_ease-out] items-center justify-center rounded-child bg-go text-white chunky edge-green-900"
           >
             <ArrowRight className="size-12" aria-hidden />
           </button>

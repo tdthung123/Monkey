@@ -1,6 +1,25 @@
 import { COLORS, SHAPES } from '../art';
 import { shuffle } from '../engine/utils';
-import type { ActionConfig, Activity, Lesson, OptionContent, Topic } from '../types';
+import type { Activity, Lesson, OptionContent, Topic } from '../types';
+import {
+  pick,
+  one,
+  range,
+  capital,
+  alike,
+  image,
+  choose,
+  find,
+  explore,
+  memory,
+  wordLesson,
+  action,
+  wordAction,
+  whereIs,
+  game,
+  type Action,
+} from './build';
+import { VIETNAM_LESSONS } from './vietnam';
 import { DOT_PICTURES, makeMaze, PAINT_PICTURES } from './puzzles';
 import {
   BIRDS,
@@ -22,151 +41,15 @@ import {
   type Word,
 } from './vocab';
 
+/** The topic of Mina's journey is not here: its games are found on the map. */
 export const TOPICS: Topic[] = [
-  { id: 'letters', name: 'Chữ cái', icon: 'input-latin-letters', color: 'bg-sky' },
-  { id: 'math', name: 'Số và đếm', icon: 'input-numbers', color: 'bg-mint' },
-  { id: 'shapes', name: 'Màu và hình', icon: 'artist-palette', color: 'bg-sun' },
-  { id: 'world', name: 'Quanh bé', icon: 'globe-showing-asia-australia', color: 'bg-peach' },
-  { id: 'thinking', name: 'Trò chơi', icon: 'puzzle-piece', color: 'bg-lavender' },
-  { id: 'emotions', name: 'Cảm xúc', icon: 'smiling-face-with-smiling-eyes', color: 'bg-rose' },
+  { id: 'letters', name: 'Chữ cái', icon: 'input-latin-letters' },
+  { id: 'math', name: 'Số và đếm', icon: 'input-numbers' },
+  { id: 'shapes', name: 'Màu và hình', icon: 'artist-palette' },
+  { id: 'world', name: 'Quanh bé', icon: 'globe-showing-asia-australia' },
+  { id: 'thinking', name: 'Trò chơi', icon: 'puzzle-piece' },
+  { id: 'emotions', name: 'Cảm xúc', icon: 'smiling-face-with-smiling-eyes' },
 ];
-
-// --- helpers -----------------------------------------------------------------------------
-
-const pick = <T>(items: readonly T[], n: number): T[] => shuffle(items).slice(0, n);
-const one = <T>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
-const range = (from: number, to: number) =>
-  Array.from({ length: to - from + 1 }, (_, i) => from + i);
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-/** Pictures a child could rightly give the same name to never appear in one question. */
-const LOOKALIKES = [
-  ['automobile', 'bus', 'fire-engine', 'ambulance'],
-  ['airplane', 'helicopter'],
-  ['bear', 'panda'],
-  ['horse', 'zebra'],
-  ['cow', 'water-buffalo'],
-  ['dolphin', 'spouting-whale', 'shark'],
-  ['tangerine', 'mango', 'lemon'],
-  ['mouth', 'tongue', 'tooth'],
-  ['cloud-with-rain', 'cloud-with-lightning'],
-];
-const alike = (a: string, b: string) => LOOKALIKES.some((g) => g.includes(a) && g.includes(b));
-
-const image = (id: string): OptionContent => ({ id, image_id: id });
-
-function choose(
-  prompt: string,
-  say: string,
-  options: OptionContent[],
-  correct: string,
-  questionImage?: string,
-): Activity {
-  return {
-    type: 'choose_correct',
-    prompt,
-    say,
-    config: { options, correct: [correct], question_image_id: questionImage },
-  };
-}
-
-const find = (
-  words: Word[],
-  target: Word,
-  size: number,
-  prompt = `${capital(target[1])} ở đâu?`,
-) => {
-  const others = pick(
-    words.filter((w) => w !== target && !alike(w[0], target[0])),
-    size - 1,
-  );
-  return choose(
-    prompt,
-    prompt,
-    shuffle([target, ...others]).map((w) => image(w[0])),
-    target[0],
-  );
-};
-
-const explore = (cards: Array<OptionContent & { caption?: string; say: string }>): Activity => ({
-  type: 'explore',
-  prompt: 'Bé chạm vào từng hình để nghe nhé!',
-  say: 'Bé chạm vào từng hình để nghe nhé!',
-  config: { cards },
-});
-
-const memory = (icons: string[]): Activity => ({
-  type: 'memory_flip',
-  prompt: 'Lật thẻ, tìm hai hình giống nhau!',
-  say: 'Lật thẻ, tìm hai hình giống nhau!',
-  config: { pairs: icons.map(image).map((o) => ({ id: o.id, image_id: o.id })) },
-});
-
-/** Meet six words, find four of them, then a memory game. */
-function wordLesson(id: string, title: string, icon: string, words: Word[]): Lesson {
-  return {
-    id,
-    topic: 'world',
-    title,
-    icon,
-    kind: 'lesson',
-    levels: 1,
-    build: () => {
-      const met = pick(words, 6);
-      return [
-        explore(met.map(([i, name]) => ({ ...image(i), caption: name, say: `Đây là ${name}.` }))),
-        ...pick(met, 4).map((w, i) => find(words, w, i < 2 ? 3 : 4)),
-        memory(pick(met, 3).map((w) => w[0])),
-      ];
-    },
-  };
-}
-
-type Action = 'balloons' | 'peekaboo' | 'catch';
-/** A game with moving pictures. `goal` grows a little and things go faster with the level. */
-const action = (
-  type: Action,
-  prompt: string,
-  say: string,
-  target: OptionContent,
-  others: OptionContent[],
-  level: number,
-): Activity => {
-  const config: ActionConfig = { target, others, goal: level + 2, speed: 0.8 + level * 0.2 };
-  return { type, prompt, say, config };
-};
-
-/** Two rounds of a moving game about words with a picture. */
-const wordAction = (
-  type: Action,
-  words: readonly Word[],
-  level: number,
-  ask: (w: Word) => string,
-) =>
-  pick(words, 2).map((target) => {
-    const others = pick(
-      words.filter((w) => w !== target && !alike(w[0], target[0])),
-      level + 1,
-    );
-    return action(
-      type,
-      ask(target),
-      ask(target),
-      image(target[0]),
-      others.map((w) => image(w[0])),
-      level,
-    );
-  });
-const whereIs = (w: Word) => `${capital(w[1])} ở đâu?`;
-
-const game = (
-  topic: Lesson['topic'],
-  id: string,
-  title: string,
-  icon: string,
-  levels: number,
-  build: Lesson['build'],
-): Lesson => ({ id, topic, title, icon, kind: 'game', levels, build });
 
 // --- letters -----------------------------------------------------------------------------
 
@@ -568,14 +451,14 @@ const numberAction = (type: Action, level: number) => {
 };
 
 mathLessons.push(
-  game('math', 'feed-monkey', 'Cho khỉ ăn', 'banana', 3, (level) => {
+  game('math', 'feed-monkey', 'Cho Mina ăn', 'banana', 3, (level) => {
     const [from, to] = [
       [1, 4],
       [3, 7],
       [6, 10],
     ][level - 1];
     return pick(range(from, to), 3).map((n) => {
-      const prompt = `Bạn khỉ muốn ăn ${NUMBER_WORDS[n]} quả chuối!`;
+      const prompt = `Mina muốn ăn ${NUMBER_WORDS[n]} quả chuối!`;
       return {
         type: 'feed',
         prompt,
@@ -1180,7 +1063,7 @@ const FEELINGS: Array<[scene: string, story: string, right: string, wrong: strin
   ['dog-face,teddy-bear', 'Bạn Chó bị giật mất đồ chơi. Bạn Chó thấy thế nào?', ANGRY, HAPPY],
   [
     'monkey-face,party-popper',
-    'Mọi người bất ngờ hát mừng bạn Khỉ. Bạn Khỉ thấy thế nào?',
+    'Mọi người bất ngờ hát mừng Mina. Mina thấy thế nào?',
     SURPRISED,
     ANGRY,
   ],
@@ -1316,12 +1199,13 @@ export const LESSONS: Lesson[] = [
   ...worldLessons,
   ...thinkingGames,
   ...emotionLessons,
+  ...VIETNAM_LESSONS,
 ];
 
 /** Sentences the app itself says, outside the questions. */
 export const PRAISE = ['Giỏi quá!', 'Đúng rồi!', 'Hay lắm!'];
 export const TRY_AGAIN = 'Bé thử lại nhé!';
 export const GIFT = 'Có quà cho bé! Bé mở ra xem nhé!';
-export const HOUSE_HELLO = 'Chào bé! Đây là nhà của khỉ con.';
+export const HOUSE_HELLO = 'Chào bé! Đây là nhà của Mina.';
 export const THANKS = 'Ngon quá! Cảm ơn bé!';
 export const FINISHED = 'Bé giỏi lắm! Bé được tặng một hình dán.';

@@ -40,7 +40,7 @@ export function Counting({ config, onSolved, onMiss }: RunnerProps<CountingConfi
   return (
     <div className="flex w-full flex-col items-center gap-6">
       <ul
-        className="flex max-w-3xl flex-wrap justify-center gap-3 rounded-child bg-white/70 p-4"
+        className="flex max-w-3xl flex-wrap justify-center gap-3 rounded-child border-4 border-white bg-white/85 p-4 shadow-lg shadow-black/10"
         aria-label={t('runner.countThese')}
       >
         {Array.from({ length: config.count }, (_, index) => {

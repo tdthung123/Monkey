@@ -46,7 +46,7 @@ export function BubblesToy() {
   };
 
   return (
-    <div className="relative h-[70dvh] w-full touch-none overflow-hidden rounded-child bg-linear-to-b from-sky to-lavender">
+    <div className="relative h-[70dvh] w-full touch-none overflow-hidden rounded-child border-4 border-white bg-linear-to-b from-sky to-lavender">
       {bubbles.map((b) => (
         <button
           key={b.key}
@@ -79,7 +79,7 @@ export function PianoToy() {
     return () => clearTimeout(timer);
   }, [pressed]);
   return (
-    <div className="flex h-[60dvh] w-full touch-none gap-1.5 rounded-child bg-white p-3 shadow-sm">
+    <div className="flex h-[60dvh] w-full touch-none gap-1.5 rounded-child bg-white p-3 shadow-lg shadow-black/10">
       {KEYS.map((color, i) => (
         <button
           key={i}

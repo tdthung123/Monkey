@@ -8,7 +8,9 @@ const server = await createServer({
 });
 const { LESSONS, PRAISE, TRY_AGAIN, FINISHED, GIFT, HOUSE_HELLO, THANKS } =
   await server.ssrLoadModule('/src/content/lessons.ts');
+const journey = await server.ssrLoadModule('/src/content/journey.ts');
 const phrases = new Set([...PRAISE, TRY_AGAIN, FINISHED, GIFT, HOUSE_HELLO, THANKS]);
+journey.sentences().forEach((s) => phrases.add(s));
 for (const lesson of LESSONS) {
   for (let level = 1; level <= lesson.levels; level++) {
     // Questions are random: build many rounds to meet every sentence.
@@ -16,6 +18,7 @@ for (const lesson of LESSONS) {
       for (const a of lesson.build(level)) {
         phrases.add(a.say);
         if (a.type === 'explore') a.config.cards.forEach((c) => phrases.add(c.say));
+        if (a.type === 'rhyme') a.config.lines.forEach((l) => phrases.add(l));
         if (a.type === 'breathe') phrases.add(a.config.breatheIn).add(a.config.breatheOut);
       }
     }

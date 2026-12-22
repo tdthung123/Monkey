@@ -4,6 +4,8 @@ import { Breathe } from './Breathe';
 import { Catch } from './Catch';
 import { Dots } from './Dots';
 import { Feed } from './Feed';
+import { OAnQuan } from './OAnQuan';
+import { Rhyme } from './Rhyme';
 import { Maze } from './Maze';
 import { Order } from './Order';
 import { Paint } from './Paint';
@@ -65,6 +67,10 @@ export function ActivityRunner({
       return <Simon config={activity.config} {...rest} />;
     case 'trace':
       return <Trace config={activity.config} {...rest} />;
+    case 'rhyme':
+      return <Rhyme config={activity.config} {...rest} />;
+    case 'o_an_quan':
+      return <OAnQuan config={activity.config} {...rest} />;
     case 'vanish':
       return <Vanish config={activity.config} {...rest} />;
   }
