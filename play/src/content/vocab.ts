@@ -45,6 +45,39 @@ export const SMALL: Word[] = [
   ['frog', 'con ếch'],
   ['turtle', 'con rùa'],
 ];
+export const BIRDS: Word[] = [
+  ['parrot', 'con vẹt'],
+  ['penguin', 'chim cánh cụt'],
+  ['owl', 'con cú mèo'],
+  ['peacock', 'con công'],
+  ['flamingo', 'chim hồng hạc'],
+  ['eagle', 'chim đại bàng'],
+  ['swan', 'con thiên nga'],
+  ['dove', 'chim bồ câu'],
+];
+export const STORY: Word[] = [
+  ['t-rex', 'khủng long bạo chúa'],
+  ['sauropod', 'khủng long cổ dài'],
+  ['unicorn', 'ngựa một sừng'],
+  ['dragon', 'con rồng'],
+  ['princess', 'công chúa'],
+  ['prince', 'hoàng tử'],
+  ['woman-fairy', 'cô tiên'],
+  ['robot', 'người máy'],
+  ['man-astronaut', 'phi hành gia'],
+  ['man-superhero', 'siêu nhân'],
+];
+/** [animal, what it likes to eat] */
+export const MEALS: Array<readonly [animal: string, food: string]> = [
+  ['rabbit', 'carrot'],
+  ['monkey', 'banana'],
+  ['cat', 'fish'],
+  ['dog', 'bone'],
+  ['mouse', 'cheese-wedge'],
+  ['honeybee', 'sunflower'],
+  ['chipmunk', 'chestnut'],
+  ['bear', 'honey-pot'],
+];
 export const FRUITS: Word[] = [
   ['red-apple', 'quả táo'],
   ['banana', 'quả chuối'],
@@ -187,10 +220,49 @@ export const STICKERS = [
   'castle',
   'doughnut',
   'party-popper',
+  't-rex',
+  'dragon',
+  'princess',
+  'woman-fairy',
+  'man-superhero',
+  'man-astronaut',
+  'hatching-chick',
+  'peacock',
+  'fox',
+  'panda',
+  'whale',
+  'butterfly',
+  'racing-car',
+  'helicopter',
+  'ringed-planet',
+  'roller-coaster',
+  'violin',
+  'pizza',
+  'watermelon',
+  'snowman',
+  'wrapped-gift',
+  'gem-stone',
+  'magic-wand',
+  'sports-medal',
 ];
 
 export const ICON_NAMES: Record<string, string> = Object.fromEntries(
-  [FARM, WILD, SEA, SMALL, FRUITS, VEGETABLES, VEHICLES, HOME, BODY, WEATHER, EMOTIONS, JOBS]
+  [
+    FARM,
+    WILD,
+    SEA,
+    SMALL,
+    BIRDS,
+    STORY,
+    FRUITS,
+    VEGETABLES,
+    VEHICLES,
+    HOME,
+    BODY,
+    WEATHER,
+    EMOTIONS,
+    JOBS,
+  ]
     .flat()
     .map((w) => [w[0], w[1]]),
 );

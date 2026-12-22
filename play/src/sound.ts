@@ -138,6 +138,27 @@ export function effect(kind: Effect) {
   }
 }
 
+/** One soft note, for the piano and the memory game. */
+export function note(frequency: number) {
+  if (muted) return;
+  const ctx = audio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.value = frequency;
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.3, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.85);
+}
+
+/** Do re mi fa sol la si do. */
+export const SCALE = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25];
+
 export function toggleMuted() {
   muted = !muted;
   if (muted) stop();
@@ -157,5 +178,5 @@ export function useSound() {
     },
     () => muted,
   );
-  return { muted: isMuted, toggleMuted, say, stop, effect };
+  return { muted: isMuted, toggleMuted, say, stop, effect, note };
 }

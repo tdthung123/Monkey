@@ -9,7 +9,19 @@ export type InteractionType =
   | 'sorting'
   | 'memory_flip'
   | 'spot_difference'
-  | 'jigsaw';
+  | 'jigsaw'
+  | 'balloons'
+  | 'peekaboo'
+  | 'catch'
+  | 'trace'
+  | 'feed'
+  | 'dots'
+  | 'paint'
+  | 'maze'
+  | 'simon'
+  | 'vanish'
+  | 'order'
+  | 'breathe';
 
 export interface CardContent {
   image_id?: string;
@@ -53,6 +65,61 @@ export interface JigsawConfig {
   cols: number;
 }
 
+/** balloons, peekaboo, catch: moving pictures, only some of them right. */
+export interface ActionConfig {
+  target: OptionContent;
+  others: OptionContent[];
+  /** How many right ones to get. */
+  goal: number;
+  /** 1 is slow; bigger is faster. */
+  speed: number;
+}
+export interface TraceConfig {
+  text: string;
+}
+export interface FeedConfig {
+  food: string;
+  count: number;
+  /** How many are on the table. */
+  available: number;
+}
+export interface DotsConfig {
+  /** Corners in order, 0..100. */
+  points: Array<[x: number, y: number]>;
+  color: string;
+}
+export interface PaintConfig {
+  /** SVG paths in a 100x100 box, drawn in order; `color` is the one to find. */
+  regions: Array<{ id: string; d: string; color: string }>;
+  palette: string[];
+}
+export interface MazeConfig {
+  size: number;
+  /** For each cell (row by row), the sides that are open: some of "u", "d", "l", "r". */
+  open: string[];
+  hero: string;
+  goal: string;
+}
+export interface SimonConfig {
+  image_ids: string[];
+  length: number;
+}
+export interface VanishConfig {
+  image_ids: string[];
+  missing: string;
+  options: string[];
+}
+export interface OrderConfig {
+  image_id: string;
+  /** 0..1, all different. */
+  sizes: number[];
+}
+export interface BreatheConfig {
+  rounds: number;
+  breatheIn: string;
+  breatheOut: string;
+}
+
 interface ActivityBase {
   /** Shown on screen. Never gives the answer away. */
   prompt: string;
@@ -69,6 +136,18 @@ export type Activity = ActivityBase &
     | { type: 'memory_flip'; config: MemoryFlipConfig }
     | { type: 'spot_difference'; config: SpotDifferenceConfig }
     | { type: 'jigsaw'; config: JigsawConfig }
+    | { type: 'balloons'; config: ActionConfig }
+    | { type: 'peekaboo'; config: ActionConfig }
+    | { type: 'catch'; config: ActionConfig }
+    | { type: 'trace'; config: TraceConfig }
+    | { type: 'feed'; config: FeedConfig }
+    | { type: 'dots'; config: DotsConfig }
+    | { type: 'paint'; config: PaintConfig }
+    | { type: 'maze'; config: MazeConfig }
+    | { type: 'simon'; config: SimonConfig }
+    | { type: 'vanish'; config: VanishConfig }
+    | { type: 'order'; config: OrderConfig }
+    | { type: 'breathe'; config: BreatheConfig }
   );
 
 export type TopicId = 'letters' | 'math' | 'shapes' | 'world' | 'thinking' | 'emotions';

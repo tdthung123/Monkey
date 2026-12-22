@@ -10,6 +10,9 @@ import { t } from './strings';
 import { roundButton } from './styles';
 import type { Activity, Outcome } from './types';
 
+/** Nothing to get right or wrong in these. */
+const isQuestion = (a: Activity) => a.type !== 'explore' && a.type !== 'breathe';
+
 const NEXT_DELAY_MS = 1400;
 const MISS_MESSAGE_MS = 1600;
 
@@ -46,16 +49,15 @@ export function Player({
   );
 
   const solved = (outcome: Outcome) => {
-    const isQuestion = activity.type !== 'explore';
-    if (isQuestion && outcome.tries === 1) firstTry.current++;
+    if (isQuestion(activity) && outcome.tries === 1) firstTry.current++;
     clearTimeout(missTimer.current);
     setMissMessage(false);
     const next = () => {
       setPraise(null);
       if (index + 1 < activities.length) setIndex(index + 1);
-      else onFinish(firstTry.current, activities.filter((a) => a.type !== 'explore').length);
+      else onFinish(firstTry.current, activities.filter(isQuestion).length);
     };
-    if (!isQuestion) {
+    if (!isQuestion(activity)) {
       next();
       return;
     }
@@ -78,41 +80,43 @@ export function Player({
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="flex w-full items-center gap-3">
-        <a href={back} className={roundButton} aria-label="Dừng chơi">
-          <X className="size-8" aria-hidden />
-        </a>
-        <ol
-          className="flex flex-1 flex-wrap justify-center gap-2"
-          aria-label={t('runner.progress', { n: index + 1, total: activities.length })}
-        >
-          {activities.map((_, i) => (
-            <li
-              key={i}
-              className={cn(
-                'size-4 rounded-full',
-                i < index || (i === index && praise)
-                  ? 'bg-success'
-                  : i === index
-                    ? 'bg-brand'
-                    : 'bg-ink/15',
-              )}
-            />
-          ))}
-        </ol>
-        <MuteButton />
-      </div>
+      <div className="flex w-full flex-col gap-4 short:flex-row-reverse short:items-center">
+        <div className="flex w-full items-center gap-3 short:w-auto">
+          <a href={back} className={roundButton} aria-label="Dừng chơi">
+            <X className="size-8" aria-hidden />
+          </a>
+          <ol
+            className="flex flex-1 flex-wrap justify-center gap-2 short:hidden"
+            aria-label={t('runner.progress', { n: index + 1, total: activities.length })}
+          >
+            {activities.map((_, i) => (
+              <li
+                key={i}
+                className={cn(
+                  'size-4 rounded-full',
+                  i < index || (i === index && praise)
+                    ? 'bg-success'
+                    : i === index
+                      ? 'bg-brand'
+                      : 'bg-ink/15',
+                )}
+              />
+            ))}
+          </ol>
+          <MuteButton />
+        </div>
 
-      <div className="flex w-full max-w-3xl items-center justify-center gap-3">
-        <button
-          type="button"
-          onClick={() => say(activity.say)}
-          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-sun text-ink shadow-sm active:scale-95"
-          aria-label={t('runner.listenAgain')}
-        >
-          <Volume2 className="size-8" aria-hidden />
-        </button>
-        <h1 className="text-xl font-extrabold sm:text-3xl">{activity.prompt}</h1>
+        <div className="mx-auto flex w-full max-w-3xl items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => say(activity.say)}
+            className="flex size-16 shrink-0 items-center justify-center rounded-full bg-sun text-ink shadow-sm active:scale-95"
+            aria-label={t('runner.listenAgain')}
+          >
+            <Volume2 className="size-8" aria-hidden />
+          </button>
+          <h1 className="text-xl font-extrabold sm:text-3xl">{activity.prompt}</h1>
+        </div>
       </div>
 
       <div className="relative flex w-full justify-center">

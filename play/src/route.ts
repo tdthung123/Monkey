@@ -7,6 +7,9 @@ export const paths = {
   levels: (id: string) => `#/levels/${id}`,
   play: (id: string, level: number) => `#/play/${id}/${level}`,
   stickers: '#/stickers',
+  house: '#/house',
+  toy: (id: string) => `#/house/${id}`,
+  gift: '#/gift',
   adult: '#/adult',
 };
 
