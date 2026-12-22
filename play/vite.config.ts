@@ -33,6 +33,6 @@ export default defineConfig({
   // Relative URLs: works at tdthung123.github.io/<any repo name>/ .
   base: './',
   // Everything is one small site that must work offline: one file is fine.
-  build: { chunkSizeWarningLimit: 1000 },
+  build: { chunkSizeWarningLimit: 1300 },
   plugins: [react(), tailwindcss(), offline()],
 });

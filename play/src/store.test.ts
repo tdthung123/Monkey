@@ -12,18 +12,23 @@ import {
   feedMonkey,
   finishLevel,
   finishStop,
+  gardenOf,
+  gardenWaits,
   giftsWaiting,
+  harvest,
   goldenBananas,
   hangDrawing,
   localDay,
   openGift,
   openSurprise,
   parse,
+  plantSeed,
   questState,
   roundsPlayed,
   stopState,
   SURPRISE_BANANAS,
   toggleItem,
+  waterPlant,
 } from './store';
 
 beforeEach(clearProgress);
@@ -154,5 +159,32 @@ describe('the small task of the day', () => {
     addSeconds(10);
     finishLevel('farm', 1, 1, 5);
     expect(current().perDay[localDay()]).toEqual({ rounds: 1, seconds: 20 });
+  });
+});
+
+describe('the garden', () => {
+  it('grows by one step on every day it is watered, and waits patiently', () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 22, 10) });
+    plantSeed(2, 'tulip');
+    plantSeed(2, 'carrot');
+    const bed = () => gardenOf(current())[2];
+    expect(bed()).toMatchObject({ seed: 'tulip', water: 0 });
+    waterPlant(2);
+    waterPlant(2);
+    expect(bed()?.water).toBe(1);
+    expect(gardenWaits(current())).toBe(false);
+    harvest(2);
+    expect(bed()).not.toBeNull();
+    for (const day of [23, 30]) {
+      vi.setSystemTime(new Date(2026, 11, day, 10));
+      expect(gardenWaits(current())).toBe(true);
+      waterPlant(2);
+    }
+    const { bananas } = current();
+    harvest(2);
+    harvest(2);
+    expect(bed()).toBeNull();
+    expect(current().bananas).toBe(bananas + 3);
+    vi.useRealTimers();
   });
 });

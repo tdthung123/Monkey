@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+
 import type { Activity } from '../types';
 import { Balloons } from './Balloons';
 import { Breathe } from './Breathe';
@@ -12,6 +14,12 @@ import { Paint } from './Paint';
 import { Peekaboo } from './Peekaboo';
 import { Simon } from './Simon';
 import { Trace } from './Trace';
+import { Run } from './Run';
+import { Stack } from './Stack';
+import { Rhythm } from './Rhythm';
+import { Fish } from './Fish';
+import { Cook } from './Cook';
+import { Dress } from './Dress';
 import { Vanish } from './Vanish';
 import { ChooseCorrect } from './ChooseCorrect';
 import { Counting } from './Counting';
@@ -23,11 +31,26 @@ import type { RunnerProps } from './shared';
 import { Sorting } from './Sorting';
 import { SpotDifference } from './SpotDifference';
 
+/** Everything that moves has a `speed`. */
+const paced = (activity: Activity, pace: number): Activity =>
+  'speed' in activity.config
+    ? ({
+        ...activity,
+        config: { ...activity.config, speed: activity.config.speed * pace },
+      } as Activity)
+    : activity;
+
 /** One component per interaction type; lessons and games share them. */
 export function ActivityRunner({
-  activity,
+  activity: given,
+  pace = 1,
   ...rest
-}: { activity: Activity } & Omit<RunnerProps<never>, 'config'>) {
+}: {
+  activity: Activity;
+  /** Slower or faster than usual, for this child. */
+  pace?: number;
+} & Omit<RunnerProps<never>, 'config'>) {
+  const activity = useMemo(() => paced(given, pace), [given, pace]);
   switch (activity.type) {
     case 'explore':
       return <Explore config={activity.config} {...rest} />;
@@ -71,6 +94,18 @@ export function ActivityRunner({
       return <Rhyme config={activity.config} {...rest} />;
     case 'o_an_quan':
       return <OAnQuan config={activity.config} {...rest} />;
+    case 'run':
+      return <Run config={activity.config} {...rest} />;
+    case 'stack':
+      return <Stack config={activity.config} {...rest} />;
+    case 'rhythm':
+      return <Rhythm config={activity.config} {...rest} />;
+    case 'fish':
+      return <Fish config={activity.config} {...rest} />;
+    case 'cook':
+      return <Cook config={activity.config} {...rest} />;
+    case 'dress':
+      return <Dress config={activity.config} {...rest} />;
     case 'vanish':
       return <Vanish config={activity.config} {...rest} />;
   }

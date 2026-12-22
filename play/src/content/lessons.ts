@@ -19,6 +19,7 @@ import {
   game,
   type Action,
 } from './build';
+import { FUN_LESSONS } from './fun';
 import { VIETNAM_LESSONS } from './vietnam';
 import { DOT_PICTURES, makeMaze, PAINT_PICTURES } from './puzzles';
 import {
@@ -47,8 +48,9 @@ export const TOPICS: Topic[] = [
   { id: 'math', name: 'Số và đếm', icon: 'input-numbers' },
   { id: 'shapes', name: 'Màu và hình', icon: 'artist-palette' },
   { id: 'world', name: 'Quanh bé', icon: 'globe-showing-asia-australia' },
-  { id: 'thinking', name: 'Trò chơi', icon: 'puzzle-piece' },
+  { id: 'thinking', name: 'Trí tuệ', icon: 'puzzle-piece' },
   { id: 'emotions', name: 'Cảm xúc', icon: 'smiling-face-with-smiling-eyes' },
+  { id: 'fun', name: 'Khu vui chơi', icon: 'ferris-wheel' },
 ];
 
 // --- letters -----------------------------------------------------------------------------
@@ -1199,6 +1201,7 @@ export const LESSONS: Lesson[] = [
   ...worldLessons,
   ...thinkingGames,
   ...emotionLessons,
+  ...FUN_LESSONS,
   ...VIETNAM_LESSONS,
 ];
 

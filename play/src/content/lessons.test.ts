@@ -2,13 +2,14 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { art } from '../art';
+import { art, COLORS } from '../art';
 import type { Activity } from '../types';
 import clips from './audio.json';
 import { ANIMALS } from '../profiles';
 import { allSeasons } from '../season';
 import { ageOf, AGES, listedIds, suggestions } from './ages';
 import { dailySentences, DUO_GAMES, PARENT, FACTS, QUESTS } from './daily';
+import { gardenSentences, SEEDS } from './garden';
 import { HOUSE_ITEMS, TOYS } from './house';
 import { FINISHED, GIFT, HOUSE_HELLO, LESSONS, PRAISE, THANKS, TOPICS, TRY_AGAIN } from './lessons';
 import { ENDING, INTRO, sentences, stopOf, STOPS } from './journey';
@@ -125,6 +126,36 @@ function problems(a: Activity): string[] {
     case 'rhyme':
       a.config.lines.forEach((l) => bad(Boolean(CLIPS[l]), `chưa có tiếng: ${l}`));
       break;
+    case 'run':
+      [a.config.food, ...a.config.stones, ...a.config.trees].forEach(art);
+      break;
+    case 'rhythm': {
+      a.config.drums.forEach(art);
+      const pitches = new Set(a.config.tune.map(([hz]) => hz));
+      bad(pitches.size >= a.config.drums.length, 'có trống không bao giờ được gõ');
+      break;
+    }
+    case 'fish': {
+      const all = [a.config.target, ...a.config.others];
+      bad(unique(all.map((k) => k.id)) && all.length >= 3, 'cá bị trùng');
+      all.forEach((k) => bad(k.color in COLORS, `màu lạ: ${k.color}`));
+      break;
+    }
+    case 'cook':
+      [a.config.dish, ...a.config.shelf].forEach(art);
+      bad(unique(a.config.shelf), 'món bị trùng');
+      a.config.recipe.forEach((i) => bad(a.config.shelf.includes(i), `thiếu ${i}`));
+      bad(a.config.shelf.length > a.config.recipe.length, 'không có gì để chọn');
+      break;
+    case 'dress': {
+      const worn = a.config.closet.filter((w) => a.config.right.includes(w.icon));
+      [a.config.sky, ...a.config.closet.map((w) => w.icon)].forEach(art);
+      bad(worn.length === a.config.right.length, 'thiếu đồ đúng');
+      bad(unique(worn.map((w) => w.place)), 'hai món cùng một chỗ');
+      bad(unique(a.config.closet.map((w) => w.icon)), 'đồ bị trùng');
+      break;
+    }
+    case 'stack':
     case 'o_an_quan':
     case 'jigsaw':
       break;
@@ -214,7 +245,12 @@ describe('lessons', () => {
   });
 
   it('daily tasks, holidays and children: pictures and voice', () => {
-    for (const s of [...dailySentences(), ...allSeasons().map((x) => x.hello)])
+    for (const [seed] of SEEDS) art(seed);
+    for (const s of [
+      ...dailySentences(),
+      ...gardenSentences(),
+      ...allSeasons().map((x) => x.hello),
+    ])
       expect(CLIPS[s], s).toBeTruthy();
     for (const q of QUESTS) art(q.icon);
     for (const [icon] of FACTS) art(icon);

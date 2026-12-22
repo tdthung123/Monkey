@@ -171,6 +171,37 @@
     transform: translateY(-6%) rotate(6deg);
   }
 }
+/* Falls through the box it is in. */
+@keyframes drop {
+  to {
+    top: 105%;
+  }
+}
+@keyframes sprout {
+  from {
+    scale: 0.4;
+  }
+  70% {
+    scale: 1.12;
+  }
+}
+@keyframes jog {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-7%) rotate(5deg);
+  }
+}
+@keyframes spin-hop {
+  50% {
+    transform: translateY(-16%) rotateY(180deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
 @keyframes float {
   0%,
   100% {

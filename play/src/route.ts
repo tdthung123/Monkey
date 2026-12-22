@@ -15,6 +15,7 @@ export const paths = {
   gift: '#/gift',
   adult: '#/adult',
   about: '#/about',
+  garden: '#/garden',
   who: '#/who',
   daily: '#/daily',
   duo: '#/duo',

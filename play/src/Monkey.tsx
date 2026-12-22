@@ -43,7 +43,7 @@ export function Monkey({
                 ? '-top-[58%] left-0 size-full max-w-none'
                 : hat === 'khan-dong'
                   ? '-top-[22%] left-[18%] size-[64%]'
-                  : hat === 'graduation-cap'
+                  : ['graduation-cap', 'billed-cap'].includes(hat)
                     ? '-top-[30%] left-[18%] size-[64%]'
                     : '-top-[36%] left-[18%] size-[64%]',
             )}

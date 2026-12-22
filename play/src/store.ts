@@ -4,6 +4,7 @@ import { HOUSE_ITEMS, isWorn, type HouseItem } from './content/house';
 import { STOPS, type Stop } from './content/journey';
 import type { Age } from './content/ages';
 import { questOf } from './content/daily';
+import { GROWN, HARVEST_BANANAS, PLOTS } from './content/garden';
 import { LESSONS } from './content/lessons';
 import { STICKERS } from './content/vocab';
 import { removeDrawingsOf } from './drawings';
@@ -40,6 +41,14 @@ export interface Progress {
   hung: string[];
   /** The last day whose small task was done, and whether its box was opened. */
   quest: { day: string; opened: boolean } | null;
+  /** What grows in each garden bed. */
+  garden: Array<Plant | null>;
+}
+export interface Plant {
+  seed: string;
+  /** On how many days it was watered, and the last of them. */
+  water: number;
+  last: string;
 }
 
 /** Bananas for every finished round, plus one when nearly all was right at once. */
@@ -67,6 +76,7 @@ const empty = (): Progress => ({
   perDay: {},
   hung: [],
   quest: null,
+  garden: [],
 });
 
 export const roundsPlayed = (p: Pick<Progress, 'done'>) =>
@@ -97,6 +107,7 @@ export function parse(raw: string | null): Progress {
       perDay: isRecord(value.perDay) ? (value.perDay as Progress['perDay']) : {},
       hung: Array.isArray(value.hung) ? value.hung : [],
       quest: isRecord(value.quest) ? (value.quest as Progress['quest']) : null,
+      garden: Array.isArray(value.garden) ? value.garden : [],
     };
   } catch {
     return empty();
@@ -324,6 +335,33 @@ export function clearProgressOf(id: string) {
     // Nothing was saved then.
   }
 }
+
+// --- the garden --------------------------------------------------------------------------
+
+export const gardenOf = (p: Progress) =>
+  Array.from({ length: PLOTS }, (_, i): Plant | null => p.garden[i] ?? null);
+const setBed = (i: number, plant: Plant | null, bananas = 0) =>
+  save({
+    ...state,
+    bananas: state.bananas + bananas,
+    garden: gardenOf(state).map((old, j) => (j === i ? plant : old)),
+  });
+
+export function plantSeed(i: number, seed: string) {
+  if (!gardenOf(state)[i]) setBed(i, { seed, water: 0, last: '' });
+}
+export function waterPlant(i: number) {
+  const plant = gardenOf(state)[i];
+  if (!plant || plant.water >= GROWN || plant.last === localDay()) return;
+  setBed(i, { ...plant, water: plant.water + 1, last: localDay() });
+}
+export function harvest(i: number) {
+  const plant = gardenOf(state)[i];
+  if (plant && plant.water >= GROWN) setBed(i, null, HARVEST_BANANAS);
+}
+/** Something to do in the garden today. */
+export const gardenWaits = (p: Progress) =>
+  gardenOf(p).some((x) => x && (x.water >= GROWN || x.last !== localDay()));
 
 // --- children ----------------------------------------------------------------------------
 
