@@ -62,6 +62,11 @@ Một phần trình chạy trò chơi trong `src/engine/` lấy từ `frontend/s
 - `src/content/duo.ts`: danh sách trò, luật chơi và mọi câu nói. Thêm hình để diễn, câu hỏi, động tác hay đề vẽ thì sửa ở đây.
 - `src/duo/*.tsx`: mỗi trò một tệp. Bé được lợi một chút trong kéo co (`pullOf`).
 
+## Trang chủ, sao lưu
+
+- `src/content/today.ts`: ba thứ nổi bật mỗi ngày trên trang chủ, theo ngày và tuổi của bé. Các nơi khác ở phần “Đi đâu nữa nào?”; bài học theo chủ đề ở `#/lessons`.
+- `src/backup.ts`, `src/BackupSection.tsx`: lưu một bé ra tệp `.json` và lấy lại. Tệp không chứa mã của phụ huynh. Thêm trường mới vào `Progress` thì thêm vào `tidy()` để tệp hỏng không làm hỏng trang.
+
 ## Nguồn
 
 - Chủ đề bài học theo Chương trình giáo dục mầm non (01/VBHN-BGDĐT). Câu hỏi chưa được giáo viên mầm non duyệt.

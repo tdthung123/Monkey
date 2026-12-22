@@ -5,16 +5,19 @@ import { createPortal } from 'react-dom';
 import { AboutLink, AboutPage } from './AboutPage';
 import { AdultPage } from './AdultPage';
 import { suggestions } from './content/ages';
+import { DUO_GAMES } from './content/duo';
 import { InstallCard } from './InstallHelp';
 import { playMusic } from './music';
 import { Problem } from './Problem';
 import { isNew, WelcomePage } from './WelcomePage';
 import { cn } from './cn';
-import { MINA_SAYS, stopOf } from './content/journey';
+import { ASK_TOPIC } from './content/daily';
+import { MINA_SAYS, stopOf, STOPS } from './content/journey';
 import { FINISHED, LESSONS, TOPICS } from './content/lessons';
+import { todayFor, type Place } from './content/today';
 import { STICKERS } from './content/vocab';
 import { Mina } from './Mina';
-import { JourneyBanner, JourneyPage } from './Journey';
+import { JourneyPage } from './Journey';
 import { MuteButton } from './MuteButton';
 import { Confetti } from './Confetti';
 import { GardenPage } from './GardenPage';
@@ -41,7 +44,9 @@ import {
   current,
   gardenWaits,
   giftsWaiting,
+  goldenBananas,
   levelKey,
+  localDay,
   questState,
   useProgress,
   type Progress,
@@ -130,34 +135,76 @@ function SeasonSign() {
   );
 }
 
-/** The way to the funfair, the garden and the games with a grown-up. */
-function BigCard({
+/** One of today's three. */
+function TodayCard({
   href,
+  icon,
   name,
-  icons: [big, small],
-  className,
+  done,
+  tint,
 }: {
   href: string;
+  icon: string;
   name: string;
-  icons: [string, string];
-  className: string;
+  done: boolean;
+  tint: (typeof TINTS)[number];
+}) {
+  return (
+    <a
+      href={href}
+      data-today={href}
+      className="chunky relative flex flex-col items-center gap-2 rounded-child border-4 border-white p-2 text-center font-black text-lg leading-tight sm:p-4 sm:text-3xl"
+      style={{ ...edge(tint.edge), background: `linear-gradient(${tint.from}, ${tint.to})` }}
+    >
+      <Picture id={icon} className="size-20 drop-shadow-md sm:size-32" />
+      {name}
+      {done && <DoneStar />}
+    </a>
+  );
+}
+
+const placeCard = (place: Place) => {
+  if (place === 'garden') return { href: paths.garden, icon: 'sunflower', name: 'Vườn của bé' };
+  if (place === 'drawing')
+    return { href: paths.toy('drawing'), icon: 'artist-palette', name: 'Góc vẽ' };
+  if (place === 'journey') return { href: paths.journey, icon: 'non-la', name: 'Mina du lịch' };
+  const game = DUO_GAMES.find((g) => g.id === place.duo)!;
+  return { href: paths.duoGame(game.id), icon: game.icon, name: `${game.name} cùng bố mẹ` };
+};
+
+/** The way to everything else. */
+function Door({
+  href,
+  icon,
+  name,
+  note,
+  waiting,
+  className = 'bg-white edge-sky-300',
+}: {
+  href: string;
+  icon: string;
+  name: string;
+  note?: string;
+  /** Something to do there. */
+  waiting?: boolean;
+  className?: string;
 }) {
   return (
     <a
       href={href}
       className={cn(
-        'chunky relative flex flex-col items-center gap-1 rounded-child border-4 border-white p-3 text-center',
+        'chunky relative flex flex-col items-center gap-1 rounded-child p-2 text-center font-extrabold leading-tight sm:text-2xl',
         className,
       )}
     >
-      <span className="relative">
-        <Picture id={big} className="size-24 drop-shadow-lg sm:size-32" />
-        <Picture
-          id={small}
-          className="absolute -right-7 top-0 size-11 animate-[float_3s_ease-in-out_infinite] sm:size-14"
-        />
-      </span>
-      <span className="font-black text-2xl leading-tight sm:text-3xl">{name}</span>
+      <Picture id={icon} className="size-14 sm:size-20" />
+      {name}
+      {note && <span className="text-sm text-ink-soft sm:text-lg">{note}</span>}
+      {waiting && (
+        <span className="absolute -right-1 -top-1 size-6 rounded-full border-4 border-white bg-pink-600">
+          <span className="sr-only">Có việc cho bé</span>
+        </span>
+      )}
     </a>
   );
 }
@@ -166,9 +213,14 @@ function HomePage() {
   const progress = useProgress();
   const child = currentChild(useChildren());
   const inTurn = suggestions(child.age, (l) => levelsDone(l, progress));
+  const day = localDay();
+  const levelsOf = (l: Lesson) =>
+    Array.from({ length: l.levels }, (_, i) => progress.done[levelKey(l.id, i + 1)]);
+  const today = todayFor(day, child.age, (l) => levelsOf(l).every((r) => r && r.last !== day));
+  const lessons = [today.lesson, today.game];
   // Everything is finished: start over, another one every day.
-  const next = inTurn[0] ?? LESSONS[progress.days.length % LESSONS.length];
-  const fitting = child.age ? inTurn.slice(1, 4) : [];
+  const next =
+    inTurn.find((l) => !lessons.includes(l)) ?? LESSONS[progress.days.length % LESSONS.length];
   const collected = STICKERS.filter((s) => progress.stickers[s]).length;
   return (
     <div className="flex flex-col gap-6">
@@ -208,53 +260,76 @@ function HomePage() {
         </a>
       )}
       <DailyBanner />
-      <JourneyBanner />
-      <div className="grid grid-cols-2 gap-4">
-        <BigCard
-          href={paths.topic('fun')}
-          name="Khu vui chơi"
-          icons={['ferris-wheel', 'cooking']}
-          className="bg-linear-to-b from-[#ffb1d3] to-[#fb6fa6] edge-pink-900"
-        />
-        <BigCard
-          href={paths.garden}
-          name="Vườn của bé"
-          icons={['sunflower', gardenWaits(progress) ? 'droplet' : 'butterfly']}
-          className="bg-linear-to-b from-[#c4f09a] to-[#6cc653] edge-green-900"
-        />
-        <BigCard
-          href={paths.duo}
-          name="Chơi cùng bố mẹ"
-          icons={['people-hugging', 'two-hearts']}
-          className="col-span-2 bg-linear-to-b from-[#ffe27a] to-[#ffb52e] edge-amber-600"
-        />
-      </div>
-      {fitting.length > 0 && (
-        <section>
-          <h2 className={cn(sign, 'mb-3 w-fit text-2xl')}>Hợp với bé</h2>
-          <div className="grid grid-cols-3 gap-3">
-            {fitting.map((l, i) => {
-              const tint = TINTS[i % TINTS.length];
-              return (
-                <a
-                  key={l.id}
-                  href={lessonPath(l)}
-                  data-fitting={l.id}
-                  className="chunky flex animate-[pop-in_300ms_ease-out_backwards] flex-col items-center gap-2 rounded-child border-4 border-white p-2 text-center font-black leading-tight sm:text-2xl"
-                  style={{
-                    ...edge(tint.edge),
-                    background: `linear-gradient(${tint.from}, ${tint.to})`,
-                    animationDelay: `${i * 70}ms`,
-                  }}
-                >
-                  <Picture id={l.icon} className="size-16 drop-shadow-md sm:size-24" />
-                  {l.title}
-                </a>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      <section>
+        <h2 className={cn(sign, 'mb-3 w-fit text-2xl')}>Hôm nay mình chơi</h2>
+        <div className="grid grid-cols-3 gap-3 sm:gap-5">
+          {lessons.map((l, i) => (
+            <TodayCard
+              key={l.id}
+              href={lessonPath(l)}
+              icon={l.icon}
+              name={l.title}
+              done={levelsOf(l).some((r) => r?.last === day)}
+              tint={TINTS[i]}
+            />
+          ))}
+          <TodayCard {...placeCard(today.place)} done={false} tint={TINTS[2]} />
+        </div>
+      </section>
+      <nav aria-label="Tất cả các nơi">
+        <h2 className={cn(sign, 'mb-3 w-fit text-2xl')}>Đi đâu nữa nào?</h2>
+        <div className="grid grid-cols-3 gap-3 sm:gap-5">
+          <Door
+            href={paths.lessons}
+            icon="books"
+            name="Bài học"
+            className="col-span-2 justify-center bg-sun edge-amber-600"
+          />
+          <Door href={paths.topic('fun')} icon="ferris-wheel" name="Khu vui chơi" />
+          <Door href={paths.duo} icon="people-hugging" name="Chơi cùng bố mẹ" />
+          <Door
+            href={paths.journey}
+            icon="non-la"
+            name="Du lịch Việt Nam"
+            note={`${goldenBananas(progress)}/${STOPS.length} chặng`}
+          />
+          <Door
+            href={paths.garden}
+            icon="sunflower"
+            name="Vườn của bé"
+            waiting={gardenWaits(progress)}
+          />
+          <Door
+            href={paths.house}
+            icon="house-with-garden"
+            name="Nhà của Mina"
+            note={`${progress.bananas} quả chuối`}
+          />
+          <Door href={paths.toy('drawing')} icon="artist-palette" name="Góc vẽ" />
+          <Door
+            href={paths.stickers}
+            icon="glowing-star"
+            name="Hình dán"
+            note={`${collected}/${STICKERS.length}`}
+          />
+        </div>
+      </nav>
+      <InstallCard />
+      <AboutLink />
+    </div>
+  );
+}
+
+/** Everything to learn, by topic. */
+function LessonsPage() {
+  const progress = useProgress();
+  const { say } = useSound();
+  useEffect(() => {
+    say(ASK_TOPIC);
+  }, [say]);
+  return (
+    <>
+      <Title back={paths.home}>Bài học</Title>
       <nav className="grid grid-cols-2 gap-4 md:grid-cols-3" aria-label="Chủ đề">
         {TOPICS.filter((topic) => topic.id !== 'fun').map((topic, i) => {
           const lessons = LESSONS.filter((l) => l.topic === topic.id);
@@ -301,39 +376,7 @@ function HomePage() {
           );
         })}
       </nav>
-      <div className="grid grid-cols-2 gap-4">
-        <a href={paths.house} className={cn(sunButton, 'flex-col gap-1! p-4 text-center')}>
-          <Picture id="house-with-garden" className="size-20" />
-          <span className="leading-tight">Nhà của Mina</span>
-          <span className="mt-auto flex items-center gap-2 rounded-full bg-white px-4 text-xl">
-            <Picture id="banana" className="size-7" />
-            {progress.bananas}
-          </span>
-        </a>
-        <a
-          href={paths.stickers}
-          className={cn(sunButton, 'edge-sky-700 flex-col gap-1! bg-sky! p-4 text-center')}
-        >
-          <Picture id="glowing-star" className="size-20" />
-          <span className="leading-tight">Hình dán của bé</span>
-          <span className="mt-auto rounded-full bg-white px-4 text-xl">
-            {collected}/{STICKERS.length}
-          </span>
-        </a>
-        <a
-          href={paths.toy('drawing')}
-          className={cn(
-            sunButton,
-            'edge-pink-900 col-span-2 flex-col gap-1! bg-rose! p-4 text-center',
-          )}
-        >
-          <Picture id="artist-palette" className="size-20" />
-          <span className="leading-tight">Góc vẽ</span>
-        </a>
-      </div>
-      <InstallCard />
-      <AboutLink />
-    </div>
+    </>
   );
 }
 
@@ -353,7 +396,7 @@ function TopicPage({ id }: { id: string }) {
   if (!topic) return <HomePage />;
   return (
     <>
-      <Title back={paths.home}>{topic.name}</Title>
+      <Title back={id === 'fun' ? paths.home : paths.lessons}>{topic.name}</Title>
       {(['lesson', 'game'] as const).map((kind) =>
         LESSONS.some((l) => l.topic === id && l.kind === kind) ? (
           <section key={kind} className="mb-8">
@@ -596,12 +639,13 @@ function Page({ route }: { route: string[] }) {
   const [page, id, levelText] = route;
   const lesson = LESSONS.find((l) => l.id === id);
   if (page === 'topic') return <TopicPage id={id} />;
+  if (page === 'lessons') return <LessonsPage />;
   if (page === 'stickers') return <StickersPage />;
   if (page === 'journey')
     return <JourneyPage key={`${id}/${levelText}`} id={id} part={levelText} />;
   if (page === 'house') return <HousePage toy={id} />;
   if (page === 'gift') return <GiftPage />;
-  if (page === 'adult') return <AdultPage />;
+  if (page === 'adult') return <AdultPage toBackup={id === 'restore'} />;
   if (page === 'garden') return <GardenPage />;
   if (page === 'about') return <AboutPage />;
   if (page === 'who') return <WhoPage />;

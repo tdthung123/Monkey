@@ -335,6 +335,11 @@ export function progressOf(id: string): Progress {
     return empty();
   }
 }
+/** Replaces the progress of any child. Throws when it cannot be saved. */
+export function putProgress(id: string, next: Progress) {
+  localStorage.setItem(progressKey(id), JSON.stringify(next));
+  if (id === children().current) save(next);
+}
 export function clearProgressOf(id: string) {
   if (id === children().current) return clearProgress();
   try {

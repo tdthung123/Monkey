@@ -52,37 +52,6 @@ function BananaCount() {
   );
 }
 
-/** The way in from the home page. */
-export function JourneyBanner() {
-  const progress = useProgress();
-  const stop = whereIs(progress.journey);
-  const got = goldenBananas(progress);
-  return (
-    <a
-      href={paths.journey}
-      className="chunky edge-amber-600 relative block overflow-hidden rounded-child border-4 border-white bg-white"
-    >
-      <Picture
-        id={`scene:${stop.id}`}
-        className="h-44 w-full object-cover! object-[50%_60%] sm:h-56"
-      />
-      <Monkey
-        hat="non-la"
-        className="absolute! bottom-16 left-[6%] w-20 drop-shadow-lg sm:bottom-20 sm:w-28"
-      />
-      <span className="flex items-center gap-3 px-4 py-2 text-left">
-        <span className="flex-1 text-2xl font-black leading-tight sm:text-3xl">
-          Mina du lịch Việt Nam
-        </span>
-        <span className="flex items-center gap-1 text-xl font-extrabold">
-          <Picture id="golden-banana" className="size-9" />
-          {got}/{STOPS.length}
-        </span>
-      </span>
-    </a>
-  );
-}
-
 // --- the map -----------------------------------------------------------------------------
 
 /** Longitude and latitude to the 100x170 box of the map; a little stretched, to fit the pins. */

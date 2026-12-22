@@ -89,6 +89,7 @@ export const WELCOME = 'Chào bé! Đây là khỉ con Mina. Mình cùng chơi n
 export const ASK_ANIMAL = 'Bé thích con vật nào?';
 export const ASK_AGE = 'Năm nay bé mấy tuổi?';
 export const READY = 'Mina rất vui được làm bạn với bé!';
+export const ASK_TOPIC = 'Bé muốn học gì nào?';
 export const WHO = 'Hôm nay bạn nào chơi cùng Mina?';
 export const REST = 'Mắt mình mỏi rồi. Bé nghỉ một chút, uống nước và chạy nhảy nhé!';
 export const RESTED = 'Mina dậy rồi! Mình chơi tiếp nhé!';
@@ -105,6 +106,7 @@ export const dailySentences = () => [
   ASK_AGE,
   READY,
   WHO,
+  ASK_TOPIC,
   REST,
   RESTED,
   DRAW_HELLO,
