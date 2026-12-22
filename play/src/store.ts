@@ -386,8 +386,8 @@ export function playAs(id: string) {
   selectChild(id);
   reload();
 }
-export function playAsNew(animal: string, age: Age | null = null) {
-  addChild(animal, age);
+export function playAsNew(animal: string, age: Age | null = null, name = '') {
+  addChild(animal, age, name);
   reload();
 }
 /** Forgets a child and everything saved for it. */
